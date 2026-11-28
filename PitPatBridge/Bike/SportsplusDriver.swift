@@ -1,0 +1,96 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 Louis Manuel Klinke, Upcycle contributions. See NOTICE for upstream attribution.
+
+import CoreBluetooth
+import Foundation
+
+/// Sportsplus / Carefitness (CARDIOFIT…, HT + 8 digits, CARE + 7): the 200 ms poll carries
+/// the wanted level (0...24). Real power except Carefitness. The 9600IE variant needs a user
+/// setting in QZ and is left out. Spec: docs/protocols/sportsplus.md.
+final class SportsplusDriver: SerialBikeDriver, BikeDriver {
+    static let displayName = "Sportsplus / Carefitness"
+    static let isBeta = true
+    override class var gatt: GATT { gatt(write: "FFF1") }
+    override var activeGATT: GATT { Self.gatt(write: variant == .care ? "FFF2" : "FFF1") }
+    private static func gatt(write: String) -> GATT {
+        GATT(service: CBUUID(string: "FFF0"), write: [CBUUID(string: write)],
+             notify: ["FFF1", "FFF2", "FFF3"].map { CBUUID(string: $0) })
+    }
+    override class var pollInterval: TimeInterval { 0.2 }
+    static let maxLevel = 24
+
+    enum Variant: Equatable { case cardiofit, ht, care }
+
+    static func variant(name: String) -> Variant? {
+        let n = name.uppercased()
+        if n.hasPrefix("CARDIOFIT") { return .cardiofit }
+        if n.count == 10, n.hasPrefix("HT"), n.dropFirst(2).allSatisfy(\.isNumber) { return .ht }
+        if n.count == 11, n.contains("CARE") { return .care }
+        return nil
+    }
+
+    static func matches(name: String, advertisedServices: [CBUUID]) -> Bool {
+        // Some HT… consoles speak FTMS.
+        !advertisedServices.contains(FTMSDriver.service) && variant(name: name) != nil
+    }
+
+    let capabilities: BikeCapabilities
+    private let variant: Variant
+    private var target: UInt8 = 1
+    private var state = State()
+
+    required init(peripheral: CBPeripheral, events: BikeDriverEvents) {
+        variant = Self.variant(name: peripheral.name ?? "") ?? .cardiofit
+        capabilities = BikeCapabilities(measuresPower: variant != .care, canSetResistance: true, canSetTargetPower: false)
+        super.init(peripheral: peripheral, events: events)
+    }
+
+    override var initSequence: [[UInt8]] {
+        variant == .care ? Array(repeating: [0x40, 0x00, 0x9A, 0x56, 0x30], count: 6) : [[0x40, 0x00, 0x16, 0x0A, 0x60]]
+    }
+    override func poll() -> [UInt8]? { Self.pollCommand(BikeLevels.device(target, lo: 0, hi: Self.maxLevel)) }
+    override func tick(targetLevel: UInt8) { target = targetLevel }
+    override func setLevel(_ level: UInt8) { target = level }
+
+    override func received(_ data: Data) {
+        guard Self.apply(data, variant: variant, to: &state) else { return }
+        events.reading(BikeReading(cadence: state.cadence,
+                                   watts: variant == .care ? nil : (state.cadence == 0 ? 0 : state.watts),
+                                   speedKmh: state.speedKmh, level: target, distanceKm: nil))
+    }
+
+    // MARK: - Protocol (pure)
+
+    struct State: Equatable {
+        var cadence = 0
+        var speedKmh = 0.0
+        var watts = 0
+    }
+
+    /// `20 01 <level> 00 <0x21 + level>`.
+    static func pollCommand(_ level: Int) -> [UInt8] { [0x20, 0x01, UInt8(min(max(level, 0), maxLevel)), 0x00].withSum8 }
+
+    /// 12-byte packets, byte 1 = type. Returns whether anything changed.
+    static func apply(_ data: Data, variant: Variant, to s: inout State) -> Bool {
+        guard data.count == 12 else { return false }
+        switch (variant, data.byte(1)) {
+        case (.cardiofit, 0x20):
+            s.speedKmh = Double(data.u16be(2)) / 100
+            // QZ derives cadence from speed on these consoles.
+            s.cadence = s.speedKmh == 0 ? 0 : Int((s.speedKmh * 10 + 12).rounded())
+        case (.cardiofit, 0x30):
+            s.watts = data.u16be(2)
+        case (.ht, 0x00):
+            s.speedKmh = Double(data.bcd(2) * 100 + data.bcd(3)) / 10
+            s.cadence = data.u16be(2) == 0 ? 0 : data.u16be(2) / 10 + 12
+        case (.ht, 0x10):
+            s.watts = data.bcd(9) * 100 + data.bcd(10)
+        case (.care, 0x30):
+            s.cadence = data.bcd(3)
+            s.speedKmh = BikeLevels.speed(cadence: s.cadence)
+        default:
+            return false
+        }
+        return true
+    }
+}

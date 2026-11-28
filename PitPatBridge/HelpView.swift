@@ -1,0 +1,135 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 Louis Manuel Klinke, Upcycle contributions. See NOTICE for upstream attribution.
+
+import MessageUI
+import SwiftUI
+
+/// Hilfe & FAQ: the questions riders actually ask, short answers, and "Problem melden" with a
+/// diagnostics report (no health data).
+struct HelpView: View {
+    @ObservedObject var bike: BikeManager
+    @ObservedObject var ftms: FTMSPeripheralManager
+    @ObservedObject var watch: WatchLink
+
+    private let faq: [(q: LocalizedStringKey, a: LocalizedStringKey)] = [
+        ("Mein Bike wird nicht gefunden",
+         "Kurz in die Pedale treten, damit es aufwacht. Die Hersteller-App muss geschlossen sein, denn viele Bikes erlauben nur eine Verbindung. Dann aufs Bike-Licht tippen und dein Bike wählen. Steht es unter „Noch nicht unterstützt“, schick uns einen Bericht."),
+        ("Warum steht „≈ Watt“?",
+         "Die meisten Heimtrainer messen keine Leistung. Upcycle schätzt sie aus Widerstand × Trittfrequenz. Unter ⋯ → Leistung & FTP kannst du sie mit einem echten Messwert kalibrieren."),
+        ("Mit Zwift, MyWhoosh oder Rouvy fahren",
+         "Upcycle offen lassen. In der Rad-App nach einem Smart-Trainer suchen und das Upcycle-Gerät für Leistung, Trittfrequenz, Steuerung und Puls wählen."),
+        ("Puls von der Apple Watch",
+         "Watch tragen und entsperren. Die Watch-App öffnet sich von selbst. Erscheint ein durchgestrichenes Herz, fehlt der Health-Zugriff: Health-App → Profil → Apps → Upcycle."),
+        ("Was bedeutet „Beta“?",
+         "Das Protokoll dieses Bikes ist umgesetzt, aber noch nicht an einem echten Gerät bestätigt. Funktioniert etwas nicht, hilft uns dein Bericht."),
+        ("Pro auf einem neuen Gerät",
+         "Auf dem Startbildschirm auf PRO tippen → Käufe wiederherstellen. Der Kauf gilt für deine Apple-ID, Familienfreigabe inklusive."),
+        ("Fahrten auf Strava & Co.",
+         "Upcycle speichert jede Fahrt in Apple Health. Verbinde in der Strava-App Apple Health, dann kommen deine Fahrten automatisch an. Für andere Plattformen: im Verlauf eine Fahrt lange drücken → FIT oder TCX teilen und dort importieren."),
+        ("Wo liegen meine Daten?",
+         "Fahrten bleiben auf deinem iPhone und, wenn du willst, in Apple Health. Nach Strava geht nur, was du selbst hochlädst. Kein Konto, kein Tracking."),
+    ]
+
+    var body: some View {
+        List {
+            Section {
+                ForEach(faq.indices, id: \.self) { i in
+                    let item = faq[i]
+                    DisclosureGroup(item.q) {
+                        Text(item.a).font(.subheadline).foregroundStyle(.secondary).padding(.vertical, 4)
+                    }
+                }
+            }
+
+            Section {
+                ReportButton(bike: bike, ftms: ftms, watch: watch)
+            } footer: {
+                Text("Enthält Bike, Verbindung und App-Version, keine Gesundheitsdaten.")
+            }
+
+            if !AppLinks.privacyURL.isEmpty || !AppLinks.imprintURL.isEmpty {
+                Section {
+                    if let url = URL(string: AppLinks.privacyURL), !AppLinks.privacyURL.isEmpty {
+                        Link("Datenschutz", destination: url)
+                    }
+                    if let url = URL(string: AppLinks.imprintURL), !AppLinks.imprintURL.isEmpty {
+                        Link("Impressum", destination: url)
+                    }
+                }
+            }
+
+            // Credit where it's due: most bike protocols build on QZ's open-source reverse engineering.
+            Section {
+                Link(destination: URL(string: "https://github.com/cagnulein/qdomyos-zwift")!) {
+                    Text(verbatim: "qdomyos-zwift (QZ) – Roberto Viola")
+                }
+            } header: {
+                Text("Danksagung")
+            } footer: {
+                Text("Viele Bike-Protokolle in Upcycle beruhen auf der Open-Source-Arbeit von qdomyos-zwift. Danke!")
+            }
+
+            Section {
+                LabeledContent("Version", value: AppLinks.version)
+            }
+        }
+        .navigationTitle("Hilfe")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// "Problem melden": mail (or share sheet) with the diagnostics report, no health data.
+/// Used in Help and right in the bike picker, where a missing or misbehaving bike shows up.
+struct ReportButton: View {
+    @ObservedObject var bike: BikeManager
+    @ObservedObject var ftms: FTMSPeripheralManager
+    @ObservedObject var watch: WatchLink
+    @State private var showMail = false
+
+    var body: some View {
+        let report = DiagnosticsReport.current(bike: bike, ftms: ftms, watch: watch).text
+        Group {
+            if !AppLinks.supportEmail.isEmpty, MFMailComposeViewController.canSendMail() {
+                Button { showMail = true } label: { Label("Problem melden", systemImage: "envelope") }
+            } else {
+                ShareLink(item: report) { Label("Problem melden", systemImage: "square.and.arrow.up") }
+            }
+        }
+        .foregroundStyle(Theme.accent)
+        .sheet(isPresented: $showMail) {
+            MailView(to: AppLinks.supportEmail, subject: "Upcycle: \(bike.isConnected ? bike.driverName : "Problem")",
+                     body: "\n\n---\n" + report)
+                .ignoresSafeArea()
+        }
+    }
+}
+
+/// System mail composer.
+private struct MailView: UIViewControllerRepresentable {
+    let to: String
+    let subject: String
+    let body: String
+    @Environment(\.dismiss) private var dismiss
+
+    func makeUIViewController(context: Context) -> MFMailComposeViewController {
+        let vc = MFMailComposeViewController()
+        vc.setToRecipients([to])
+        vc.setSubject(subject)
+        vc.setMessageBody(body, isHTML: false)
+        vc.mailComposeDelegate = context.coordinator
+        return vc
+    }
+
+    func updateUIViewController(_ vc: MFMailComposeViewController, context: Context) {}
+
+    func makeCoordinator() -> Coordinator { Coordinator(dismiss: dismiss) }
+
+    final class Coordinator: NSObject, MFMailComposeViewControllerDelegate {
+        let dismiss: DismissAction
+        init(dismiss: DismissAction) { self.dismiss = dismiss }
+        func mailComposeController(_ controller: MFMailComposeViewController,
+                                   didFinishWith result: MFMailComposeResult, error: Error?) {
+            dismiss()
+        }
+    }
+}

@@ -1,0 +1,220 @@
+{
+  "sourceLanguage" : "de",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "comment" : "Bundle display name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Upcycle"
+          }
+        }
+      },
+      "shouldTranslate" : false
+    },
+    "CFBundleName" : {
+      "comment" : "Bundle name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "PitPatBridge"
+          }
+        }
+      },
+      "shouldTranslate" : false
+    },
+    "NSBluetoothAlwaysUsageDescription" : {
+      "comment" : "Privacy - Bluetooth Always Usage Description",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle verbindet sich mit deinem Heimtrainer und stellt ihn als Smart-Trainer für deine Rad-Apps bereit."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle connects to your exercise bike and makes it available as a smart trainer for your cycling apps."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle se conecta a tu bici estática y la ofrece como rodillo inteligente para tus apps de ciclismo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle se connecte à ton vélo d’appartement et le rend disponible comme home trainer connecté pour tes apps de vélo."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle si collega alla tua cyclette e la rende disponibile come rullo smart per le tue app di ciclismo."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle maakt verbinding met je hometrainer en biedt hem aan als slimme trainer voor je fietsapps."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle łączy się z twoim rowerem stacjonarnym i udostępnia go jako smart trenażer dla twoich aplikacji rowerowych."
+          }
+        }
+      }
+    },
+    "NSBluetoothPeripheralUsageDescription" : {
+      "comment" : "Privacy - Bluetooth Peripheral Usage Description",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle verbindet sich mit deinem Heimtrainer und stellt ihn als Smart-Trainer für deine Rad-Apps bereit."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle connects to your exercise bike and makes it available as a smart trainer for your cycling apps."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle se conecta a tu bici estática y la ofrece como rodillo inteligente para tus apps de ciclismo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle se connecte à ton vélo d’appartement et le rend disponible comme home trainer connecté pour tes apps de vélo."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle si collega alla tua cyclette e la rende disponibile come rullo smart per le tue app di ciclismo."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle maakt verbinding met je hometrainer en biedt hem aan als slimme trainer voor je fietsapps."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle łączy się z twoim rowerem stacjonarnym i udostępnia go jako smart trenażer dla twoich aplikacji rowerowych."
+          }
+        }
+      }
+    },
+    "NSHealthShareUsageDescription" : {
+      "comment" : "Privacy - Health Share Usage Description",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle liest deinen Puls, zeigt ihn an und gibt ihn an deine Rad-Apps weiter."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle reads your heart rate, shows it and passes it on to your cycling apps."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle lee tu pulso, lo muestra y lo envía a tus apps de ciclismo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle lit ta fréquence cardiaque, l’affiche et la transmet à tes apps de vélo."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle legge il tuo battito, lo mostra e lo inoltra alle tue app di ciclismo."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle leest je hartslag, toont hem en geeft hem door aan je fietsapps."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle odczytuje twoje tętno, wyświetla je i przekazuje do aplikacji rowerowych."
+          }
+        }
+      }
+    },
+    "NSHealthUpdateUsageDescription" : {
+      "comment" : "Privacy - Health Update Usage Description",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle speichert deine Fahrten als Indoor-Radtrainings und startet das Training auf deiner Apple Watch."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle saves your rides as indoor cycling workouts and starts the workout on your Apple Watch."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle guarda tus sesiones como ciclismo en interior y empieza el entrenamiento en tu Apple Watch."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle enregistre tes sorties en tant que vélo d’intérieur et lance l’entraînement sur ton Apple Watch."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle salva le tue uscite come ciclismo al chiuso e avvia l’allenamento sul tuo Apple Watch."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle bewaart je ritten als indoorfietstrainingen en start de training op je Apple Watch."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle zapisuje twoje jazdy jako trening na rowerze w pomieszczeniu i uruchamia trening na Apple Watch."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

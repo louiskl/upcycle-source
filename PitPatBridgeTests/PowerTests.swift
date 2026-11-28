@@ -1,0 +1,87 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 Louis Manuel Klinke, Upcycle contributions. See NOTICE for upstream attribution.
+
+import Foundation
+import Testing
+@testable import PitPatBridge
+
+struct PowerTests {
+    @Test func ergLevelInvertsTheEstimate() {
+        // 0.16 × 12 × 85 ≈ 163 W → back to level 12
+        #expect(ErgController.level(forWatts: 163, cadence: 85, factor: 0.16, minLevel: 2) == 12)
+        // Way too much for the bike → capped at 32; nearly nothing → minimum level
+        #expect(ErgController.level(forWatts: 2000, cadence: 60, factor: 0.16, minLevel: 2) == 32)
+        #expect(ErgController.level(forWatts: 10, cadence: 100, factor: 0.16, minLevel: 2) == 2)
+        #expect(ErgController.level(forWatts: 200, cadence: 0, factor: 0.16, minLevel: 3) == 3)
+    }
+
+    @Test func calibrationFactor() {
+        #expect(PowerSetupView.factor(watts: 200, level: 12, cadence: 100) == 200.0 / 1200)
+        #expect(PowerSetupView.factor(watts: 5000, level: 1, cadence: 60) == 0.40)
+        #expect(PowerSetupView.factor(watts: 0, level: 12, cadence: 80) == nil)
+    }
+
+    @Test func ftpIs95PercentOfTwentyMinutes() {
+        #expect(ProgramRunner.ftp(fromAverageWatts: 220) == 209)
+    }
+
+    @Test func ergStepsHaveIntensityForTheGraph() {
+        let erg = TrainingProgram.Step(name: "SS", seconds: 60, resistanceDelta: nil, ftpPercent: 0.9)
+        let free = TrainingProgram.Step(name: "Frei", seconds: 60, resistanceDelta: nil)
+        #expect(erg.intensity != nil)
+        #expect(free.intensity == nil)
+        #expect(TrainingProgram.presets.contains { $0.steps.contains(where: \.measuresFTP) })
+    }
+}
+
+@MainActor
+struct ProGateTests {
+    @Test func freeVersionGates() {
+        let store = ProStore()
+        let presets = TrainingProgram.presets
+        #expect(!store.requiresPro(nil))
+        #expect(!store.requiresPro(.freeRide(minutes: 30)))
+        #expect(!store.requiresPro(presets[0]))
+        #expect(!store.requiresPro(presets[1]))
+        #expect(store.requiresPro(presets[2]))
+        #expect(store.requiresPro(.random(minutes: 30, intensity: 2)))
+        #expect(store.requiresPro(presets.first { $0.id == "ftp-test" }))
+        #expect(!store.bridgeLocked)
+    }
+}
+
+struct BikePickerTests {
+    private func c(_ beta: Bool, _ rssi: Int) -> BikeCandidate {
+        BikeCandidate(id: UUID(), name: "x", driverName: "d", isBeta: beta, rssi: rssi)
+    }
+
+    @Test func autoConnectOnlyWhenUnambiguous() {
+        let pitpat = c(false, -70)
+        #expect(BikeManager.obviousChoice([pitpat]) == pitpat.id)
+        #expect(BikeManager.obviousChoice([pitpat, c(true, -40)]) == pitpat.id)   // beta never auto
+        #expect(BikeManager.obviousChoice([c(true, -40)]) == nil)
+        #expect(BikeManager.obviousChoice([c(false, -50), c(false, -60)]) == nil)  // two verified: ask
+        #expect(BikeManager.obviousChoice([]) == nil)
+    }
+
+    @Test func orderAndSignal() {
+        let list = [c(true, -40), c(false, -80), c(false, -55)].sorted(by: BikeCandidate.order)
+        #expect(list.map(\.rssi) == [-55, -80, -40])
+        #expect(c(false, -55).signalBars == 3)
+        #expect(c(false, -95).signalBars == 0)
+    }
+}
+
+struct DiagnosticsReportTests {
+    @Test func reportListsBikesButNoHealthData() {
+        let r = DiagnosticsReport(appVersion: "1.0 (1)", system: "iOS 27.0", device: "iPhone15,4",
+                                  bikeStatus: "verbunden", driver: "PitPat / DeerRun, Watt geschätzt",
+                                  candidates: ["Mindtree-HID → PitPat / DeerRun RSSI -48"],
+                                  unknownDevices: [], lastPacket: "[30B] 01 02",
+                                  bridge: "nicht verbunden", watch: "ready, erreichbar")
+        #expect(r.text.contains("Mindtree-HID"))
+        #expect(r.text.contains("Upcycle 1.0 (1)"))
+        #expect(!r.text.lowercased().contains("bpm"))
+        #expect(!r.text.lowercased().contains("puls"))
+    }
+}

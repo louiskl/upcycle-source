@@ -1,0 +1,53 @@
+{
+  "name": "Bug report",
+  "description": "Report a reproducible app problem.",
+  "body": [
+    {
+      "type": "markdown",
+      "attributes": {
+        "value": "Please remove credentials, personal identifiers and private health data from any logs before posting. For hardware compatibility results, use the device report form."
+      }
+    },
+    {
+      "type": "input",
+      "id": "version",
+      "attributes": {
+        "label": "Upcycle version / build or source commit"
+      },
+      "validations": {
+        "required": true
+      }
+    },
+    {
+      "type": "input",
+      "id": "environment",
+      "attributes": {
+        "label": "iPhone / iOS and optional Watch / watchOS"
+      }
+    },
+    {
+      "type": "input",
+      "id": "bike",
+      "attributes": {
+        "label": "Exact bike model and firmware, if relevant"
+      }
+    },
+    {
+      "type": "textarea",
+      "id": "reproduction",
+      "attributes": {
+        "label": "Steps, expected behaviour and actual behaviour"
+      },
+      "validations": {
+        "required": true
+      }
+    },
+    {
+      "type": "textarea",
+      "id": "diagnostics",
+      "attributes": {
+        "label": "Redacted diagnostics or screenshots (optional)"
+      }
+    }
+  ]
+}

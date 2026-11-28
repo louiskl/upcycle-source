@@ -1,0 +1,6 @@
+// Committed defaults. Strava credentials live in Strava.xcconfig (git-ignored),
+// copied from Strava.example.xcconfig - see docs/STRAVA.md. Without it the Strava
+// section stays hidden and the app builds as usual.
+STRAVA_CLIENT_ID =
+STRAVA_CLIENT_SECRET =
+#include? "Strava.xcconfig"

@@ -1,0 +1,31 @@
+Upcycle
+Copyright (C) 2026 Louis Manuel Klinke, for the Upcycle contributions.
+
+Upcycle is distributed under the GNU General Public License, version 3
+(GPL-3.0-only). See LICENSE for the complete terms. There is no warranty,
+to the extent permitted by applicable law.
+
+Acknowledgement and upstream provenance
+--------------------------------------
+Many proprietary Bluetooth protocol notes, device behaviours and device-specific
+data used for Upcycle were researched from qdomyos-zwift (QZ), by Roberto Viola
+and the QZ contributors:
+https://github.com/cagnulein/qdomyos-zwift
+Reference revision: 9152fd72e638debfa460b44337ae6488d4778f59.
+
+The QZ copyright holders retain their rights in their contributions. Upcycle's
+GPL release is intended to preserve those freedoms, including for adaptations;
+it does not assert independent clean-room reverse engineering. This notice
+does not transfer upstream ownership to Louis Manuel Klinke.
+
+Specific reference files are mapped in docs/PROVENANCE.md and
+docs/provenance.json, with further references in docs/protocols/.
+One referenced QZ file, src/ios/BLEPeripheralManager.swift, carries the notice
+"Copyright © 2019 Manish Kumar. All rights reserved." That file itself is not
+included in this repository; its header is recorded here as upstream provenance.
+No Kinetic SmartControl SDK or its incomplete hash table is included.
+
+Apple frameworks, SDKs, operating-system symbols and development tools are
+provided separately under their respective terms, not relicensed by this repo.
+Third-party product names identify compatibility targets and remain the
+property of their respective owners. No affiliation or endorsement is implied.

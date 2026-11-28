@@ -1,0 +1,20 @@
+# Generated projects/builds and local user state
+build/
+DerivedData/
+PitPatBridge.xcodeproj/
+*.xcresult
+xcuserdata/
+*.xcuserstate
+.DS_Store
+
+# Local credentials/signing
+Config/Strava.xcconfig
+.env
+.env.*
+*.p8
+*.p12
+*.mobileprovision
+*.cer
+*.key
+*.pem
+node_modules/

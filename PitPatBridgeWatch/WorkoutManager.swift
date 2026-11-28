@@ -1,0 +1,511 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 Louis Manuel Klinke, Upcycle contributions. See NOTICE for upstream attribution.
+
+import Foundation
+import HealthKit
+import WatchConnectivity
+import WatchKit
+
+/// Heart rate source and second screen for the iPhone bridge.
+///
+/// Two phases, each its own HKWorkoutSession:
+/// - **warm-up**: starts as soon as the app opens, so the optical sensor reports live heart
+///   rate right away (iPhone start screen, MyWhoosh) - discarded, never saved to Health;
+/// - **ride**: starts with "Training starten", saved as an indoor cycling workout including
+///   power/cadence/speed/distance samples from the bike.
+///
+/// Sync with the iPhone: its wish (idle / running / paused) arrives by message and, as a
+/// fallback, by application context; this side reports its own state the same way.
+final class WorkoutManager: NSObject, ObservableObject {
+
+    enum Phase { case idle, warmup, ride }
+
+    struct Summary {
+        let duration: TimeInterval
+        let kcal: Double
+        let distanceKm: Double
+        let avgHeartRate: Int
+        let maxHeartRate: Int
+        let avgWatts: Int
+        let maxWatts: Int
+    }
+
+    @Published private(set) var phase = Phase.idle
+    @Published var state: HKWorkoutSessionState = .notStarted
+    @Published var heartRate = 0
+    @Published var avgHeartRate = 0
+    @Published var maxHeartRate = 0
+    @Published var activeKcal = 0.0
+    /// Demo only: fake start for the elapsed time (there is no workout builder).
+    static var demoStart: Date?
+    @Published var summary: Summary?
+
+    @Published var watts = 0
+    @Published var cadence = 0
+    @Published var speedKmh = 0.0
+    @Published var distanceKm = 0.0
+    @Published var resistance = 0
+    @Published var avgWatts = 0
+    @Published var maxWatts = 0
+    @Published var programStep: String?
+
+    @Published var phoneAlive = false
+    @Published var bikeConnected = false
+    /// Heart rate write access missing → the workout delivers no heart rate at all.
+    @Published var healthDenied = false
+
+    private(set) var maxHeartRateEstimate = 190
+
+    var isActive: Bool { phase == .ride && (state == .running || state == .paused) }
+    var isPrepared: Bool { phase == .warmup }
+
+    private let healthStore = HKHealthStore()
+    private var session: HKWorkoutSession?
+    private(set) var builder: HKLiveWorkoutBuilder?
+
+    private var pendingRide = false
+    private var lastBikeSampleDate: Date?
+    private var lastBikeDistanceKm: Double?
+    private var wattsSum = 0
+    private var wattsCount = 0
+    private var lastZone = 0
+    private var lastStepName: String?
+    private var lastPhoneMessage = Date.distantPast
+    private var warnedBikeLost = false
+    private var hrCount = 0
+    private var warmupStart = Date()
+    /// beginCollection failed (no Health access yet) - restart once access is there.
+    private var collectFailed = false
+    private var restartWarmup = false
+    private var hrSum = 0
+    private var hrN = 0
+    private var kcalTotal = 0.0
+    private var kcalBaseline = 0.0
+    private var lastError = ""
+    private var timer: Timer?
+
+    private static let shareTypes: Set<HKSampleType> = [
+        HKQuantityType.workoutType(),
+        HKQuantityType(.cyclingPower), HKQuantityType(.cyclingCadence),
+        HKQuantityType(.cyclingSpeed), HKQuantityType(.distanceCycling),
+        HKQuantityType(.activeEnergyBurned), HKQuantityType(.heartRate),
+    ]
+    private static let readTypes: Set<HKObjectType> = [
+        HKQuantityType(.heartRate), HKQuantityType(.activeEnergyBurned),
+        HKCharacteristicType(.dateOfBirth),
+    ]
+
+    override init() {
+        super.init()
+        if WCSession.isSupported() {
+            WCSession.default.delegate = self
+            WCSession.default.activate()
+        }
+        checkAuthorization()
+        timer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in self?.tick() }
+    }
+
+    // MARK: - Authorization
+
+    private func checkAuthorization() {
+        healthDenied = healthStore.authorizationStatus(for: HKQuantityType(.heartRate)) != .sharingAuthorized
+            || healthStore.authorizationStatus(for: HKQuantityType.workoutType()) != .sharingAuthorized
+        // A session started before access was granted stays "not authorized" forever.
+        guard !healthDenied, collectFailed, session != nil else { return }
+        collectFailed = false
+        lastError = ""
+        if phase == .warmup {
+            restartWarmup = true
+            session?.end()
+        } else if phase == .ride {
+            // Rare: ride started without access. Discard and start it again with access.
+            pendingRide = true
+            phase = .warmup
+            session?.end()
+        }
+    }
+
+    func requestAuthorization() {
+        healthStore.requestAuthorization(toShare: Self.shareTypes, read: Self.readTypes) { [weak self] _, error in
+            guard let self else { return }
+            DispatchQueue.main.async {
+                if let error { self.lastError = "auth: \(error.localizedDescription)" }
+                self.checkAuthorization()
+                // Access just granted while the app is open: start measuring now.
+                if !self.healthDenied, self.phase == .idle { self.startSession(ride: false) }
+            }
+            if let birth = try? self.healthStore.dateOfBirthComponents().date,
+               let age = Calendar.current.dateComponents([.year], from: birth, to: Date()).year, age > 10 {
+                self.maxHeartRateEstimate = 220 - age
+            }
+        }
+    }
+
+    // MARK: - Controls
+
+    /// App opened (by the iPhone or by hand): start the warm-up so heart rate flows at once.
+    func prepare(with config: HKWorkoutConfiguration? = nil) {
+        if phase == .idle, !healthDenied { startSession(ride: false) } else { reportState() }
+    }
+
+    /// "Training starten": the running warm-up session *becomes* the ride. Starting a new
+    /// session isn't allowed while the app is in the background (wrist down), so no swap.
+    /// The warm-up is marked as a pause, so duration and elapsed time count from here.
+    func begin() {
+        switch phase {
+        case .ride: return
+        case .warmup:
+            guard let builder else { return startSession(ride: true) }
+            let now = Date()
+            phase = .ride
+            resetStats()
+            kcalBaseline = kcalTotal
+            builder.addWorkoutEvents([
+                HKWorkoutEvent(type: .pause, dateInterval: DateInterval(start: warmupStart, duration: 0), metadata: nil),
+                HKWorkoutEvent(type: .resume, dateInterval: DateInterval(start: now, duration: 0), metadata: nil),
+            ]) { _, _ in }
+            builder.addMetadata([HKMetadataKeyIndoorWorkout: true]) { _, _ in }
+            reportState()
+        case .idle:
+            startSession(ride: true)
+        }
+    }
+
+    func togglePause() {
+        guard phase == .ride, let session else { return }
+        session.state == .running ? session.pause() : session.resume()
+    }
+
+    func end() {
+        guard phase == .ride, let state = session?.state, state != .ended, state != .stopped else { return }
+        session?.end()
+    }
+
+    func changeResistance(by delta: Int) {
+        send(["resistanceDelta": delta])
+    }
+
+    private func startSession(ride: Bool) {
+        guard session == nil else { return }
+        lastError = ""   // a new measurement: old errors no longer apply
+        let config = HKWorkoutConfiguration()
+        config.activityType = .cycling
+        config.locationType = .indoor
+        do {
+            let session = try HKWorkoutSession(healthStore: healthStore, configuration: config)
+            let builder = session.associatedWorkoutBuilder()
+            builder.dataSource = HKLiveWorkoutDataSource(healthStore: healthStore, workoutConfiguration: config)
+            session.delegate = self
+            builder.delegate = self
+            self.session = session
+            self.builder = builder
+            phase = ride ? .ride : .warmup
+            if !ride { warmupStart = Date() }
+            if ride { resetStats() }
+            kcalTotal = 0; kcalBaseline = 0
+            let now = Date()
+            session.startActivity(with: now)
+            builder.beginCollection(withStart: now) { [weak self] ok, error in
+                if let error {
+                    DispatchQueue.main.async {
+                        self?.lastError = "collect: \(error.localizedDescription)"
+                        self?.collectFailed = true
+                    }
+                }
+            }
+            if ride { builder.addMetadata([HKMetadataKeyIndoorWorkout: true]) { _, _ in } }
+        } catch {
+            lastError = "session: \(error.localizedDescription)"
+        }
+    }
+
+    private func resetStats() {
+        summary = nil
+        avgHeartRate = 0; maxHeartRate = 0; activeKcal = 0
+        avgWatts = 0; maxWatts = 0; wattsSum = 0; wattsCount = 0
+        lastBikeSampleDate = nil; lastBikeDistanceKm = nil
+        lastZone = 0; lastStepName = nil; warnedBikeLost = false
+        hrSum = 0; hrN = 0
+    }
+
+    var heartRateZone: Int {
+        guard heartRate > 0 else { return 0 }
+        switch Double(heartRate) / Double(maxHeartRateEstimate) {
+        case ..<0.6: return 1
+        case ..<0.7: return 2
+        case ..<0.8: return 3
+        case ..<0.9: return 4
+        default: return 5
+        }
+    }
+
+    // MARK: - Link health
+
+    private func tick() {
+        phoneAlive = Date().timeIntervalSince(lastPhoneMessage) < 6
+        // Access can be granted outside the app (Health settings) - pick it up here.
+        if collectFailed || healthDenied { checkAuthorization() }
+        // Diagnostics for the iPhone's Diagnose sheet.
+        send(["diag": "phase=\(phase) state=\(state.rawValue) hr=\(heartRate) n=\(hrCount) denied=\(healthDenied) \(lastError)"])
+        // Warm-up is only for live heart rate on the start screen: no ride within 5 min → stop,
+        // so the watch doesn't show a workout (and keep the app in front) that isn't one.
+        // "Training starten" on the iPhone opens it again.
+        if phase == .warmup, Date().timeIntervalSince(warmupStart) > 300 {
+            session?.end()
+        }
+        guard isActive, state == .running else { return }
+        if phoneAlive, !bikeConnected, !warnedBikeLost {
+            warnedBikeLost = true
+            WKInterfaceDevice.current().play(.failure)
+        } else if bikeConnected, warnedBikeLost {
+            warnedBikeLost = false
+            WKInterfaceDevice.current().play(.success)
+        }
+    }
+
+    // MARK: - iPhone wishes
+
+    /// Only timestamped, fresh wishes count - a context left over from an earlier ride must
+    /// not end a workout started here.
+    private func applyDesired(_ payload: [String: Any]) {
+        guard let raw = payload["desired"] as? String, let at = payload["at"] as? TimeInterval,
+              Date().timeIntervalSince1970 - at < 120 else { return }
+        switch raw {
+        case "running":
+            if phase == .ride, state == .paused { session?.resume() } else if phase != .ride { begin() }
+        case "paused":
+            if phase == .ride, state == .running { session?.pause() }
+        case "idle":
+            end()
+        default: break
+        }
+    }
+
+    // MARK: - Bike data → workout samples
+
+    private func recordBikeData(_ m: [String: Any]) {
+        guard let watts = m["watts"] as? Int else { return }
+        let cadence = m["cadence"] as? Int ?? 0
+        let speedKmh = m["speed"] as? Double ?? 0
+        let distanceKm = m["distance"] as? Double ?? 0
+        self.watts = watts; self.cadence = cadence; self.speedKmh = speedKmh; self.distanceKm = distanceKm
+        resistance = m["resistance"] as? Int ?? resistance
+        updateProgramStep(m["step"] as? String, name: m["stepName"] as? String)
+        guard phase == .ride, state == .running, let builder else { return }
+
+        let now = Date()
+        let start = lastBikeSampleDate ?? now
+        var samples: [HKSample] = [
+            HKQuantitySample(type: HKQuantityType(.cyclingPower),
+                             quantity: HKQuantity(unit: .watt(), doubleValue: Double(watts)), start: now, end: now),
+            HKQuantitySample(type: HKQuantityType(.cyclingCadence),
+                             quantity: HKQuantity(unit: .count().unitDivided(by: .minute()), doubleValue: Double(cadence)),
+                             start: now, end: now),
+            HKQuantitySample(type: HKQuantityType(.cyclingSpeed),
+                             quantity: HKQuantity(unit: .meter().unitDivided(by: .second()), doubleValue: speedKmh / 3.6),
+                             start: now, end: now),
+        ]
+        if let last = lastBikeDistanceKm, distanceKm > last, start < now {
+            samples.append(HKQuantitySample(type: HKQuantityType(.distanceCycling),
+                                            quantity: HKQuantity(unit: .meter(), doubleValue: (distanceKm - last) * 1000),
+                                            start: start, end: now))
+        }
+        lastBikeDistanceKm = distanceKm
+        lastBikeSampleDate = now
+        builder.add(samples) { _, _ in }
+
+        if watts > 0 {
+            wattsSum += watts; wattsCount += 1
+            avgWatts = wattsSum / wattsCount
+            maxWatts = max(maxWatts, watts)
+        }
+    }
+
+    private func updateProgramStep(_ step: String?, name: String?) {
+        programStep = step
+        if isActive, let name, name != lastStepName, lastStepName != nil {
+            WKInterfaceDevice.current().play(.start)
+        }
+        lastStepName = name
+    }
+
+    private func updateZoneHaptic() {
+        guard isActive else { return }
+        let zone = heartRateZone
+        if lastZone > 0, zone != lastZone {
+            WKInterfaceDevice.current().play(zone > lastZone ? .directionUp : .directionDown)
+        }
+        lastZone = zone
+    }
+
+    // MARK: - Sending
+
+    private func send(_ message: [String: Any]) {
+        guard WCSession.default.activationState == .activated, WCSession.default.isReachable else { return }
+        WCSession.default.sendMessage(message, replyHandler: nil, errorHandler: nil)
+    }
+
+    /// warm-up → "ready", ride → "running"/"paused", ride over → "ended". By message (fast)
+    /// and context (arrives even if the iPhone app wasn't reachable right now).
+    private func reportState() {
+        let name: String
+        switch (phase, state) {
+        case (.warmup, _): name = "ready"
+        case (.ride, .running): name = "running"
+        case (.ride, .paused): name = "paused"
+        case (.idle, .ended): name = "ended"
+        default: return
+        }
+        let payload: [String: Any] = ["state": name, "at": Date().timeIntervalSince1970]
+        if WCSession.default.activationState == .activated {
+            try? WCSession.default.updateApplicationContext(payload)
+        }
+        send(payload)
+    }
+}
+
+// MARK: - HKWorkoutSessionDelegate
+
+extension WorkoutManager: HKWorkoutSessionDelegate {
+    func workoutSession(_ workoutSession: HKWorkoutSession, didChangeTo toState: HKWorkoutSessionState,
+                        from fromState: HKWorkoutSessionState, date: Date) {
+        DispatchQueue.main.async { self.sessionChanged(to: toState, date: date) }
+    }
+
+    private func sessionChanged(to toState: HKWorkoutSessionState, date: Date) {
+        state = toState
+        guard toState == .ended else { return reportState() }
+
+        let endedBuilder = builder
+        session = nil
+        builder = nil
+        if phase == .warmup {
+            // Warm-up only existed for live heart rate - never saved.
+            endedBuilder?.discardWorkout()
+            phase = .idle
+            if pendingRide {
+                pendingRide = false
+                startSession(ride: true)
+            } else if restartWarmup {
+                restartWarmup = false
+                startSession(ride: false)
+            }
+            return
+        }
+        phase = .idle
+        heartRate = 0
+        reportState()
+        endedBuilder?.endCollection(withEnd: date) { [weak self] _, _ in
+            endedBuilder?.finishWorkout { workout, _ in
+                DispatchQueue.main.async { self?.finish(workout) }
+            }
+        }
+    }
+
+    func workoutSession(_ workoutSession: HKWorkoutSession, didFailWithError error: Error) {
+        DispatchQueue.main.async { self.lastError = "fail: \(error.localizedDescription)" }
+    }
+
+    private func finish(_ workout: HKWorkout?) {
+        summary = Summary(
+            duration: workout?.duration ?? 0,
+            kcal: activeKcal,
+            distanceKm: (workout?.statistics(for: HKQuantityType(.distanceCycling))?.sumQuantity()?
+                .doubleValue(for: .meter()) ?? 0) / 1000,
+            avgHeartRate: avgHeartRate, maxHeartRate: maxHeartRate,
+            avgWatts: avgWatts, maxWatts: maxWatts)
+        // Ride over = workout over. No new warm-up: the next "Training starten" opens one.
+    }
+}
+
+// MARK: - HKLiveWorkoutBuilderDelegate
+
+extension WorkoutManager: HKLiveWorkoutBuilderDelegate {
+    func workoutBuilderDidCollectEvent(_ workoutBuilder: HKLiveWorkoutBuilder) {}
+
+    func workoutBuilder(_ workoutBuilder: HKLiveWorkoutBuilder, didCollectDataOf collectedTypes: Set<HKSampleType>) {
+        let bpmUnit = HKUnit.count().unitDivided(by: .minute())
+        let hrType = HKQuantityType(.heartRate)
+        if collectedTypes.contains(hrType), let stats = workoutBuilder.statistics(for: hrType),
+           let recent = stats.mostRecentQuantity() {
+            let bpm = Int(recent.doubleValue(for: bpmUnit).rounded())
+            send(["hr": bpm])
+            DispatchQueue.main.async {
+                self.hrCount += 1
+                self.heartRate = bpm
+                // Own average/max: the session's statistics include the warm-up.
+                if self.isActive, self.state == .running, bpm > 0 {
+                    self.hrSum += bpm; self.hrN += 1
+                    self.avgHeartRate = self.hrSum / self.hrN
+                    self.maxHeartRate = max(self.maxHeartRate, bpm)
+                }
+                self.updateZoneHaptic()
+            }
+        }
+        let kcalType = HKQuantityType(.activeEnergyBurned)
+        if collectedTypes.contains(kcalType),
+           let q = workoutBuilder.statistics(for: kcalType)?.sumQuantity() {
+            let kcal = q.doubleValue(for: .kilocalorie())
+            DispatchQueue.main.async {
+                self.kcalTotal = kcal
+                if self.phase == .ride { self.activeKcal = max(0, kcal - self.kcalBaseline) }
+            }
+        }
+    }
+}
+
+// MARK: - WCSessionDelegate
+
+extension WorkoutManager: WCSessionDelegate {
+    func session(_ session: WCSession, activationDidCompleteWith state: WCSessionActivationState, error: Error?) {
+        DispatchQueue.main.async {
+            self.reportState()
+            self.applyDesired(session.receivedApplicationContext)
+        }
+    }
+
+    func sessionReachabilityDidChange(_ session: WCSession) {
+        if session.isReachable { DispatchQueue.main.async { self.reportState() } }
+    }
+
+    func session(_ session: WCSession, didReceiveApplicationContext context: [String: Any]) {
+        DispatchQueue.main.async { self.applyDesired(context) }
+    }
+
+    func session(_ session: WCSession, didReceiveMessage message: [String: Any]) {
+        DispatchQueue.main.async {
+            self.lastPhoneMessage = Date()
+            self.phoneAlive = true
+            if let connected = message["bikeConnected"] as? Bool { self.bikeConnected = connected }
+            self.applyDesired(message)
+            self.recordBikeData(message)
+        }
+    }
+}
+
+#if DEBUG
+extension WorkoutManager {
+    /// Simulator UI check without a bike or a real workout.
+    func startDemo() {
+        phase = .ride
+        state = .running
+        phoneAlive = true
+        bikeConnected = true
+        Self.demoStart = Date().addingTimeInterval(-1_517)
+        distanceKm = 12.4
+        activeKcal = 286
+        programStep = String(localized: "Hart") + " · 0:42 (3/14)"
+        Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+            guard let self else { return }
+            self.heartRate = Int.random(in: 148...152)
+            self.cadence = Int.random(in: 86...92)
+            self.resistance = 14
+            self.watts = Int(0.16 * 14 * Double(self.cadence))
+            self.speedKmh = Double(self.cadence) * 0.375
+            self.distanceKm += self.speedKmh / 3600
+            self.avgWatts = 190; self.maxWatts = 260; self.avgHeartRate = 141; self.maxHeartRate = 158
+            self.activeKcal += 0.2
+        }
+    }
+}
+#endif

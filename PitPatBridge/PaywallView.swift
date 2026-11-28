@@ -1,0 +1,148 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 Louis Manuel Klinke, Upcycle contributions. See NOTICE for upstream attribution.
+
+import SwiftUI
+
+/// Upcycle Pro: what you get, one price, no subscription. Opened from where the rider hit a
+/// limit, so the headline answers *that* wish and its feature comes first.
+struct PaywallView: View {
+    enum Reason { case general, welcome, bridge, training, history, erg }
+
+    @ObservedObject var store: ProStore
+    var reason: Reason = .general
+    @Environment(\.dismiss) private var dismiss
+
+    private struct Feature { let icon: String; let title: LocalizedStringKey; let color: Color; let reason: Reason }
+    private let allFeatures: [Feature] = [
+        Feature(icon: "antenna.radiowaves.left.and.right", title: "Rad-Apps ohne Zeitlimit", color: Theme.speed, reason: .bridge),
+        Feature(icon: "list.bullet.rectangle.fill", title: "Alle Trainings & Zufall", color: Theme.accent, reason: .training),
+        Feature(icon: "square.and.pencil", title: "Eigene Trainings & .zwo-Import", color: Theme.time, reason: .training),
+        Feature(icon: "scope", title: "ERG-Modus & FTP-Test", color: Theme.resistance, reason: .erg),
+        Feature(icon: "chart.xyaxis.line", title: "Ganzer Verlauf & Auswertungen", color: Theme.cadence, reason: .history),
+    ]
+    /// The feature the rider just asked for goes first.
+    private var features: [Feature] { allFeatures.filter { $0.reason == reason } + allFeatures.filter { $0.reason != reason } }
+
+    private var headline: LocalizedStringKey {
+        switch reason {
+        case .bridge: "Deine Rad-App.\nOhne Zeitlimit."
+        case .training: "Alle Trainings.\nEinmal freischalten."
+        case .history: "Jede Fahrt bleibt.\nFür immer."
+        case .erg: "Watt halten.\nAutomatisch."
+        case .general: "Einmal zahlen.\nFür immer fahren."
+        case .welcome: "Dein Bike ist smart.\nHol alles raus."
+        }
+    }
+
+    var body: some View {
+        ZStack {
+            Color.black.ignoresSafeArea()
+            RadialGradient(colors: [Theme.accent.opacity(0.3), .clear], center: .top, startRadius: 0, endRadius: 460)
+                .ignoresSafeArea()
+            VStack(spacing: 14) {
+                HStack {
+                    Spacer()
+                    Button { dismiss() } label: {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 15, weight: .bold))
+                            .foregroundStyle(.white)
+                            .frame(width: 34, height: 34)
+                            .background(Theme.card, in: Circle())
+                    }
+                    .accessibilityLabel("Schließen")
+                }
+                ScrollView {
+                VStack(spacing: 20) {
+                VStack(spacing: 6) {
+                    RiderMark().frame(width: 64, height: 64).padding(.bottom, 4)
+                    Text("UPCYCLE PRO").font(Theme.label(14)).tracking(3).foregroundStyle(Theme.accent)
+                    Text(headline)
+                        .font(.system(size: 34, weight: .bold))
+                        .multilineTextAlignment(.center)
+                        .minimumScaleFactor(0.8)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if !store.isPro {
+                        // Anchor: what free gives, so "unlimited" means something.
+                        Text("Gratis: \(ProStore.FreeLimit.bridgeMinutes) min Rad-App pro Fahrt · \(ProStore.FreeLimit.presets) Trainings · \(ProStore.FreeLimit.historyRides) Fahrten im Verlauf")
+                            .font(.footnote).foregroundStyle(Theme.dim)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, 4)
+                    }
+                }
+                VStack(alignment: .leading, spacing: 14) {
+                    ForEach(Array(features.enumerated()), id: \.element.icon) { i, f in
+                        HStack(spacing: 14) {
+                            Image(systemName: f.icon)
+                                .font(.system(size: 18, weight: .bold))
+                                .foregroundStyle(f.color)
+                                .frame(width: 40, height: 40)
+                                .background(f.color.opacity(0.15), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            Text(f.title).font(.system(size: 17, weight: .semibold))
+                                .lineLimit(1).minimumScaleFactor(0.75)
+                            Spacer(minLength: 4)
+                            if i == 0, reason != .general, reason != .welcome {
+                                Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.accent)
+                            }
+                        }
+                    }
+                }
+                .padding(18)
+                .background(Theme.card, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                }
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                if !store.isPro {
+                    // Price anchor right where the decision happens.
+                    Text("Andere Trainings-Apps kosten jeden Monat. Pro zahlst du einmal.")
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(.white.opacity(0.8))
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if store.isPro {
+                    Label("Du hast Pro", systemImage: "checkmark.seal.fill")
+                        .font(Theme.label(18)).foregroundStyle(Theme.accent)
+                } else {
+                    Button { Task { await store.purchase() } } label: {
+                        Group {
+                            if store.isPurchasing {
+                                ProgressView().tint(.black)
+                            } else {
+                                if let product = store.product {
+                                    Text("Pro für \(product.displayPrice)")
+                                } else {
+                                    Text("Pro freischalten")
+                                }
+                            }
+                        }
+                        .font(.system(size: 19, weight: .bold))
+                        .foregroundStyle(.black)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 60)
+                        .background(Theme.accent, in: Capsule())
+                    }
+                    .buttonStyle(PressScaleStyle())
+                    .disabled(store.isPurchasing)
+                    Text("Einmalkauf · kein Abo · Familienfreigabe").font(.footnote).foregroundStyle(Theme.dim)
+                    Button("Käufe wiederherstellen") { Task { await store.restore() } }
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.white.opacity(0.7))
+                }
+            }
+            .padding(.horizontal, 24)
+            .padding(.bottom, 12)
+            .frame(maxWidth: 560)
+        }
+        .preferredColorScheme(.dark)
+        .sensoryFeedback(.success, trigger: store.isPro)
+        .onChange(of: store.isPro) { _, pro in
+            if pro { Task { try? await Task.sleep(for: .seconds(1.2)); dismiss() } }
+        }
+        .alert("Hinweis", isPresented: Binding(get: { store.lastError != nil }, set: { if !$0 { store.lastError = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(store.lastError ?? "")
+        }
+    }
+}

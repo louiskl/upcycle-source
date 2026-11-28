@@ -1,0 +1,541 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 Louis Manuel Klinke, Upcycle contributions. See NOTICE for upstream attribution.
+
+import SwiftUI
+import UniformTypeIdentifiers
+
+/// First screen: everything connects in the background (bike, MyWhoosh, strap, watch app
+/// opens), the rider picks a training, then starts. Works without MyWhoosh as a plain gym
+/// bike: free ride (optionally timed), preset programs or random intervals.
+struct ConnectView: View {
+    enum Mode: CaseIterable {
+        case free, presets, random
+        var title: LocalizedStringKey {
+            switch self {
+            case .free: "Frei"
+            case .presets: "Programme"
+            case .random: "Zufall"
+            }
+        }
+    }
+
+    @ObservedObject var bike: BikeManager
+    @ObservedObject var ftms: FTMSPeripheralManager
+    @ObservedObject var heart: HeartRateManager
+    @ObservedObject var watch: WatchLink
+    @ObservedObject var store: ProStore
+    @ObservedObject var custom: CustomWorkouts
+    @Binding var program: TrainingProgram?
+    let onStart: () -> Void
+
+    @State private var showSettings = false
+    @State private var showDiagnostics = false
+    @State private var showPicker = false
+    @State private var editing: EditorRequest?
+    @State private var showImporter = false
+    @State private var importError: String?
+    @State private var showCountdown = false
+    @State private var showPaywall = false
+    @State private var paywallReason = PaywallView.Reason.general
+    @State private var mode = UserDefaults.standard.string(forKey: "shot") == "programs" ? Mode.presets : .free
+    @State private var freeMinutes = 0
+    @State private var randomMinutes = 30
+    @State private var randomIntensity = 2
+    @State private var diceSpin = 0.0
+    @Namespace private var modeNS
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
+    /// Two columns whenever the screen is wider than tall (iPhone and iPad landscape, wide Mac
+    /// windows); portrait keeps one centered column.
+    @State private var isWide = false
+
+    var body: some View {
+        content
+            .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { isWide = $0 }
+    }
+
+    private var content: some View {
+        ZStack {
+            Theme.background.ignoresSafeArea()
+            RadialGradient(colors: [Theme.accent.opacity(bike.isConnected ? 0.16 : 0.05), .clear],
+                           center: .topLeading, startRadius: 0, endRadius: 420)
+                .ignoresSafeArea()
+                .animation(.easeInOut(duration: 1), value: bike.isConnected)
+
+            if isWide {
+                HStack(alignment: .top, spacing: 28) {
+                    ScrollView { VStack(spacing: 18) { header; orbs; startButton } }
+                        .frame(maxWidth: 460)
+                    ScrollView { trainingPicker.padding(.top, horizontalSizeClass == .regular ? 24 : 0) }
+                        .frame(maxWidth: 620)
+                }
+                .frame(maxWidth: 1100)
+                .padding(.horizontal, 20)
+            } else {
+                ScrollView {
+                    VStack(spacing: 24) { header; orbs; trainingPicker; startButton }
+                        .frame(maxWidth: 640)
+                        .padding(.horizontal, 20)
+                        .padding(.bottom, 24)
+                        .frame(maxWidth: .infinity)
+                        // iPad portrait: the column fits, so center it instead of hugging the top.
+                        .containerRelativeFrame(horizontalSizeClass == .regular ? .vertical : [], alignment: .center)
+                }
+                .scrollIndicators(.hidden)
+            }
+
+            if showCountdown {
+                CountdownOverlay {
+                    showCountdown = false
+                    onStart()
+                }
+                .transition(.opacity)
+            }
+        }
+        .preferredColorScheme(.dark)
+        .sheet(isPresented: $showSettings) { SettingsView(bike: bike, ftms: ftms, watch: watch) }
+        .sheet(isPresented: $showDiagnostics) { DiagnosticsView(bike: bike, ftms: ftms, heart: heart, watch: watch) }
+        #if DEBUG
+        // App Store preview video (Tools/store-art/record-preview.sh): start the ride by itself.
+        .task {
+            guard AppPreview.isOn, UserDefaults.standard.string(forKey: "shot") == nil else { return }
+            try? await Task.sleep(for: .seconds(AppPreview.homeSeconds))
+            withAnimation { showCountdown = true }
+        }
+        #endif
+        .modifier(WorkoutTools(editing: $editing, showImporter: $showImporter, importError: $importError,
+                               onSave: { saved in custom.save(saved); program = saved },
+                               onImport: importZwo))
+        .sheet(isPresented: $showPicker) { BikePickerView(bike: bike, ftms: ftms, heart: heart, watch: watch) }
+        .fullScreenCover(isPresented: $showPaywall) { PaywallView(store: store, reason: paywallReason) }
+        .onChange(of: mode) { _, _ in updateProgram() }
+        .onChange(of: freeMinutes) { _, _ in updateProgram() }
+        .onChange(of: randomMinutes) { _, _ in updateProgram() }
+        .onChange(of: randomIntensity) { _, _ in updateProgram() }
+        .sensoryFeedback(.selection, trigger: mode)
+        .sensoryFeedback(.success, trigger: bike.isConnected)
+    }
+
+    // MARK: - Header
+
+    private var greeting: LocalizedStringKey {
+        switch Calendar.current.component(.hour, from: Date()) {
+        case 5..<11: return "Guten Morgen"
+        case 11..<17: return "Guten Tag"
+        case 17..<22: return "Guten Abend"
+        default: return "Späte Runde?"
+        }
+    }
+
+    private var header: some View {
+        HStack(alignment: .top) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(bike.isConnected ? greeting : (bike.candidates.isEmpty ? "Bike wird gesucht…" : "Bike wählen") as LocalizedStringKey)
+                    .font(.system(size: 32, weight: .bold))
+                    .foregroundStyle(.white)
+                    .contentTransition(.opacity)
+                    .animation(.snappy, value: bike.isConnected)
+            }
+            Spacer()
+            if !store.isPro {
+                Button { paywallReason = .general; showPaywall = true } label: {
+                    Text("PRO")
+                        .font(Theme.label(13)).tracking(1.5)
+                        .foregroundStyle(.black)
+                        .padding(.horizontal, 12).frame(height: 42)
+                        .background(Theme.accent, in: Capsule())
+                }
+                .accessibilityLabel("Upcycle Pro")
+            }
+            Button { showSettings = true } label: {
+                Image(systemName: "slider.horizontal.3")
+                    .font(.system(size: 17, weight: .bold))
+                    .foregroundStyle(.white)
+                    .frame(width: 42, height: 42)
+                    .background(Theme.card, in: Circle())
+            }
+            .accessibilityLabel("Einstellungen")
+        }
+        .padding(.top, 12)
+    }
+
+    // MARK: - Connections
+
+    private var orbs: some View {
+        HStack(alignment: .top) {
+            // Tap → pick the bike (and diagnostics, from inside the picker).
+            Button { showPicker = true } label: {
+                ConnectionOrb(icon: bike.showsDemoLook ? "sparkles" : "figure.indoor.cycle", title: bike.showsDemoLook ? "Demo" : "Bike",
+                              subtitle: "",
+                              state: bike.isConnected ? .good : (bike.candidates.isEmpty ? .waiting : .ready),
+                              value: !bike.isConnected && !bike.candidates.isEmpty ? "\(bike.candidates.count)" : nil)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Bike wählen")
+            heartOrb
+            ConnectionOrb(icon: "antenna.radiowaves.left.and.right", title: "Rad-App",
+                          subtitle: "",
+                          state: ftms.subscriberCount > 0 ? .good : .ready)
+        }
+    }
+
+    /// Live heart rate right in the orb - from the strap or the watch's warm-up measurement.
+    @ViewBuilder private var heartOrb: some View {
+        let bpm = heart.isConnected ? heart.bpm : watch.bpm
+        if bpm > 0 {
+            ConnectionOrb(icon: "heart.fill", title: heart.isConnected ? "Gurt" : "Watch", subtitle: "",
+                          state: .good, value: "\(bpm)")
+        } else if heart.isConnected {
+            ConnectionOrb(icon: "heart.fill", title: "Gurt", subtitle: "", state: .good)
+        } else if watch.watchState == .ready || watch.watchState == .running {
+            ConnectionOrb(icon: "applewatch", title: "Watch", subtitle: "", state: .ready)
+        } else {
+            ConnectionOrb(icon: watch.isPaired ? "applewatch" : "heart", title: "Puls", subtitle: "", state: .waiting)
+        }
+    }
+
+    // MARK: - Training choice
+
+    private var trainingPicker: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            modePicker
+            Group {
+                switch mode {
+                case .free: freeOptions
+                case .presets: presetCards
+                case .random: randomOptions
+                }
+            }
+            .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: 12)), removal: .opacity))
+        }
+        .animation(.snappy, value: mode)
+    }
+
+    /// Segmented control with a sliding lime pill.
+    private var modePicker: some View {
+        HStack(spacing: 4) {
+            ForEach(Mode.allCases, id: \.self) { m in
+                Text(m.title)
+                    .font(Theme.label(15))
+                    .foregroundStyle(mode == m ? .black : .white.opacity(0.7))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+                    .background {
+                        if mode == m {
+                            Capsule().fill(Theme.accent).matchedGeometryEffect(id: "pill", in: modeNS)
+                        }
+                    }
+                    .contentShape(Capsule())
+                    .onTapGesture { withAnimation(.spring(duration: 0.35)) { mode = m } }
+            }
+        }
+        .padding(4)
+        .background(Theme.card, in: Capsule())
+    }
+
+    private var freeOptions: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            DurationScrubber(values: [0, 10, 15, 20, 30, 45, 60, 75, 90, 120], value: $freeMinutes)
+        }
+        .padding(18)
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+    }
+
+    private var presetCards: some View {
+        ScrollView(.horizontal) {
+            LazyHStack(spacing: 12) {
+                newWorkoutCard
+                    .containerRelativeFrame(.horizontal) { w, _ in w * 0.42 }
+                ForEach(custom.all) { p in
+                    ProgramCard(program: p, selected: program?.id == p.id, locked: store.requiresPro(p))
+                        .containerRelativeFrame(.horizontal) { w, _ in w * 0.78 }
+                        .onTapGesture { withAnimation(.spring) { program = p } }
+                        .contextMenu {
+                            Button("Bearbeiten", systemImage: "pencil") { editing = EditorRequest(program: p) }
+                            Button("Löschen", systemImage: "trash", role: .destructive) {
+                                withAnimation { custom.delete(p.id); if program?.id == p.id { program = nil } }
+                            }
+                        }
+                }
+                ForEach(TrainingProgram.presets) { p in
+                    ProgramCard(program: p, selected: program?.id == p.id, locked: store.requiresPro(p))
+                        .containerRelativeFrame(.horizontal) { w, _ in w * 0.78 }
+                        .onTapGesture { withAnimation(.spring) { program = p } }
+                        .scrollTransition { content, phase in
+                            content.scaleEffect(phase.isIdentity ? 1 : 0.92).opacity(phase.isIdentity ? 1 : 0.6)
+                        }
+                }
+            }
+            .scrollTargetLayout()
+        }
+        .scrollTargetBehavior(.viewAligned)
+        .scrollIndicators(.hidden)
+        // A horizontal ScrollView soaks up all spare height (iPad portrait); hug the cards instead.
+        .fixedSize(horizontal: false, vertical: true)
+        .sensoryFeedback(.selection, trigger: program?.id)
+    }
+
+    /// "+ Eigenes": build a training or import a Zwift .zwo file (Pro).
+    private var newWorkoutCard: some View {
+        Menu {
+            Button("Neues Training", systemImage: "square.and.pencil") { proOr { editing = EditorRequest(program: nil) } }
+            Button("Aus Datei (.zwo)", systemImage: "square.and.arrow.down") { proOr { showImporter = true } }
+        } label: {
+            VStack(spacing: 10) {
+                Image(systemName: "plus")
+                    .font(.system(size: 28, weight: .bold))
+                    .foregroundStyle(.black)
+                    .frame(width: 58, height: 58)
+                    .background(Theme.accent, in: Circle())
+                Text("Eigenes").font(Theme.label(15)).foregroundStyle(.white)
+            }
+            .frame(maxWidth: .infinity)
+            .frame(height: 230)
+            .background(Theme.card, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous)
+                .strokeBorder(Theme.accent.opacity(0.4), style: StrokeStyle(lineWidth: 1.5, dash: [6, 5])))
+        }
+        .accessibilityLabel("Eigenes Training erstellen oder importieren")
+    }
+
+    private func proOr(_ action: () -> Void) {
+        if store.isPro { action() } else { paywallReason = .training; showPaywall = true }
+    }
+
+    private func importZwo(_ result: Result<URL, Error>) {
+        do {
+            let url = try result.get()
+            let scoped = url.startAccessingSecurityScopedResource()
+            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+            let workout = try ZwoImporter.parse(try Data(contentsOf: url),
+                                                fallbackName: url.deletingPathExtension().lastPathComponent)
+            custom.save(workout)
+            withAnimation(.spring) { program = workout }
+        } catch {
+            importError = error.localizedDescription
+        }
+    }
+
+    private var randomOptions: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(spacing: 16) {
+                Image(systemName: "dice.fill")
+                    .font(.system(size: 46))
+                    .foregroundStyle(Theme.accent)
+                    .rotationEffect(.degrees(diceSpin))
+                    .shadow(color: Theme.accent.opacity(0.5), radius: 10)
+                if let program, program.id.hasPrefix("random") {
+                    IntervalGraph(program: program, stepIndex: 0, stepRemaining: program.steps[0].seconds)
+                        .frame(height: 50)
+                        .id(program.id)
+                        .transition(.opacity.combined(with: .scale(scale: 0.95)))
+                }
+            }
+            .contentShape(Rectangle())
+            .onTapGesture { reroll() }
+            .sensoryFeedback(.impact(weight: .heavy), trigger: diceSpin)
+
+            DurationScrubber(values: Array(stride(from: 15, through: 120, by: 5)), value: $randomMinutes)
+            HStack(spacing: 6) {
+                ForEach([(1, "Leicht"), (2, "Mittel"), (3, "Hart")] as [(Int, LocalizedStringKey)], id: \.0) { level, name in
+                    Text(name)
+                        .font(Theme.label(14))
+                        .foregroundStyle(randomIntensity == level ? .black : .white)
+                        .frame(maxWidth: .infinity).padding(.vertical, 11)
+                        .background(randomIntensity == level ? Theme.zones[level + 2] : Theme.card, in: Capsule())
+                        .onTapGesture { withAnimation(.snappy) { randomIntensity = level } }
+                }
+            }
+        }
+        .padding(18)
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+    }
+
+    private func reroll() {
+        withAnimation(.spring(duration: 0.6)) {
+            diceSpin += 360
+            program = .random(minutes: randomMinutes, intensity: randomIntensity)
+        }
+    }
+
+    private func updateProgram() {
+        withAnimation(.snappy) {
+            switch mode {
+            case .free: program = freeMinutes == 0 ? nil : .freeRide(minutes: freeMinutes)
+            case .presets: if !(program.map { p in TrainingProgram.presets.contains(p) || custom.all.contains(p) } ?? false) {
+                program = TrainingProgram.presets.first
+            }
+            case .random: program = .random(minutes: randomMinutes, intensity: randomIntensity)
+            }
+        }
+    }
+
+    // MARK: - Start
+
+    private var startButton: some View {
+        VStack(spacing: 10) {
+            Button {
+                if !bike.isConnected { showPicker = true }
+                else if store.requiresPro(program) { paywallReason = .training; showPaywall = true }
+                else { withAnimation { showCountdown = true } }
+            } label: {
+                ZStack {
+                    Circle().fill(Theme.accent.opacity(0.15)).frame(width: 150, height: 150)
+                        .scaleEffect(bike.isConnected ? 1 : 0.85)
+                    Circle().fill(Theme.accent).frame(width: 118, height: 118)
+                        .shadow(color: Theme.accent.opacity(0.6), radius: 24)
+                    VStack(spacing: 0) {
+                        Image(systemName: "play.fill").font(.system(size: 30, weight: .bold))
+                        Text("START").font(Theme.label(14)).tracking(2)
+                    }
+                    .foregroundStyle(.black)
+                }
+            }
+            .buttonStyle(PressScaleStyle())
+            // Not connected yet: still tappable, it opens the bike picker.
+            .opacity(bike.isConnected ? 1 : 0.35)
+            .animation(.spring, value: bike.isConnected)
+            if !bike.isConnected {
+                // The dimmed button looks disabled; say what a tap does (bike list + demo).
+                Text("Antippen: Bike wählen oder ohne Bike ausprobieren")
+                    .font(.footnote).foregroundStyle(Theme.dim)
+                    .multilineTextAlignment(.center)
+                    .transition(.opacity)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, 4)
+    }
+}
+
+/// Buttons shrink a little under the finger, like Apple Fitness.
+struct PressScaleStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.92 : 1)
+            .animation(.spring(duration: 0.25), value: configuration.isPressed)
+    }
+}
+
+/// Big value you change by swiping sideways over a tick ruler - no tiny stepper buttons.
+struct DurationScrubber: View {
+    let values: [Int]
+    @Binding var value: Int
+    @State private var startIndex: Int?
+
+    private var index: Int { values.firstIndex(of: value) ?? 0 }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text(value == 0 ? "∞" : "\(value)")
+                    .font(Theme.number(54))
+                    .monospacedDigit()
+                    .contentTransition(.numericText())
+                if value > 0 { Text("MIN").font(Theme.label(16)).foregroundStyle(Theme.accent) }
+                Spacer()
+                Image(systemName: "chevron.left.chevron.right").foregroundStyle(Theme.dim)
+            }
+            GeometryReader { geo in
+                HStack(spacing: 0) {
+                    ForEach(values.indices, id: \.self) { i in
+                        Capsule()
+                            .fill(i == index ? Theme.accent : Color.white.opacity(i < index ? 0.5 : 0.18))
+                            .frame(width: i == index ? 4 : 2, height: i == index ? 22 : 12)
+                            .frame(maxWidth: .infinity)
+                    }
+                }
+                .frame(height: 26)
+                .contentShape(Rectangle())
+                .gesture(DragGesture(minimumDistance: 0)
+                    .onChanged { g in
+                        // Tap or drag anywhere on the ruler picks the nearest tick.
+                        let i = Int((g.location.x / geo.size.width) * Double(values.count))
+                        let clamped = min(max(i, 0), values.count - 1)
+                        if values[clamped] != value { withAnimation(.snappy) { value = values[clamped] } }
+                    })
+            }
+            .frame(height: 26)
+        }
+        .sensoryFeedback(.selection, trigger: value)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(value == 0 ? Text("Unbegrenzt") : Text("\(value) Minuten"))
+        .accessibilityAdjustableAction { dir in
+            let i = min(max(index + (dir == .increment ? 1 : -1), 0), values.count - 1)
+            value = values[i]
+        }
+    }
+}
+
+/// A preset as a large card with its interval profile, like a workout tile in Apple Fitness.
+struct ProgramCard: View {
+    let program: TrainingProgram
+    let selected: Bool
+    var locked = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text("\(program.totalSeconds / 60) MIN")
+                    .font(Theme.label(12)).tracking(1)
+                    .padding(.horizontal, 10).padding(.vertical, 5)
+                    .background(.white.opacity(0.12), in: Capsule())
+                Spacer()
+                if locked {
+                    Image(systemName: "lock.fill").font(.footnote).foregroundStyle(Theme.dim)
+                }
+                Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                    .font(.title2)
+                    .foregroundStyle(selected ? Theme.accent : Theme.dim)
+                    .contentTransition(.symbolEffect(.replace))
+            }
+            Spacer(minLength: 0)
+            IntervalGraph(program: program, stepIndex: 0, stepRemaining: program.steps[0].seconds)
+                .frame(height: 54)
+            Text(program.name).font(.system(size: 24, weight: .bold))
+        }
+        .padding(18)
+        .frame(height: 230)
+        .background(
+            LinearGradient(colors: [Color(red: 0.14, green: 0.17, blue: 0.2), Color(red: 0.06, green: 0.07, blue: 0.09)],
+                           startPoint: .topLeading, endPoint: .bottomTrailing),
+            in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous)
+            .stroke(selected ? Theme.accent : .white.opacity(0.08), lineWidth: selected ? 2.5 : 1))
+        .shadow(color: selected ? Theme.accent.opacity(0.3) : .clear, radius: 16)
+        .contentShape(RoundedRectangle(cornerRadius: 26))
+    }
+}
+
+/// Opens the workout editor: nil = new training.
+struct EditorRequest: Identifiable {
+    let id = UUID()
+    let program: TrainingProgram?
+}
+
+/// Editor sheet, .zwo file picker and import error, kept out of ConnectView's long modifier
+/// chain (the type checker gives up otherwise).
+private struct WorkoutTools: ViewModifier {
+    @Binding var editing: EditorRequest?
+    @Binding var showImporter: Bool
+    @Binding var importError: String?
+    let onSave: (TrainingProgram) -> Void
+    let onImport: (Result<URL, Error>) -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .sheet(item: $editing) { request in
+                WorkoutEditorView(original: request.program, onSave: onSave)
+            }
+            .fileImporter(isPresented: $showImporter,
+                          allowedContentTypes: [UTType(filenameExtension: "zwo") ?? .xml, .xml],
+                          onCompletion: onImport)
+            .alert("Import fehlgeschlagen", isPresented: Binding(get: { importError != nil },
+                                                                 set: { if !$0 { importError = nil } })) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(importError ?? "")
+            }
+    }
+}

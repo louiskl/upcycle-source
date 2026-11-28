@@ -1,0 +1,30 @@
+{
+  "identifier" : "5E1C7A2B",
+  "nonRenewingSubscriptions" : [],
+  "products" : [
+    {
+      "displayPrice" : "14.99",
+      "familyShareable" : true,
+      "internalID" : "6745000001",
+      "localizations" : [
+        {
+          "description" : "Alle Trainings, ERG, FTP-Test und Zwift/MyWhoosh ohne Zeitlimit.",
+          "displayName" : "Upcycle Pro",
+          "locale" : "de"
+        }
+      ],
+      "productID" : "com.louisklinke.upcycle.pro",
+      "referenceName" : "Upcycle Pro",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_locale" : "de_DE",
+    "_storefront" : "DEU"
+  },
+  "subscriptionGroups" : [],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "name": "Device compatibility report",
+  "description": "Document an actual hardware test, including what does not work.",
+  "body": [
+    {
+      "type": "markdown",
+      "attributes": {
+        "value": "Report only tests actually performed. A model name or advertised FTMS support alone is not a successful compatibility test. Do not publish personal health values or unredacted private identifiers."
+      }
+    },
+    {
+      "type": "input",
+      "id": "model",
+      "attributes": {
+        "label": "Exact bike manufacturer, model and firmware"
+      },
+      "validations": {
+        "required": true
+      }
+    },
+    {
+      "type": "input",
+      "id": "version",
+      "attributes": {
+        "label": "Upcycle build / source commit and iOS version"
+      },
+      "validations": {
+        "required": true
+      }
+    },
+    {
+      "type": "input",
+      "id": "watch",
+      "attributes": {
+        "label": "Watch model and watchOS, if tested"
+      }
+    },
+    {
+      "type": "input",
+      "id": "receiver",
+      "attributes": {
+        "label": "Receiving cycling app, version and device, if tested"
+      }
+    },
+    {
+      "type": "textarea",
+      "id": "results",
+      "attributes": {
+        "label": "What worked and failed",
+        "description": "State separately: connection, current cadence, measured/estimated watts, supported resistance or target-power control, Watch heart rate, receiver connection and reconnection. Do not test controls your equipment does not support."
+      },
+      "validations": {
+        "required": true
+      }
+    },
+    {
+      "type": "input",
+      "id": "duration",
+      "attributes": {
+        "label": "Ride duration and any disconnects"
+      }
+    },
+    {
+      "type": "textarea",
+      "id": "diagnostics",
+      "attributes": {
+        "label": "Redacted diagnostics (optional)"
+      }
+    }
+  ]
+}

@@ -1,0 +1,374 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 Louis Manuel Klinke, Upcycle contributions. See NOTICE for upstream attribution.
+
+import CoreBluetooth
+import Foundation
+
+/// Finds and connects the bike, then hands the protocol to the matching `BikeDriver`.
+/// Everything that is the same for every bike lives here: scanning, reconnecting, the ride
+/// distance, the target resistance, and the power estimate for bikes without a power meter.
+final class BikeManager: NSObject, ObservableObject {
+
+    /// The app's resistance scale. Drivers map it onto their bike's own range.
+    static let maxResistance: UInt8 = 32
+
+    // MARK: - Published state
+
+    @Published var isConnected = false
+    @Published var statusText = String(localized: "Suche nach Bike…")
+    @Published var cadence: Int = 0
+    @Published var watts: Int = 0
+    /// What we want the bike at (buttons, gestures, programs, MyWhoosh), app scale.
+    /// Starts at the rider's flat-ground level, so connecting never drops the bike to level 1.
+    @Published var targetResistance: UInt8 = UInt8(clamping: UserDefaults.standard.flatResistance)
+    /// What the bike reports back, app scale. Trails the target by up to a second.
+    @Published var resistance: UInt8 = 1
+    @Published var speedKmh: Double = 0
+    @Published var distanceKm: Double = 0
+    /// Seconds with cadence > 0 since `startSession`.
+    @Published var elapsedSeconds: Int = 0
+    /// Driver in use, for diagnostics and the "Beta" badge.
+    @Published var driverName = "–"
+    @Published var isBetaDriver = false
+    @Published var capabilities = BikeCapabilities()
+    /// All device names seen during scanning, for diagnostics.
+    @Published var discoveredDeviceNames: [String] = []
+    /// Devices that look like fitness equipment but no driver handles ("Name [FFF0, 1826]"),
+    /// for the diagnostics report, so new bikes can be added from user reports (issue #7).
+    @Published var unknownFitnessDevices: [String] = []
+    /// Bikes found nearby that a driver can handle, for the bike picker.
+    @Published private(set) var candidates: [BikeCandidate] = []
+    /// The bike we're connected or connecting to.
+    @Published private(set) var connectedID: UUID?
+    /// Demo bike instead of real hardware ("Ohne Bike ausprobieren", also for App Review).
+    @Published private(set) var isDemo = false
+    /// Demo look (badge, sparkles); off for store screenshots (`-storeShots`).
+    /// Store screenshots (`-storeShots`) and the App Store preview video (`-appPreview`) show the real look.
+    var showsDemoLook: Bool { isDemo && !["-storeShots", "-appPreview"].contains(where: ProcessInfo.processInfo.arguments.contains) }
+    /// Demo heart rate, so the whole ride screen can be tried.
+    var onDemoHeartRate: ((Int) -> Void)?
+    @Published var lastRawPacket: String = "–"
+    @Published var packetsReceived: Int = 0
+    @Published var packetHistory: [String] = []
+
+    /// Fresh telemetry, so the FTMS side can notify MyWhoosh and the watch can update.
+    var onTelemetryUpdate: ((_ cadence: Int, _ watts: Int, _ speedKmh: Double, _ resistance: UInt8, _ distanceKm: Double) -> Void)?
+
+    // MARK: - Private
+
+    private var central: CBCentralManager!
+    private var peripheral: CBPeripheral?
+    private var driver: BikeDriver?
+    private var timer: Timer?
+    private var lastTargetChange = Date.distantPast
+    private var distanceBase = 0.0
+    private var lastRawDistance = 0.0
+    private var readings = 0
+
+    override init() {
+        super.init()
+        central = CBCentralManager(delegate: self, queue: nil)
+    }
+
+    // MARK: - Ride / resistance API
+
+    /// "Training starten": ride time and distance count from zero from here on.
+    func startSession() {
+        elapsedSeconds = 0
+        distanceBase = lastRawDistance
+        distanceKm = 0
+    }
+
+    /// Sets the TARGET immediately. Target and reported level are kept apart on purpose: a
+    /// bike needs up to a second to acknowledge, and deriving the next step from the stale
+    /// reported value made fast taps snap back.
+    func requestResistance(_ level: UInt8) {
+        let clamped = min(max(level, 1), Self.maxResistance)
+        guard clamped != targetResistance else { return }
+        targetResistance = clamped
+        lastTargetChange = Date()
+        driver?.setLevel(clamped)
+    }
+
+    /// Steps from the current TARGET, never from the bike's last report.
+    func adjustResistance(by delta: Int) {
+        requestResistance(UInt8(min(max(Int(targetResistance) + delta, 1), Int(Self.maxResistance))))
+    }
+
+    /// ERG on the bike itself, if it can. Returns false otherwise (the app then regulates).
+    func setTargetPower(_ watts: Int) -> Bool {
+        driver?.setTargetPower(watts) ?? false
+    }
+
+    // MARK: - Driver events
+
+    private func makeEvents() -> BikeDriverEvents {
+        BikeDriverEvents(
+            ready: { [weak self] in self?.driverReady() },
+            reading: { [weak self] in self?.handle($0) },
+            raw: { [weak self] in self?.recordRaw($0) },
+            log: { print("[Bike] \($0)") })
+    }
+
+    private func driverReady() {
+        print("[Bike] Treiber bereit: \(driverName)")
+        isConnected = true
+        statusText = String(localized: "Verbunden")
+        capabilities = driver?.capabilities ?? BikeCapabilities()
+        timer?.invalidate()
+        // First tick right away so telemetry starts without waiting a second.
+        tick()
+        timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.tick() }
+    }
+
+    private func tick() {
+        if cadence > 0 { elapsedSeconds += 1 }
+        driver?.tick(targetLevel: targetResistance)
+        capabilities = driver?.capabilities ?? capabilities
+    }
+
+    private func recordRaw(_ data: Data) {
+        let entry = "[\(data.count)B] \(data.hexString)"
+        packetsReceived += 1
+        lastRawPacket = entry
+        packetHistory.append(entry)
+        if packetHistory.count > 20 { packetHistory.removeFirst() }
+    }
+
+    private func handle(_ r: BikeReading) {
+        let level = r.level ?? targetResistance
+        let newWatts = r.watts ?? Self.estimatedWatts(level: level, cadence: r.cadence,
+                                                      factor: UserDefaults.standard.powerFactor)
+        if let raw = r.distanceKm {
+            lastRawDistance = raw
+            // Odometers run since power-on; a drop means the bike was reset.
+            if raw < distanceBase { distanceBase = 0 }
+            distanceKm = raw - distanceBase
+        }
+        cadence = r.cadence
+        watts = newWatts
+        if let speed = r.speedKmh { speedKmh = speed }
+        if let reported = r.level {
+            resistance = reported
+            // The bike reports a level we didn't ask for and we haven't changed it lately:
+            // the rider used the bike's own console. Adopt it instead of fighting it.
+            if reported != targetResistance, reported >= 1, reported <= Self.maxResistance,
+               Date().timeIntervalSince(lastTargetChange) > 3 {
+                targetResistance = reported
+            }
+        }
+        statusText = String(localized: "Verbunden – \(newWatts) W / \(r.cadence) rpm")
+        readings += 1
+        if readings % 10 == 1 { print("[Bike] Werte: \(r.cadence) rpm, \(newWatts) W, Stufe \(r.level.map(String.init) ?? "–"), \(String(format: "%.1f", speedKmh)) km/h") }
+        onTelemetryUpdate?(r.cadence, newWatts, speedKmh, resistance, distanceKm)
+    }
+
+    /// Bikes without a power meter: a magnetic brake's torque scales with the level, and
+    /// power = torque × angular velocity, so P ≈ factor × level × cadence (factor is
+    /// calibratable in the settings).
+    static func estimatedWatts(level: UInt8, cadence: Int, factor: Double) -> Int {
+        cadence == 0 ? 0 : Int((factor * Double(level) * Double(cadence)).rounded())
+    }
+
+    private static let fitnessServices = ["1826", "1818", "1816", "FFF0"].map { CBUUID(string: $0) }
+    /// Name starts from docs/protocols/README.md (bikes we have no driver for yet, and families).
+    private static let fitnessNamePrefixes = [
+        "DOMYOS", "ECH", "EW-", "YS_", "YESOUL", "KEEP_", "SCHWINN", "MRK-", "MERACH", "FS-", "TF-", "LIFESPAN",
+        "RQ", "R-Q", "IC BIKE", "LCB", "LCR", "R92", "CARDIOFIT", "BFCP", "X-BIKE", "WLT", "MEPANEL", "PAFERS_",
+        "TOORX", "I-CONSOLE", "ICONSOLE", "FITHIWAY", "VIRTUFIT", "IBIKING", "I_EB", "I_SB", "NAUTILUS", "FLYWHEEL",
+        "MCF-", "CHRONO", "MYCYCLING", "JFIC", "ERGO C12", "KETTLER", "SMART CONTROL", "INDOORCYCLE", "XCX-",
+        "BKOOL", "KICKR", "TACX", "WATTBIKE", "STAGES", "ZWIFT", ">CABLE", "BH-", "BH DUALKIT", "SPORTSTECH",
+    ]
+
+    /// Looks like fitness equipment: advertises FTMS, Cycling Power, CSC or the FFF0 UART
+    /// service many console modules use, or has a known bike-maker name.
+    static func looksLikeFitnessEquipment(name: String, services: [CBUUID]) -> Bool {
+        let n = name.uppercased()
+        return services.contains(where: fitnessServices.contains)
+            || fitnessNamePrefixes.contains(where: n.hasPrefix)
+            || n.contains("BIKE") || n.contains("CYCL")
+    }
+
+    // MARK: - Choosing the bike
+
+    private var found: [UUID: (peripheral: CBPeripheral, driver: BikeDriver.Type)] = [:]
+    private var autoConnectSuppressed = false
+    private static let rememberedKey = "rememberedBikeID"
+
+    private var rememberedID: UUID? {
+        get { UserDefaults.standard.string(forKey: Self.rememberedKey).flatMap(UUID.init) }
+        set { UserDefaults.standard.set(newValue?.uuidString, forKey: Self.rememberedKey) }
+    }
+
+    // MARK: - Demo
+
+    private var demoTimer: Timer?
+    private var demoDistanceKm = 0.0
+    private var demoCadence = 88.0
+
+    /// A simulated bike: cadence drifts like a real rider's and drops a little when the
+    /// resistance goes up; power is estimated exactly like for a real bike without a meter.
+    func startDemo() {
+        if let current = peripheral { central.cancelPeripheralConnection(current) }
+        reset()
+        central.stopScan()
+        isDemo = true
+        driverName = "Demo"
+        isBetaDriver = false
+        capabilities = BikeCapabilities(measuresPower: false, canSetResistance: true, canSetTargetPower: false)
+        isConnected = true
+        statusText = String(localized: "Demo")
+        timer?.invalidate()
+        timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.tick() }
+        demoTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.demoTick() }
+        demoTick()
+    }
+
+    func stopDemo() {
+        guard isDemo else { return }
+        demoTimer?.invalidate()
+        isDemo = false
+        reset()
+        cadence = 0; watts = 0; speedKmh = 0
+        onDemoHeartRate?(0)
+        statusText = String(localized: "Suche nach Bike…")
+        startScan()
+    }
+
+    private func demoTick() {
+        let level = Double(targetResistance)
+        let wanted = 95 - (level - 12) * 1.2
+        demoCadence += (wanted - demoCadence) * 0.3 + Double.random(in: -2...2)
+        demoCadence = min(max(demoCadence, 55), 110)
+        let speed = demoCadence * 0.375
+        demoDistanceKm += speed / 3600
+        handle(BikeReading(cadence: Int(demoCadence.rounded()), watts: nil, speedKmh: speed,
+                           level: targetResistance, distanceKm: demoDistanceKm))
+        onDemoHeartRate?(Int(105 + Double(watts) * 0.25 + Double.random(in: -2...2)))
+    }
+
+    /// The rider picked this bike (or it's the remembered one): connect and remember it.
+    func connect(to id: UUID) {
+        if isDemo { stopDemo() }
+        guard let (peripheral, driverType) = found[id] else { return print("[Bike] connect: \(id) nicht in der Liste") }
+        print("[Bike] connect → \(peripheral.name ?? "?") mit \(driverType.displayName)")
+        if let current = self.peripheral, current.identifier != id {
+            central.cancelPeripheralConnection(current)
+            reset()
+        }
+        guard self.peripheral == nil else { return }
+        autoConnectSuppressed = false
+        rememberedID = id
+        connectedID = id
+        central.stopScan()
+        self.peripheral = peripheral
+        driver = driverType.init(peripheral: peripheral, events: makeEvents())
+        driverName = driverType.displayName
+        isBetaDriver = driverType.isBeta
+        statusText = String(localized: "Verbinde mit \(peripheral.name ?? "Bike")…")
+        central.connect(peripheral, options: nil)
+    }
+
+    /// The picker is open: keep looking (also while connected) so the list stays fresh.
+    func refreshCandidates() {
+        guard central.state == .poweredOn else { return }
+        startScan()
+    }
+
+    /// The picker closed: while connected, stop scanning - scanning next to an active
+    /// connection competes for the radio and can make the bike link time out.
+    func stopRefreshing() {
+        if peripheral != nil { central.stopScan() }
+    }
+
+    /// No remembered bike in reach: connect on our own only when it's unambiguous - exactly
+    /// one bike with a verified (non-beta) driver. Anything else waits for the rider's pick.
+    private func autoConnectIfObvious() {
+        guard peripheral == nil, !autoConnectSuppressed else { return }
+        if let id = Self.obviousChoice(candidates) { connect(to: id) }
+    }
+
+    static func obviousChoice(_ candidates: [BikeCandidate]) -> UUID? {
+        let verified = candidates.filter { !$0.isBeta }
+        return verified.count == 1 ? verified[0].id : nil
+    }
+
+    private func startScan() {
+        // No service filter: some cheap BLE chips only put their name in the scan response,
+        // and filtering by service makes CoreBluetooth drop them before we see them.
+        central.scanForPeripherals(withServices: nil, options: [CBCentralManagerScanOptionAllowDuplicatesKey: true])
+        // Give every nearby bike a moment to show up before deciding on our own.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 4) { [weak self] in self?.autoConnectIfObvious() }
+    }
+
+    private func reset() {
+        connectedID = nil
+        isConnected = false
+        timer?.invalidate()
+        driver = nil
+        peripheral = nil
+    }
+}
+
+// MARK: - CBCentralManagerDelegate
+
+extension BikeManager: CBCentralManagerDelegate {
+    func centralManagerDidUpdateState(_ central: CBCentralManager) {
+        guard central.state == .poweredOn else {
+            statusText = String(localized: "Bluetooth ist aus")
+            return
+        }
+        statusText = String(localized: "Suche nach Bike…")
+        startScan()
+    }
+
+    func centralManager(_ central: CBCentralManager, didDiscover peripheral: CBPeripheral,
+                        advertisementData: [String: Any], rssi RSSI: NSNumber) {
+        let name = peripheral.name ?? advertisementData[CBAdvertisementDataLocalNameKey] as? String ?? ""
+        let services = advertisementData[CBAdvertisementDataServiceUUIDsKey] as? [CBUUID] ?? []
+        let shown = name.isEmpty ? "(unbenannt)" : name
+        if !discoveredDeviceNames.contains(shown) { discoveredDeviceNames.append(shown) }
+
+        let driverType = BikeDrivers.driver(name: name, advertisedServices: services)
+        if driverType == nil, Self.looksLikeFitnessEquipment(name: name, services: services) {
+            let entry = "\(shown) [\(services.map(\.uuidString).joined(separator: ", "))]"
+            if !unknownFitnessDevices.contains(entry), unknownFitnessDevices.count < 20 { unknownFitnessDevices.append(entry) }
+        }
+        guard let driverType else { return }
+        found[peripheral.identifier] = (peripheral, driverType)
+        let candidate = BikeCandidate(id: peripheral.identifier, name: shown, driverName: driverType.displayName,
+                                      isBeta: driverType.isBeta, rssi: RSSI.intValue)
+        if let i = candidates.firstIndex(where: { $0.id == candidate.id }) {
+            // Adverts arrive many times a second; only redraw on a real signal change.
+            if abs(candidates[i].rssi - candidate.rssi) >= 6 { candidates[i].rssi = candidate.rssi }
+        } else {
+            candidates.append(candidate)
+            candidates.sort(by: BikeCandidate.order)
+            print("[Bike] Kandidat: \(shown) → \(driverType.displayName)\(driverType.isBeta ? " (Beta)" : "") RSSI \(RSSI) Dienste \(services.map(\.uuidString)) verbindbar \(advertisementData[CBAdvertisementDataIsConnectable] as? Bool ?? true)")
+        }
+        // The bike the rider chose last time: connect right away.
+        if self.peripheral == nil, !autoConnectSuppressed, peripheral.identifier == rememberedID {
+            connect(to: peripheral.identifier)
+        }
+    }
+
+    func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {
+        print("[Bike] verbunden mit \(peripheral.name ?? "?"), suche Dienste")
+        statusText = String(localized: "Suche Dienste…")
+        driver?.start()
+    }
+
+    func centralManager(_ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral, error: Error?) {
+        print("[Bike] getrennt: \(peripheral.name ?? "?") \(error?.localizedDescription ?? "")")
+        reset()
+        statusText = String(localized: "Verbindung verloren, suche erneut…")
+        startScan()
+    }
+
+    func centralManager(_ central: CBCentralManager, didFailToConnect peripheral: CBPeripheral, error: Error?) {
+        print("[Bike] Verbindung fehlgeschlagen: \(peripheral.name ?? "?") \(error?.localizedDescription ?? "")")
+        reset()
+        statusText = String(localized: "Verbindung fehlgeschlagen, suche erneut…")
+        startScan()
+    }
+}

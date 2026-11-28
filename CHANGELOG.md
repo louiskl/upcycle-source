@@ -1,0 +1,15 @@
+# Changelog
+
+## 1.0.0-beta-source.1 — 2026-11-28
+
+- Initial public source snapshot of the pre-release Upcycle app.
+- Includes iPhone/iPad, Watch, widgets, localizations, unit tests and XcodeGen configuration.
+- Released under GPL-3.0-only with QZ attribution and protocol provenance mapping.
+- Includes the editable icon generator and the optional FTMS simulator tool.
+- Uses text labels for optional Strava integration; proprietary Strava logo assets
+  are excluded from this GPL source release.
+- Hardware compatibility remains limited to documented developer reports; other
+  proprietary drivers remain beta.
+
+This is a source release, not a claim that the App Store release has shipped or
+that this exact tree is the source for every previously distributed beta binary.

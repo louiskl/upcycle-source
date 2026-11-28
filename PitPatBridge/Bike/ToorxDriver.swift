@@ -1,0 +1,134 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 Louis Manuel Klinke, Upcycle contributions. See NOTICE for upstream attribution.
+
+import CoreBluetooth
+import Foundation
+
+/// Toorx / iConsole+ / TRX AppGate consoles (Tunturi, VirtuFit, Adidas, Bikzu, Pasyou, …):
+/// one frame format, a vendor ID per brand. Only names QZ recognises without a user setting
+/// are matched (`TOORX…`, `ICONSOLE+`, `REEBOK…`, `DKN` can also be treadmills).
+/// Spec: docs/protocols/toorx.md.
+final class ToorxDriver: SerialBikeDriver, BikeDriver {
+    static let displayName = "Toorx / iConsole"
+    static let isBeta = true
+    override class var gatt: GATT {
+        // Microchip UART preferred, else FFF0; both notify channels if present.
+        GATT(service: nil,
+             write: [CBUUID(string: "49535343-8841-43F4-A8D4-ECBE34729BB3"), CBUUID(string: "FFF2")],
+             notify: [CBUUID(string: "49535343-1E4D-4BD9-BA61-23C647249616"), CBUUID(string: "FFF1"),
+                      CBUUID(string: "49535343-4C8A-39B3-2F49-511CFF073B7E")])
+    }
+    override class var pollInterval: TimeInterval { 0.2 }
+
+    struct Variant: Equatable {
+        var name: String
+        var id: [UInt8]
+        /// First ID byte of the resistance command.
+        var resistanceID: UInt8 = 0x01
+        var lengths: Set<Int> = [21]
+        /// Speed from cadence instead of the packet (Tunturi).
+        var speedFromCadence = false
+        var initSequence: [[UInt8]]
+    }
+
+    static func variant(name: String) -> Variant? {
+        let n = name.uppercased()
+        let digits = n.filter(\.isNumber)
+        if (n.count == 5 && n.hasPrefix("TC") && n.dropFirst(2).allSatisfy(\.isNumber)) || n.contains("RI009R") {
+            return Variant(name: "Standard", id: [0x23, 0xD3], initSequence: [
+                [0xF0, 0xA0, 0x01, 0x01, 0x92], [0xF0, 0xA5, 0x23, 0xD3, 0x04, 0x8F], [0xF0, 0xA0, 0x23, 0xD3, 0x86],
+                [0xF0, 0xA1, 0x23, 0xD3, 0x87], [0xF0, 0xA3, 0x23, 0xD3, 0x01, 0x15, 0x01, 0x02, 0x51, 0x01, 0x51, 0x45],
+                [0xF0, 0xA4, 0x23, 0xD3] + ones(11) + [0x95], [0xF0, 0xAF, 0x23, 0xD3, 0x02, 0x97]])
+        }
+        if n.hasPrefix("TUN ") {
+            return Variant(name: "Tunturi", id: [0x03, 0x01], lengths: [20, 21], speedFromCadence: true, initSequence: [
+                [0xF0, 0xA0, 0x01, 0x01, 0x92], [0xF0, 0xA0, 0x03, 0x01, 0x94], [0xF0, 0xA1, 0x03, 0x01, 0x95],
+                [0xF0, 0xA3, 0x03, 0x01, 0x01, 0x98], [0xF0, 0xA5, 0x03, 0x01, 0x02, 0x9B],
+                [0xF0, 0xA2, 0x03, 0x01, 0x96], [0xF0, 0xA2, 0x03, 0x01, 0x96], [0xF0, 0xA2, 0x03, 0x01, 0x96],
+                [0xF0, 0xA6, 0x03, 0x01, 0x06, 0xA0], [0xF0, 0xA2, 0x03, 0x01, 0x96], [0xF0, 0xA6, 0x03, 0x01, 0x09, 0xA3]])
+        }
+        if n.hasPrefix("FITHIWAY") || n.hasPrefix("FIT HI WAY") {
+            return Variant(name: "Fithiway", id: [0x01, 0x01], initSequence: [
+                [0xF0, 0xA0, 0x01, 0x01, 0x92], [0xF0, 0xA0, 0x01, 0x01, 0x92],
+                [0xF0, 0xA0, 0x02, 0x01, 0x93], [0xF0, 0xA0, 0x01, 0x01, 0x92], [0xF0, 0xA0, 0x02, 0x01, 0x93],
+                [0xF0, 0xA0, 0x01, 0x01, 0x92], [0xF0, 0xA0, 0x02, 0x01, 0x93], [0xF0, 0xA0, 0x01, 0x01, 0x92],
+                [0xF0, 0xA3, 0x01, 0x01, 0x01, 0x96], [0xF0, 0xA4, 0x01, 0x01] + ones(10) + [0xA0],
+                [0xF0, 0xA4, 0x01, 0x01] + ones(10) + [0xA0], [0xF0, 0xA5, 0x01, 0x01, 0x02, 0x99]])
+        }
+        if n.hasPrefix("BIKZU_") {
+            return Variant(name: "Bikzu", id: [0x54, 0x31], initSequence: [
+                [0xF0, 0xA0, 0x54, 0x31, 0x15], [0xF0, 0xA0, 0x54, 0x31, 0x15], [0xF0, 0xA0, 0x54, 0x31, 0x15],
+                [0xF0, 0xA3, 0x54, 0x31, 0x01, 0x19], [0xF0, 0xA4, 0x54, 0x31] + ones(10) + [0x23],
+                [0xF0, 0xA5, 0x54, 0x31, 0x02, 0x1C]])
+        }
+        if n.hasPrefix("PASYOU-") || n.hasPrefix("IBIKING+") {
+            return Variant(name: "iConsole", id: [0x01, 0x01], lengths: n.hasPrefix("PASYOU-") ? [19] : [21], initSequence: [
+                [0xF0, 0xA0, 0x01, 0x01, 0x92], [0xF0, 0xA1, 0x01, 0x01, 0x93], [0xF0, 0xA3, 0x01, 0x01, 0x01, 0x96],
+                [0xF0, 0xA5, 0x01, 0x01, 0x02, 0x99], [0xF0, 0xA6, 0x01, 0x01, 0x06, 0x9E]])
+        }
+        if n.hasPrefix("VIRTUFIT") || (n.hasPrefix("VIFHTR") && !n.hasPrefix("VIFHTR2.1")) {
+            return Variant(name: "VirtuFit", id: [0x1E, 0x01], resistanceID: 0x1E, initSequence: [
+                [0xF0, 0xA0, 0x01, 0x01, 0x92], [0xF0, 0xA0, 0x1E, 0x01, 0xAF], [0xF0, 0xA1, 0x1E, 0x01, 0xB0],
+                [0xF0, 0xA0, 0x1E, 0x01, 0xAF], [0xF0, 0xA1, 0x1E, 0x01, 0xB0], [0xF0, 0xA0, 0x1E, 0x01, 0xAF],
+                [0xF0, 0xA3, 0x1E, 0x01, 0x01, 0xB3], [0xF0, 0xA4, 0x1E, 0x01] + ones(10) + [0xBD],
+                [0xF0, 0xA5, 0x1E, 0x01, 0x02, 0xB6]])
+        }
+        if n.hasPrefix("ADIDAS"), digits.count >= 4 {
+            return Variant(name: "Adidas", id: [0x5B, 0x01], resistanceID: 0x5B, initSequence: [
+                [0xF0, 0xA0, 0x01, 0x01, 0x92], [0xF0, 0xA0, 0x5B, 0x01, 0xEC], [0xF0, 0xA1, 0x5B, 0x01, 0xED],
+                [0xF0, 0xA3, 0x5B, 0x01, 0x01, 0xF0], [0xF0, 0xA5, 0x5B, 0x01, 0x02, 0xF3]])
+        }
+        return nil
+    }
+
+    private static func ones(_ n: Int) -> [UInt8] { [UInt8](repeating: 0x01, count: n) }
+
+    static func matches(name: String, advertisedServices: [CBUUID]) -> Bool { variant(name: name) != nil }
+
+    let capabilities = BikeCapabilities(measuresPower: true, canSetResistance: true, canSetTargetPower: false)
+    private let variant: Variant
+    private var sentLevel: UInt8?
+
+    required init(peripheral: CBPeripheral, events: BikeDriverEvents) {
+        variant = Self.variant(name: peripheral.name ?? "") ?? Self.variant(name: "TC123")!
+        super.init(peripheral: peripheral, events: events)
+    }
+
+    override var initSequence: [[UInt8]] { variant.initSequence }
+    override func poll() -> [UInt8]? { Self.pollCommand(variant) }
+
+    override func tick(targetLevel: UInt8) {
+        if sentLevel != targetLevel { setLevel(targetLevel) }
+    }
+
+    /// The console's scale is 1...32, like the app's.
+    override func setLevel(_ level: UInt8) {
+        sentLevel = level
+        send(Self.resistanceCommand(Int(level), variant: variant))
+    }
+
+    override func received(_ data: Data) {
+        if let r = Self.parse(data, variant: variant) { events.reading(r) }
+    }
+
+    // MARK: - Protocol (pure)
+
+    static func pollCommand(_ v: Variant) -> [UInt8] { ([0xF0, 0xA2] + v.id).withSum8 }
+
+    /// `F0 A6 <id1> 01 <level+1> <sum>`, level 1...32.
+    static func resistanceCommand(_ level: Int, variant v: Variant) -> [UInt8] {
+        [0xF0, 0xA6, v.resistanceID, 0x01, UInt8(min(max(level, 1), 32) + 1)].withSum8
+    }
+
+    /// Answer to A2. Every value byte carries value + 1; two bytes are base-100 digits.
+    static func parse(_ data: Data, variant v: Variant) -> BikeReading? {
+        guard v.lengths.contains(data.count) else { return nil }
+        func d(_ i: Int) -> Int { max(data.byte(i) - 1, 0) }
+        let cadence = d(8) * 100 + d(9)
+        return BikeReading(cadence: cadence,
+                           watts: cadence == 0 ? 0 : Int((Double(d(16) * 100 + d(17)) / 10).rounded()),
+                           speedKmh: v.speedFromCadence ? 0.374074 * Double(cadence) : Double(d(6) * 100 + d(7)) / 10,
+                           level: BikeLevels.app(max(d(18), 1), lo: 1, hi: 32),
+                           distanceKm: nil)
+    }
+}

@@ -1,0 +1,33 @@
+# Publication validation — 28 November 2026
+
+## Completed
+
+- XcodeGen generated the project from this source export.
+- Final arm64 iOS Simulator build succeeded with Xcode 27.1 (27A9275), including
+  the embedded Watch and widget targets. This includes the text-only optional
+  Strava UI and excludes Strava logo artwork.
+- All String Catalogs parsed as JSON; the two Strava labels have seven locale values.
+- Relative Markdown links checked, including protocol references.
+- Export paths and file types checked; original Git history, credentials, signing
+  material, internal project instructions, outreach and App Store Connect records excluded.
+- Credential pattern checks and comparison against known local secret values found
+  no matches in the selected export. This is not a comprehensive security audit.
+
+## Test execution limitation
+
+The repository includes 92 Swift Testing test definitions. Their execution is
+**not reported as passing** for this publication. Test-host execution stalled in
+an existing simulator, including an attempt with local ad-hoc signing. An isolated
+simulator was then not accepted as an available destination by Xcode. Those runs
+were interrupted or unavailable, not successful test runs. Build and test
+instructions are in BUILDING.md so the suite can be run in a working environment.
+
+## Not certified by this validation
+
+- Physical-bike compatibility, sensor accuracy or receiving-app interoperability
+- Watch behaviour on a physical device
+- Compliance of past binaries or App Store distribution conditions
+- A complete legal, security or privacy audit
+
+The developer's separate hardware report and its limits are in TESTING.md.
+This source release does not include compiled app binaries.

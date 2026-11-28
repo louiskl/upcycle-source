@@ -1,0 +1,4 @@
+// Copy to Config/Strava.xcconfig (git-ignored) and fill in from
+// https://www.strava.com/settings/api - see docs/STRAVA.md.
+STRAVA_CLIENT_ID = 12345
+STRAVA_CLIENT_SECRET = your-client-secret

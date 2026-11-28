@@ -1,0 +1,688 @@
+{
+  "license": "GPL-3.0-only",
+  "referenceRevision": "9152fd72e638debfa460b44337ae6488d4778f59",
+  "entries": [
+    {
+      "upcycle": "PitPatBridge/Bike/BikeCandidate.swift",
+      "kind": "Upcycle architecture/transport; registry depends on QZ-referenced device implementations",
+      "notes": [
+        "docs/protocols/README.md"
+      ],
+      "qzRevision": "9152fd72e638debfa460b44337ae6488d4778f59",
+      "qzFiles": []
+    },
+    {
+      "upcycle": "PitPatBridge/Bike/BikeDriver.swift",
+      "kind": "Upcycle architecture/transport; registry depends on QZ-referenced device implementations",
+      "notes": [
+        "docs/protocols/README.md"
+      ],
+      "qzRevision": "9152fd72e638debfa460b44337ae6488d4778f59",
+      "qzFiles": []
+    },
+    {
+      "upcycle": "PitPatBridge/Bike/BikeManager.swift",
+      "kind": "QZ-referenced device/protocol knowledge, reimplemented in Upcycle",
+      "notes": [
+        "docs/protocols/README.md",
+        "docs/protocols/power-and-erg.md"
+      ],
+      "qzRevision": "9152fd72e638debfa460b44337ae6488d4778f59",
+      "qzFiles": [
+        {
+          "path": "src/characteristics/characteristicwriteprocessor.cpp",
+          "sha256": "e00caf08b08c83dd0774b025099a2fe57543066896ffa7bcb5607e319c786301",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/characteristics/characteristicwriteprocessor.cpp"
+        },
+        {
+          "path": "src/devices/bike.cpp",
+          "sha256": "6ff9719b9f4e8256a374418158f88f503466ea9a5e8af60412b70fed4d56611b",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/bike.cpp"
+        },
+        {
+          "path": "src/ergtable.h",
+          "sha256": "c96fbee9c8ee8ff3c9017299df1f84cc6c1ed51c129ecabcd9c97cefd8ea9ce8",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/ergtable.h"
+        },
+        {
+          "path": "src/qzsettings.h",
+          "sha256": "1e4c0c6f4d3369ebb78c5e6ff7bc1d965a6d721798753d878540b6f35e9d9244",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/qzsettings.h"
+        }
+      ]
+    },
+    {
+      "upcycle": "PitPatBridge/Bike/CyclingSensors.swift",
+      "kind": "Bluetooth standard parsers plus QZ-referenced vendor behaviours",
+      "notes": [
+        "docs/protocols/cps.md",
+        "docs/protocols/csc.md",
+        "docs/protocols/npe-keiser.md"
+      ],
+      "qzRevision": "9152fd72e638debfa460b44337ae6488d4778f59",
+      "qzFiles": [
+        {
+          "path": "src/devices/bluetooth.cpp",
+          "sha256": "1d53990cae6dcc403250859828ecdee0e558d6ae801b3b663c8cf4d25e29f364",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/bluetooth.cpp"
+        },
+        {
+          "path": "src/devices/m3ibike/m3ibike.cpp",
+          "sha256": "40b3e8b3f3b1d738150c3a68a626920440dc2d21a74849e14dd3fb983a6614bf",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/m3ibike/m3ibike.cpp"
+        },
+        {
+          "path": "src/devices/npecablebike/npecablebike.cpp",
+          "sha256": "f4f4125e1a45ee6051b550dcd2a976b365b5bc9194e0a08079031ed80ec50107",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/npecablebike/npecablebike.cpp"
+        }
+      ]
+    },
+    {
+      "upcycle": "PitPatBridge/Bike/DomyosDriver.swift",
+      "kind": "QZ-referenced device/protocol knowledge, reimplemented in Upcycle",
+      "notes": [
+        "docs/protocols/domyos.md"
+      ],
+      "qzRevision": "9152fd72e638debfa460b44337ae6488d4778f59",
+      "qzFiles": [
+        {
+          "path": "src/devices/bluetooth.cpp",
+          "sha256": "1d53990cae6dcc403250859828ecdee0e558d6ae801b3b663c8cf4d25e29f364",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/bluetooth.cpp"
+        },
+        {
+          "path": "src/devices/domyosbike/domyosbike.cpp",
+          "sha256": "289f3496c83d0fb9a7061289666589876b1c618884379e954cb5baaaf63ed70f",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/domyosbike/domyosbike.cpp"
+        },
+        {
+          "path": "src/devices/ftmsbike/ftmsbike.cpp",
+          "sha256": "eef36eaf179c078cf824a13fb6f482366ae1614565c6624cae0ee3e7922ab545",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/ftmsbike/ftmsbike.cpp"
+        }
+      ]
+    },
+    {
+      "upcycle": "PitPatBridge/Bike/EchelonDriver.swift",
+      "kind": "QZ-referenced device/protocol knowledge, reimplemented in Upcycle",
+      "notes": [
+        "docs/protocols/echelon.md"
+      ],
+      "qzRevision": "9152fd72e638debfa460b44337ae6488d4778f59",
+      "qzFiles": [
+        {
+          "path": "src/devices/bluetooth.cpp",
+          "sha256": "1d53990cae6dcc403250859828ecdee0e558d6ae801b3b663c8cf4d25e29f364",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/bluetooth.cpp"
+        },
+        {
+          "path": "src/devices/echelonconnectsport/echelonconnectsport.cpp",
+          "sha256": "0a3271ebfb5ef9e1c68a5c0e29c956c4d2c58963c82b932e08743149c5b09a35",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/echelonconnectsport/echelonconnectsport.cpp"
+        },
+        {
+          "path": "src/virtualdevices/virtualbike.cpp",
+          "sha256": "61b327c5f9d0e35089be9e1292f1b8a52b9c6e7c32b237d8b1fc4cbc2126ebee",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/virtualdevices/virtualbike.cpp"
+        }
+      ]
+    },
+    {
+      "upcycle": "PitPatBridge/Bike/FTMSDriver.swift",
+      "kind": "QZ-referenced device/protocol knowledge, reimplemented in Upcycle",
+      "notes": [
+        "docs/protocols/ftms.md",
+        "docs/protocols/renpho.md",
+        "docs/protocols/domyos.md",
+        "docs/protocols/schwinn.md",
+        "docs/protocols/snode.md",
+        "docs/protocols/fitplus.md"
+      ],
+      "qzRevision": "9152fd72e638debfa460b44337ae6488d4778f59",
+      "qzFiles": [
+        {
+          "path": "src/devices/bluetooth.cpp",
+          "sha256": "1d53990cae6dcc403250859828ecdee0e558d6ae801b3b663c8cf4d25e29f364",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/bluetooth.cpp"
+        },
+        {
+          "path": "src/devices/domyosbike/domyosbike.cpp",
+          "sha256": "289f3496c83d0fb9a7061289666589876b1c618884379e954cb5baaaf63ed70f",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/domyosbike/domyosbike.cpp"
+        },
+        {
+          "path": "src/devices/fitplusbike/fitplusbike.cpp",
+          "sha256": "ae99e7ac45b2b72381a958205ae332168d6c012c2dbb3ff4c13ed7b645bd4b28",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/fitplusbike/fitplusbike.cpp"
+        },
+        {
+          "path": "src/devices/ftmsbike/ftmsbike.cpp",
+          "sha256": "eef36eaf179c078cf824a13fb6f482366ae1614565c6624cae0ee3e7922ab545",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/ftmsbike/ftmsbike.cpp"
+        },
+        {
+          "path": "src/devices/renphobike/renphobike.cpp",
+          "sha256": "60d7dc36ba5f7ca724e8ee02345ee2dcc6c22f5a034fd9448d5545ead3218204",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/renphobike/renphobike.cpp"
+        },
+        {
+          "path": "src/devices/schwinn170bike/schwinn170bike.cpp",
+          "sha256": "e0a4c45b7b737bdedec969af1add2537d4bfa264f9cfc2110a2a9374f58f679d",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/schwinn170bike/schwinn170bike.cpp"
+        },
+        {
+          "path": "src/devices/schwinnic4bike/schwinnic4bike.cpp",
+          "sha256": "c5c04926527a2d4bd62924a64ded9171bf826f504d74a30cddfef20725b73da4",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/schwinnic4bike/schwinnic4bike.cpp"
+        },
+        {
+          "path": "src/devices/snodebike/snodebike.cpp",
+          "sha256": "146d91aab988ed8a9c40f31f794e6ac4ad51dd4fa035b83f05adb31d82dd60e9",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/snodebike/snodebike.cpp"
+        }
+      ]
+    },
+    {
+      "upcycle": "PitPatBridge/Bike/FitShowDriver.swift",
+      "kind": "QZ-referenced device/protocol knowledge, reimplemented in Upcycle",
+      "notes": [
+        "docs/protocols/fitplus.md"
+      ],
+      "qzRevision": "9152fd72e638debfa460b44337ae6488d4778f59",
+      "qzFiles": [
+        {
+          "path": "src/devices/bluetooth.cpp",
+          "sha256": "1d53990cae6dcc403250859828ecdee0e558d6ae801b3b663c8cf4d25e29f364",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/bluetooth.cpp"
+        },
+        {
+          "path": "src/devices/fitplusbike/fitplusbike.cpp",
+          "sha256": "ae99e7ac45b2b72381a958205ae332168d6c012c2dbb3ff4c13ed7b645bd4b28",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/fitplusbike/fitplusbike.cpp"
+        }
+      ]
+    },
+    {
+      "upcycle": "PitPatBridge/Bike/FlywheelDriver.swift",
+      "kind": "QZ-referenced device/protocol knowledge, reimplemented in Upcycle",
+      "notes": [
+        "docs/protocols/flywheel.md"
+      ],
+      "qzRevision": "9152fd72e638debfa460b44337ae6488d4778f59",
+      "qzFiles": [
+        {
+          "path": "src/devices/bluetooth.cpp",
+          "sha256": "1d53990cae6dcc403250859828ecdee0e558d6ae801b3b663c8cf4d25e29f364",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/bluetooth.cpp"
+        },
+        {
+          "path": "src/devices/flywheelbike/flywheelbike.cpp",
+          "sha256": "dbbe6b9e7cf78b92b2d16e97f9e604ecb3951efcfff64344ecd8a12865613dcf",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/flywheelbike/flywheelbike.cpp"
+        }
+      ]
+    },
+    {
+      "upcycle": "PitPatBridge/Bike/HorizonGR7Driver.swift",
+      "kind": "QZ-referenced device/protocol knowledge, reimplemented in Upcycle",
+      "notes": [
+        "docs/protocols/horizon-gr7.md"
+      ],
+      "qzRevision": "9152fd72e638debfa460b44337ae6488d4778f59",
+      "qzFiles": [
+        {
+          "path": "src/devices/bluetooth.cpp",
+          "sha256": "1d53990cae6dcc403250859828ecdee0e558d6ae801b3b663c8cf4d25e29f364",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/bluetooth.cpp"
+        },
+        {
+          "path": "src/devices/horizongr7bike/horizongr7bike.cpp",
+          "sha256": "d708aca0dac98e47f2ac2aacb76e4cb5384c1f1ddf3cf6de5c23b6e1f8f16416",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/horizongr7bike/horizongr7bike.cpp"
+        }
+      ]
+    },
+    {
+      "upcycle": "PitPatBridge/Bike/KeepDriver.swift",
+      "kind": "QZ-referenced device/protocol knowledge, reimplemented in Upcycle",
+      "notes": [
+        "docs/protocols/keep.md"
+      ],
+      "qzRevision": "9152fd72e638debfa460b44337ae6488d4778f59",
+      "qzFiles": [
+        {
+          "path": "src/devices/bluetooth.cpp",
+          "sha256": "1d53990cae6dcc403250859828ecdee0e558d6ae801b3b663c8cf4d25e29f364",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/bluetooth.cpp"
+        },
+        {
+          "path": "src/devices/keepbike/keepbike.cpp",
+          "sha256": "649cb17ba2a7ebb525cae5179dbe9faaebf62b96f39a1585c75e5e9995cf7753",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/keepbike/keepbike.cpp"
+        }
+      ]
+    },
+    {
+      "upcycle": "PitPatBridge/Bike/LifespanDriver.swift",
+      "kind": "QZ-referenced device/protocol knowledge, reimplemented in Upcycle",
+      "notes": [
+        "docs/protocols/lifespan.md"
+      ],
+      "qzRevision": "9152fd72e638debfa460b44337ae6488d4778f59",
+      "qzFiles": [
+        {
+          "path": "src/devices/bluetooth.cpp",
+          "sha256": "1d53990cae6dcc403250859828ecdee0e558d6ae801b3b663c8cf4d25e29f364",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/bluetooth.cpp"
+        },
+        {
+          "path": "src/devices/lifespanbike/lifespanbike.cpp",
+          "sha256": "2d65dd2c343686107ba732848be50c4e363b00e41de65a2ed43ce1c3c7700528",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/lifespanbike/lifespanbike.cpp"
+        }
+      ]
+    },
+    {
+      "upcycle": "PitPatBridge/Bike/MCFDriver.swift",
+      "kind": "QZ-referenced device/protocol knowledge, reimplemented in Upcycle",
+      "notes": [
+        "docs/protocols/mcf.md"
+      ],
+      "qzRevision": "9152fd72e638debfa460b44337ae6488d4778f59",
+      "qzFiles": [
+        {
+          "path": "src/devices/bluetooth.cpp",
+          "sha256": "1d53990cae6dcc403250859828ecdee0e558d6ae801b3b663c8cf4d25e29f364",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/bluetooth.cpp"
+        },
+        {
+          "path": "src/devices/mcfbike/mcfbike.cpp",
+          "sha256": "5f902bdd28c695ebedcb818fa4a1aa4399d42a3242f37c94ce154000a6a5082b",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/mcfbike/mcfbike.cpp"
+        }
+      ]
+    },
+    {
+      "upcycle": "PitPatBridge/Bike/NautilusDriver.swift",
+      "kind": "QZ-referenced device/protocol knowledge, reimplemented in Upcycle",
+      "notes": [
+        "docs/protocols/nautilus.md"
+      ],
+      "qzRevision": "9152fd72e638debfa460b44337ae6488d4778f59",
+      "qzFiles": [
+        {
+          "path": "src/devices/bluetooth.cpp",
+          "sha256": "1d53990cae6dcc403250859828ecdee0e558d6ae801b3b663c8cf4d25e29f364",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/bluetooth.cpp"
+        },
+        {
+          "path": "src/devices/nautilusbike/nautilusbike.cpp",
+          "sha256": "fa5aef0d6e6776cb73fc413a54789ac442065b5adc66ea157008144e42b93df5",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/nautilusbike/nautilusbike.cpp"
+        }
+      ]
+    },
+    {
+      "upcycle": "PitPatBridge/Bike/PafersDriver.swift",
+      "kind": "QZ-referenced device/protocol knowledge, reimplemented in Upcycle",
+      "notes": [
+        "docs/protocols/pafers.md"
+      ],
+      "qzRevision": "9152fd72e638debfa460b44337ae6488d4778f59",
+      "qzFiles": [
+        {
+          "path": "src/devices/bluetooth.cpp",
+          "sha256": "1d53990cae6dcc403250859828ecdee0e558d6ae801b3b663c8cf4d25e29f364",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/bluetooth.cpp"
+        },
+        {
+          "path": "src/devices/pafersbike/pafersbike.cpp",
+          "sha256": "7ee059fc249186473a2af887c2478e4ddbe36f9948dc4482e1e79fd702dbd9df",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/pafersbike/pafersbike.cpp"
+        }
+      ]
+    },
+    {
+      "upcycle": "PitPatBridge/Bike/PitPatDriver.swift",
+      "kind": "PitPat protocol with own hardware observations; QZ upstream also referenced; no claim of wholly independent origin",
+      "notes": [],
+      "qzRevision": "9152fd72e638debfa460b44337ae6488d4778f59",
+      "qzFiles": [
+        {
+          "path": "src/devices/pitpatbike/pitpatbike.cpp",
+          "sha256": "555cfed3f1949aa351fd67e02f802c66917975fee25127f4da42d81bbe4f8e5f",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/pitpatbike/pitpatbike.cpp"
+        }
+      ]
+    },
+    {
+      "upcycle": "PitPatBridge/Bike/ReadOnlyBikeDrivers.swift",
+      "kind": "QZ-referenced device/protocol knowledge, reimplemented in Upcycle",
+      "notes": [
+        "docs/protocols/inspire.md",
+        "docs/protocols/chrono.md",
+        "docs/protocols/volava.md",
+        "docs/protocols/xcx.md",
+        "docs/protocols/mepanel.md",
+        "docs/protocols/apex.md"
+      ],
+      "qzRevision": "9152fd72e638debfa460b44337ae6488d4778f59",
+      "qzFiles": [
+        {
+          "path": "src/devices/apexbike/apexbike.cpp",
+          "sha256": "42cd7dcb05fac737eccaa98453593192ac977ee3858ca5d7590c88cb4f3dbd40",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/apexbike/apexbike.cpp"
+        },
+        {
+          "path": "src/devices/bluetooth.cpp",
+          "sha256": "1d53990cae6dcc403250859828ecdee0e558d6ae801b3b663c8cf4d25e29f364",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/bluetooth.cpp"
+        },
+        {
+          "path": "src/devices/chronobike/chronobike.cpp",
+          "sha256": "08856cd74af62c132eb8f99433e18de735d37fdd90803e03408fe06d1ac2c776",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/chronobike/chronobike.cpp"
+        },
+        {
+          "path": "src/devices/inspirebike/inspirebike.cpp",
+          "sha256": "5a8ac5bea653a957f5f4420cc9c362d0813b4f90671e7723afa77c8c8025c62e",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/inspirebike/inspirebike.cpp"
+        },
+        {
+          "path": "src/devices/mepanelbike/mepanelbike.cpp",
+          "sha256": "0a0a62d58723a0525bf5835d85484a2afe15364431c36481e535806246ad8e4f",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/mepanelbike/mepanelbike.cpp"
+        },
+        {
+          "path": "src/devices/volavabike/volavabike.cpp",
+          "sha256": "10bfbf89d42e3f35f75a44e4158fef3bf5fe164069825a5393980b6913b4c679",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/volavabike/volavabike.cpp"
+        },
+        {
+          "path": "src/devices/xcxbike/xcxbike.cpp",
+          "sha256": "62f0b9038c820caf49f1cd6f648794a043e6485a79247636c3d265bf708a753c",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/xcxbike/xcxbike.cpp"
+        }
+      ]
+    },
+    {
+      "upcycle": "PitPatBridge/Bike/Schwinn170Driver.swift",
+      "kind": "QZ-referenced device/protocol knowledge, reimplemented in Upcycle",
+      "notes": [
+        "docs/protocols/schwinn.md"
+      ],
+      "qzRevision": "9152fd72e638debfa460b44337ae6488d4778f59",
+      "qzFiles": [
+        {
+          "path": "src/devices/bluetooth.cpp",
+          "sha256": "1d53990cae6dcc403250859828ecdee0e558d6ae801b3b663c8cf4d25e29f364",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/bluetooth.cpp"
+        },
+        {
+          "path": "src/devices/schwinn170bike/schwinn170bike.cpp",
+          "sha256": "e0a4c45b7b737bdedec969af1add2537d4bfa264f9cfc2110a2a9374f58f679d",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/schwinn170bike/schwinn170bike.cpp"
+        },
+        {
+          "path": "src/devices/schwinnic4bike/schwinnic4bike.cpp",
+          "sha256": "c5c04926527a2d4bd62924a64ded9171bf826f504d74a30cddfef20725b73da4",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/schwinnic4bike/schwinnic4bike.cpp"
+        }
+      ]
+    },
+    {
+      "upcycle": "PitPatBridge/Bike/SerialBikeDriver.swift",
+      "kind": "Upcycle architecture/transport; registry depends on QZ-referenced device implementations",
+      "notes": [
+        "docs/protocols/README.md"
+      ],
+      "qzRevision": "9152fd72e638debfa460b44337ae6488d4778f59",
+      "qzFiles": []
+    },
+    {
+      "upcycle": "PitPatBridge/Bike/SkandikaDriver.swift",
+      "kind": "QZ-referenced device/protocol knowledge, reimplemented in Upcycle",
+      "notes": [
+        "docs/protocols/skandika.md"
+      ],
+      "qzRevision": "9152fd72e638debfa460b44337ae6488d4778f59",
+      "qzFiles": [
+        {
+          "path": "src/devices/bluetooth.cpp",
+          "sha256": "1d53990cae6dcc403250859828ecdee0e558d6ae801b3b663c8cf4d25e29f364",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/bluetooth.cpp"
+        },
+        {
+          "path": "src/devices/skandikawiribike/skandikawiribike.cpp",
+          "sha256": "8f1936ed5204560ada75faaac1097b624431f3dbff6fb6134606098ab8316a7d",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/skandikawiribike/skandikawiribike.cpp"
+        }
+      ]
+    },
+    {
+      "upcycle": "PitPatBridge/Bike/SmartTrainerDrivers.swift",
+      "kind": "QZ-referenced device/protocol knowledge, reimplemented in Upcycle",
+      "notes": [
+        "docs/protocols/technogym.md",
+        "docs/protocols/cycleops.md",
+        "docs/protocols/bkool.md",
+        "docs/protocols/kettler-c12.md"
+      ],
+      "qzRevision": "9152fd72e638debfa460b44337ae6488d4778f59",
+      "qzFiles": [
+        {
+          "path": "src/devices/bkoolbike/bkoolbike.cpp",
+          "sha256": "2d775700b6982aaceadd9bd06854d6d2961c6ae2faf6a18690030a9993052f52",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/bkoolbike/bkoolbike.cpp"
+        },
+        {
+          "path": "src/devices/bluetooth.cpp",
+          "sha256": "1d53990cae6dcc403250859828ecdee0e558d6ae801b3b663c8cf4d25e29f364",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/bluetooth.cpp"
+        },
+        {
+          "path": "src/devices/cycleopsphantombike/cycleopsphantombike.cpp",
+          "sha256": "cb27f526503036107dde808531b7736fc39bf648b3919138e3a2e6cbafe4a246",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/cycleopsphantombike/cycleopsphantombike.cpp"
+        },
+        {
+          "path": "src/devices/kettlerc12bike/kettlerc12bike.cpp",
+          "sha256": "8748a261e4595bfccb872a4508b58dc5ca6b035fc59f3495b67dd95a0ae5847d",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/kettlerc12bike/kettlerc12bike.cpp"
+        },
+        {
+          "path": "src/devices/technogymbike/technogymbike.cpp",
+          "sha256": "869254cb980062c9378587afdc9bfd27c7d38f721c29e6224f67b7156e4557a1",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/technogymbike/technogymbike.cpp"
+        }
+      ]
+    },
+    {
+      "upcycle": "PitPatBridge/Bike/SoleDriver.swift",
+      "kind": "QZ-referenced device/protocol knowledge, reimplemented in Upcycle",
+      "notes": [
+        "docs/protocols/sole.md"
+      ],
+      "qzRevision": "9152fd72e638debfa460b44337ae6488d4778f59",
+      "qzFiles": [
+        {
+          "path": "src/devices/bluetooth.cpp",
+          "sha256": "1d53990cae6dcc403250859828ecdee0e558d6ae801b3b663c8cf4d25e29f364",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/bluetooth.cpp"
+        },
+        {
+          "path": "src/devices/solebike/solebike.cpp",
+          "sha256": "cea3b304556bd7b2e9e13793c4a17af419ce6297200617791bfbc755dd268f60",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/solebike/solebike.cpp"
+        }
+      ]
+    },
+    {
+      "upcycle": "PitPatBridge/Bike/SportsplusDriver.swift",
+      "kind": "QZ-referenced device/protocol knowledge, reimplemented in Upcycle",
+      "notes": [
+        "docs/protocols/sportsplus.md"
+      ],
+      "qzRevision": "9152fd72e638debfa460b44337ae6488d4778f59",
+      "qzFiles": [
+        {
+          "path": "src/devices/bluetooth.cpp",
+          "sha256": "1d53990cae6dcc403250859828ecdee0e558d6ae801b3b663c8cf4d25e29f364",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/bluetooth.cpp"
+        },
+        {
+          "path": "src/devices/sportsplusbike/sportsplusbike.cpp",
+          "sha256": "fb7036a25ea68a38ba9fd27ca8bd146abe8b204e24f0a662faaab956a03795b8",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/sportsplusbike/sportsplusbike.cpp"
+        }
+      ]
+    },
+    {
+      "upcycle": "PitPatBridge/Bike/SportstechDriver.swift",
+      "kind": "QZ-referenced device/protocol knowledge, reimplemented in Upcycle",
+      "notes": [
+        "docs/protocols/sportstech.md"
+      ],
+      "qzRevision": "9152fd72e638debfa460b44337ae6488d4778f59",
+      "qzFiles": [
+        {
+          "path": "src/devices/bluetooth.cpp",
+          "sha256": "1d53990cae6dcc403250859828ecdee0e558d6ae801b3b663c8cf4d25e29f364",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/bluetooth.cpp"
+        },
+        {
+          "path": "src/devices/sportstechbike/sportstechbike.cpp",
+          "sha256": "2ed88ffb684837de6cef3551be7431b69bb78c502a77a59578fd4e4947586ce5",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/sportstechbike/sportstechbike.cpp"
+        }
+      ]
+    },
+    {
+      "upcycle": "PitPatBridge/Bike/ToorxDriver.swift",
+      "kind": "QZ-referenced device/protocol knowledge, reimplemented in Upcycle",
+      "notes": [
+        "docs/protocols/toorx.md"
+      ],
+      "qzRevision": "9152fd72e638debfa460b44337ae6488d4778f59",
+      "qzFiles": [
+        {
+          "path": "src/devices/bluetooth.cpp",
+          "sha256": "1d53990cae6dcc403250859828ecdee0e558d6ae801b3b663c8cf4d25e29f364",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/bluetooth.cpp"
+        },
+        {
+          "path": "src/devices/trxappgateusbbike/trxappgateusbbike.cpp",
+          "sha256": "df046942527eeac853acacf4b86c8e3dee874aae7be2a43a49e1cd33b24c6c75",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/trxappgateusbbike/trxappgateusbbike.cpp"
+        }
+      ]
+    },
+    {
+      "upcycle": "PitPatBridge/Bike/UltrasportDriver.swift",
+      "kind": "QZ-referenced device/protocol knowledge, reimplemented in Upcycle",
+      "notes": [
+        "docs/protocols/ultrasport.md"
+      ],
+      "qzRevision": "9152fd72e638debfa460b44337ae6488d4778f59",
+      "qzFiles": [
+        {
+          "path": "src/devices/bluetooth.cpp",
+          "sha256": "1d53990cae6dcc403250859828ecdee0e558d6ae801b3b663c8cf4d25e29f364",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/bluetooth.cpp"
+        },
+        {
+          "path": "src/devices/ultrasportbike/ultrasportbike.cpp",
+          "sha256": "92a8f74c11774c64ca0f069a70240ed703ccf04a150dae54552badf5a969eeef",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/ultrasportbike/ultrasportbike.cpp"
+        }
+      ]
+    },
+    {
+      "upcycle": "PitPatBridge/Bike/YesoulDriver.swift",
+      "kind": "QZ-referenced device/protocol knowledge, reimplemented in Upcycle",
+      "notes": [
+        "docs/protocols/yesoul.md"
+      ],
+      "qzRevision": "9152fd72e638debfa460b44337ae6488d4778f59",
+      "qzFiles": [
+        {
+          "path": "src/devices/bluetooth.cpp",
+          "sha256": "1d53990cae6dcc403250859828ecdee0e558d6ae801b3b663c8cf4d25e29f364",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/bluetooth.cpp"
+        },
+        {
+          "path": "src/devices/yesoulbike/yesoulbike.cpp",
+          "sha256": "b97c62ebdb6c050e135f405073a2b863fee8c3758c92f7b3a6b626d868a60b25",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/yesoulbike/yesoulbike.cpp"
+        }
+      ]
+    },
+    {
+      "upcycle": "PitPatBridge/FTMSPeripheralManager.swift",
+      "kind": "QZ-referenced device/protocol knowledge, reimplemented in Upcycle",
+      "notes": [
+        "docs/protocols/virtual-devices.md"
+      ],
+      "qzRevision": "9152fd72e638debfa460b44337ae6488d4778f59",
+      "qzFiles": [
+        {
+          "path": "src/characteristics/characteristicwriteprocessor2ad9.cpp",
+          "sha256": "44afd020395ce2cdaebde1bcfb789ce29babea6931bd4a56e3f4d91f889476ee",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/characteristics/characteristicwriteprocessor2ad9.cpp"
+        },
+        {
+          "path": "src/ios/BLEPeripheralManager.swift",
+          "sha256": "261917368ee18a44293ec8f0a134fe537899d85e4afae1da7715e760c2feb054",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/ios/BLEPeripheralManager.swift"
+        },
+        {
+          "path": "src/ios/virtualbike_zwift.swift",
+          "sha256": "cffd1b36ed4d82e7f3c7fc0f07b87a9d2610b10a384088de851b4aeeb991392a",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/ios/virtualbike_zwift.swift"
+        },
+        {
+          "path": "src/mywhooshlink.cpp",
+          "sha256": "f3fabd347fd11b041fd2d6d774f360a2bef84a0542be7bc32b8e35a9bcc417aa",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/mywhooshlink.cpp"
+        },
+        {
+          "path": "src/virtualdevices/virtualbike.cpp",
+          "sha256": "61b327c5f9d0e35089be9e1292f1b8a52b9c6e7c32b237d8b1fc4cbc2126ebee",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/virtualdevices/virtualbike.cpp"
+        }
+      ]
+    },
+    {
+      "upcycle": "PitPatBridge/BridgeSettings.swift",
+      "kind": "QZ-referenced device/protocol knowledge, reimplemented in Upcycle",
+      "notes": [
+        "docs/protocols/power-and-erg.md"
+      ],
+      "qzRevision": "9152fd72e638debfa460b44337ae6488d4778f59",
+      "qzFiles": [
+        {
+          "path": "src/characteristics/characteristicwriteprocessor.cpp",
+          "sha256": "e00caf08b08c83dd0774b025099a2fe57543066896ffa7bcb5607e319c786301",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/characteristics/characteristicwriteprocessor.cpp"
+        },
+        {
+          "path": "src/devices/bike.cpp",
+          "sha256": "6ff9719b9f4e8256a374418158f88f503466ea9a5e8af60412b70fed4d56611b",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/devices/bike.cpp"
+        },
+        {
+          "path": "src/ergtable.h",
+          "sha256": "c96fbee9c8ee8ff3c9017299df1f84cc6c1ed51c129ecabcd9c97cefd8ea9ce8",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/ergtable.h"
+        },
+        {
+          "path": "src/qzsettings.h",
+          "sha256": "1e4c0c6f4d3369ebb78c5e6ff7bc1d965a6d721798753d878540b6f35e9d9244",
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/9152fd72e638debfa460b44337ae6488d4778f59/src/qzsettings.h"
+        }
+      ]
+    }
+  ],
+  "scope": "File-level source mapping, not a legal opinion or proof of independent implementation."
+}
