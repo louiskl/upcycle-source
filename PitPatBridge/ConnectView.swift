@@ -261,18 +261,31 @@ struct ConnectView: View {
         .background(Theme.card, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
 
-    private var presetCards: some View {
-        VStack(spacing: 12) {
+    /// iPhone landscape: little height, but a wide column.
+    private var compactHeight: Bool { verticalSizeClass == .compact }
+    private var cardHeight: CGFloat { compactHeight ? 170 : 230 }
+
+    /// Portrait: cards, then "Eigenes Training" as a full row. Landscape: the row would sit
+    /// under the tab bar, and the column is wide enough for a "+" tile in the carousel.
+    @ViewBuilder private var presetCards: some View {
+        if compactHeight {
             programCarousel
-            newWorkoutRow
+        } else {
+            VStack(spacing: 12) {
+                programCarousel
+                newWorkoutRow
+            }
         }
     }
 
     private var programCarousel: some View {
         ScrollView(.horizontal) {
             LazyHStack(spacing: 12) {
+                if compactHeight {
+                    newWorkoutTile.containerRelativeFrame(.horizontal) { w, _ in w * 0.34 }
+                }
                 ForEach(custom.all) { p in
-                    ProgramCard(program: p, selected: program?.id == p.id, locked: store.requiresPro(p))
+                    ProgramCard(program: p, selected: program?.id == p.id, locked: store.requiresPro(p), height: cardHeight)
                         .containerRelativeFrame(.horizontal) { w, _ in w * 0.78 }
                         .onTapGesture { withAnimation(.spring) { program = p } }
                         .contextMenu {
@@ -283,7 +296,7 @@ struct ConnectView: View {
                         }
                 }
                 ForEach(TrainingProgram.presets) { p in
-                    ProgramCard(program: p, selected: program?.id == p.id, locked: store.requiresPro(p))
+                    ProgramCard(program: p, selected: program?.id == p.id, locked: store.requiresPro(p), height: cardHeight)
                         .containerRelativeFrame(.horizontal) { w, _ in w * 0.78 }
                         .onTapGesture { withAnimation(.spring) { program = p } }
                         .scrollTransition { content, phase in
@@ -302,11 +315,34 @@ struct ConnectView: View {
 
     /// "+ Eigenes Training": build one or import a Zwift .zwo file (Pro). A full-width row,
     /// so the program cards keep their room.
+    @ViewBuilder private var newWorkoutMenu: some View {
+        Button("Neues Training", systemImage: "square.and.pencil") { proOr { editing = EditorRequest(program: nil) } }
+        Button("Aus Datei (.zwo)", systemImage: "square.and.arrow.down") { proOr { showImporter = true } }
+    }
+
+    /// Landscape variant: a "+" tile at the start of the carousel.
+    private var newWorkoutTile: some View {
+        Menu { newWorkoutMenu } label: {
+            VStack(spacing: 10) {
+                Image(systemName: "plus")
+                    .font(.system(size: 24, weight: .bold))
+                    .foregroundStyle(.black)
+                    .frame(width: 50, height: 50)
+                    .background(Theme.accent, in: Circle())
+                Text("Eigenes Training").font(Theme.label(14)).foregroundStyle(.white)
+                    .multilineTextAlignment(.center)
+            }
+            .padding(10)
+            .frame(maxWidth: .infinity).frame(height: cardHeight)
+            .background(Theme.card, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous)
+                .strokeBorder(Theme.accent.opacity(0.4), style: StrokeStyle(lineWidth: 1.5, dash: [6, 5])))
+        }
+        .accessibilityLabel("Eigenes Training erstellen oder importieren")
+    }
+
     private var newWorkoutRow: some View {
-        Menu {
-            Button("Neues Training", systemImage: "square.and.pencil") { proOr { editing = EditorRequest(program: nil) } }
-            Button("Aus Datei (.zwo)", systemImage: "square.and.arrow.down") { proOr { showImporter = true } }
-        } label: {
+        Menu { newWorkoutMenu } label: {
             HStack(spacing: 14) {
                 Image(systemName: "plus")
                     .font(.system(size: 18, weight: .bold))
@@ -404,13 +440,31 @@ struct ConnectView: View {
 
     // MARK: - Start
 
-    private var startButton: some View {
+    private func startTapped() {
+        if !bike.isConnected { showPicker = true }
+        else if store.requiresPro(program) { paywallReason = .training; showPaywall = true }
+        else { withAnimation { showCountdown = true } }
+    }
+
+    @ViewBuilder private var startButton: some View {
+        if verticalSizeClass == .compact {
+            // iPhone landscape: the big circle would sit under the tab bar - a pill fits.
+            Button(action: startTapped) {
+                Label(bike.isConnected ? "START" : "Bike wählen", systemImage: bike.isConnected ? "play.fill" : "figure.indoor.cycle")
+                    .font(Theme.label(17)).tracking(1.5)
+                    .foregroundStyle(.black)
+                    .frame(maxWidth: .infinity).frame(height: 56)
+                    .background(Theme.accent.opacity(bike.isConnected ? 1 : 0.6), in: Capsule())
+            }
+            .buttonStyle(PressScaleStyle())
+        } else {
+            startCircle
+        }
+    }
+
+    private var startCircle: some View {
         VStack(spacing: 10) {
-            Button {
-                if !bike.isConnected { showPicker = true }
-                else if store.requiresPro(program) { paywallReason = .training; showPaywall = true }
-                else { withAnimation { showCountdown = true } }
-            } label: {
+            Button(action: startTapped) {
                 ZStack {
                     Circle().fill(Theme.accent.opacity(0.15)).frame(width: 150, height: 150)
                         .scaleEffect(bike.isConnected ? 1 : 0.85)
@@ -530,6 +584,7 @@ struct ProgramCard: View {
     let program: TrainingProgram
     let selected: Bool
     var locked = false
+    var height: CGFloat = 230
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -549,14 +604,14 @@ struct ProgramCard: View {
             }
             Spacer(minLength: 0)
             IntervalGraph(program: program, stepIndex: 0, stepRemaining: program.steps[0].seconds)
-                .frame(height: 54)
+                .frame(height: height > 200 ? 54 : 40)
             VStack(alignment: .leading, spacing: 2) {
                 Text(program.name).font(.system(size: 24, weight: .bold)).lineLimit(1)
                 Text(program.detail).font(.footnote).foregroundStyle(Theme.dim).lineLimit(1)
             }
         }
         .padding(18)
-        .frame(height: 230)
+        .frame(height: height)
         .background(
             LinearGradient(colors: [Color(red: 0.14, green: 0.17, blue: 0.2), Color(red: 0.06, green: 0.07, blue: 0.09)],
                            startPoint: .topLeading, endPoint: .bottomTrailing),

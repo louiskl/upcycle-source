@@ -97,3 +97,29 @@ struct DiagnosticsReportTests {
         #expect(!r.text.lowercased().contains("puls"))
     }
 }
+
+struct WatchRideRulesTests {
+    private let start = Date(timeIntervalSince1970: 1_800_000_000)
+
+    @Test func lateRideOverStillEndsThisRide() {
+        // Sent while the watch was out of reach, arrives 20 minutes later: still counts.
+        #expect(WatchRideRules.acceptsEnd(sentAt: start + 1_800, rideStart: start))
+        // Left over from the ride before: ignored.
+        #expect(!WatchRideRules.acceptsEnd(sentAt: start - 60, rideStart: start))
+        #expect(!WatchRideRules.acceptsEnd(sentAt: start + 60, rideStart: nil))
+    }
+
+    @Test func silentIPhoneEndsTheRideAfterTenMinutes() {
+        let contact = start + 600
+        #expect(!WatchRideRules.isAbandoned(lastContact: contact, rideStart: start, now: contact + 9 * 60))
+        #expect(WatchRideRules.isAbandoned(lastContact: contact, rideStart: start, now: contact + 11 * 60))
+        // Started on the watch without the iPhone ever joining: never cut short.
+        #expect(!WatchRideRules.isAbandoned(lastContact: .distantPast, rideStart: start, now: start + 7_200))
+    }
+
+    @Test func onlyRealGapsArePaused() {
+        let now = start + 3_600
+        #expect(WatchRideRules.idleSince(start + 1_800, rideStart: start, now: now) == start + 1_800)
+        #expect(WatchRideRules.idleSince(now - 5, rideStart: start, now: now) == nil)
+    }
+}

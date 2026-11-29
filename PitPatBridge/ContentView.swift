@@ -256,9 +256,12 @@ struct ContentView: View {
     private var metricTiles: some View {
         HStack(spacing: 10) {
             tile("\(bike.cadence)", "rpm", Theme.cadence)
-            tile(bike.speedKmh.formatted(.number.precision(.fractionLength(1))), "km/h", Theme.speed)
-            tile(bike.distanceKm.formatted(.number.precision(.fractionLength(2))), "km", .white)
+            tile(Units.speedText(bike.speedKmh), LocalizedStringKey(Units.speedUnit), Theme.speed)
+            tile(Units.distanceText(bike.distanceKm), LocalizedStringKey(Units.distanceUnit), .white)
+            tile("\(Int(session.kcal))", "kcal", Theme.heart)
         }
+        // Same height for all tiles, even when a long value is scaled down (narrow landscape column).
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private func tile(_ value: String, _ unit: LocalizedStringKey, _ color: Color) -> some View {
@@ -269,9 +272,9 @@ struct ContentView: View {
                 .lineLimit(1).minimumScaleFactor(0.6)
             Text(unit).textCase(.uppercase).font(Theme.label(11)).foregroundStyle(color)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .background(Theme.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 
@@ -311,7 +314,8 @@ struct ContentView: View {
             Text(String(format: "%d:%02d:%02d", session.elapsed / 3600, session.elapsed % 3600 / 60, session.elapsed % 60))
                 .font(Theme.number(72)).monospacedDigit()
             HStack(spacing: 22) {
-                Text("\(bike.distanceKm, format: .number.precision(.fractionLength(2))) km")
+                Text(verbatim: "\(Units.distanceText(bike.distanceKm)) \(Units.distanceUnit)")
+                Text(verbatim: "\(Int(session.kcal)) kcal")
                 if let program = runner.program, !runner.isFinished { Text(program.name) }
             }
             .font(Theme.label(15)).foregroundStyle(Theme.dim)

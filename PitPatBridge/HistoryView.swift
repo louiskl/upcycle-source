@@ -78,8 +78,9 @@ struct HistoryView: View {
 }
 
 private func shareText(_ ride: Ride) -> String {
-    let km = ride.distanceKm.formatted(.number.precision(.fractionLength(1)))
+    let km = Units.distanceText(ride.distanceKm, digits: 1)
     var text = String(localized: "🚴 \(ride.name): \(ProgramRunner.format(ride.duration)) min, \(km) km, Ø \(ride.avgWatts) W")
+        .replacingOccurrences(of: " km,", with: " \(Units.distanceUnit),")   // ponytail: unit swap in the translated text
     if ride.avgHeartRate > 0 { text += String(localized: ", Ø \(ride.avgHeartRate) bpm") }
     return text + " – Upcycle"
 }
@@ -122,7 +123,7 @@ private struct WeekHeader: View {
             let seconds = week.reduce(0) { $0 + $1.duration }
             stat("\(seconds / 3600):\(String(format: "%02d", seconds % 3600 / 60))", "Stunden")
             Spacer()
-            stat(week.reduce(0) { $0 + $1.distanceKm }.formatted(.number.precision(.fractionLength(1))), "km")
+            stat(Units.distanceText(week.reduce(0) { $0 + $1.distanceKm }, digits: 1), LocalizedStringKey(Units.distanceUnit))
             Spacer()
             stat("\(Int(week.reduce(0) { $0 + $1.kcal }))", "kcal")
         }
@@ -155,7 +156,7 @@ private struct RideRow: View {
             }
             HStack(spacing: 14) {
                 Label(ProgramRunner.format(ride.duration), systemImage: "clock")
-                Label("\(ride.distanceKm, format: .number.precision(.fractionLength(1))) km", systemImage: "map")
+                Label { Text(verbatim: "\(Units.distanceText(ride.distanceKm, digits: 1)) \(Units.distanceUnit)") } icon: { Image(systemName: "map") }
                 Label("\(ride.avgWatts) W", systemImage: "bolt.fill")
                 if ride.avgHeartRate > 0 { Label("\(ride.avgHeartRate)", systemImage: "heart.fill") }
             }
@@ -183,7 +184,7 @@ struct RideDetailView: View {
                     MetricChart(title: "Puls", unit: "bpm", color: Theme.heart, points: points, value: \.heartRate,
                                 skipZero: true)
                     MetricChart(title: "Leistung", unit: "W", color: Theme.accent, points: points, value: \.watts)
-                    MetricChart(title: "Tempo", unit: "km/h", color: .cyan, points: points,
+                    MetricChart(title: "Tempo", unit: LocalizedStringKey(Units.speedUnit), color: .cyan, points: points,
                                 value: \.speedInt)
                     MetricChart(title: "Widerstand", unit: "Stufe", color: .orange, points: points,
                                 value: \.resistance, stepped: true)
@@ -202,21 +203,35 @@ struct RideDetailView: View {
     private var statsGrid: some View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 10)], spacing: 10) {
             tile(ProgramRunner.format(summary.duration), "Fahrzeit")
-            tile(String(localized: "\(summary.distanceKm.formatted(.number.precision(.fractionLength(2)))) km"), "Distanz")
+            tile("\(Units.distanceText(summary.distanceKm)) \(Units.distanceUnit)", "Distanz")
             tile(String(localized: "\(Int(summary.kcal)) kcal"), "Energie")
             tile("\(summary.avgWatts) / \(summary.maxWatts) W", "Ø / Max Watt")
             tile(summary.avgHeartRate > 0 ? "\(summary.avgHeartRate) / \(summary.maxHeartRate)" : "–", "Ø / Max Puls")
-            tile(String(localized: "\(summary.avgSpeed.formatted(.number.precision(.fractionLength(1)))) km/h"), "Ø Tempo")
+            tile("\(Units.speedText(summary.avgSpeed)) \(Units.speedUnit)", "Ø Tempo")
             tile(String(localized: "\(summary.avgCadence) rpm"), "Ø Kadenz")
             tile(summary.avgResistance.formatted(.number.precision(.fractionLength(1))), "Ø Widerstand")
-            tile(summary.date.formatted(date: .numeric, time: .shortened), "Start")
+            // Narrow tiles (iPad landscape fits all nine in one row): fall back to a shorter date.
+            tile("Start") {
+                ViewThatFits(in: .horizontal) {
+                    tileValue(summary.date.formatted(.dateTime.day().month(.abbreviated).hour().minute()))
+                    tileValue(summary.date.formatted(.dateTime.day().month(.twoDigits).hour().minute()))
+                    tileValue(summary.date.formatted(.dateTime.day().month(.twoDigits)))
+                }
+            }
         }
     }
 
     private func tile(_ value: String, _ label: LocalizedStringKey) -> some View {
+        tile(label) { tileValue(value).minimumScaleFactor(0.7) }
+    }
+
+    private func tileValue(_ value: String) -> some View {
+        Text(value).font(.system(.subheadline).weight(.bold)).monospacedDigit().lineLimit(1)
+    }
+
+    private func tile(_ label: LocalizedStringKey, @ViewBuilder value: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(value).font(.system(.subheadline).weight(.bold)).monospacedDigit()
-                .lineLimit(1).minimumScaleFactor(0.7)
+            value()
             Text(label).font(.caption2).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -232,7 +247,7 @@ struct RideDetailView: View {
 }
 
 extension Ride.Sample {
-    var speedInt: Int { Int(speed.rounded()) }
+    var speedInt: Int { Int(Units.speed(speed).rounded()) }
 }
 
 private struct MetricChart: View {

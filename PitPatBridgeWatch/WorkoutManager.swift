@@ -71,6 +71,10 @@ final class WorkoutManager: NSObject, ObservableObject {
     private var lastZone = 0
     private var lastStepName: String?
     private var lastPhoneMessage = Date.distantPast
+    /// When this ride (not the warm-up) began: decides which "ride over" wishes count.
+    private var rideStart: Date?
+    /// end() was asked for and is on its way (the pause event is written first).
+    private var ending = false
     private var warnedBikeLost = false
     private var hrCount = 0
     private var warmupStart = Date()
@@ -158,6 +162,7 @@ final class WorkoutManager: NSObject, ObservableObject {
             guard let builder else { return startSession(ride: true) }
             let now = Date()
             phase = .ride
+            rideStart = now
             resetStats()
             kcalBaseline = kcalTotal
             builder.addWorkoutEvents([
@@ -171,14 +176,47 @@ final class WorkoutManager: NSObject, ObservableObject {
         }
     }
 
+    /// The watch app was quit mid-workout (crash, low memory) and watchOS relaunched it:
+    /// pick the running session back up. A recovered warm-up is ended and discarded.
+    func recoverActiveWorkout() {
+        healthStore.recoverActiveWorkoutSession { [weak self] recovered, error in
+            DispatchQueue.main.async {
+                guard let self, let recovered, self.session == nil else {
+                    if let error { self?.lastError = "recover: \(error.localizedDescription)" }
+                    return
+                }
+                let builder = recovered.associatedWorkoutBuilder()
+                builder.dataSource = HKLiveWorkoutDataSource(healthStore: self.healthStore,
+                                                             workoutConfiguration: recovered.workoutConfiguration)
+                recovered.delegate = self
+                builder.delegate = self
+                self.session = recovered
+                self.builder = builder
+                self.state = recovered.state
+                // Only rides carry the indoor flag (added at "Training starten").
+                let isRide = builder.metadata[HKMetadataKeyIndoorWorkout] != nil
+                self.phase = isRide ? .ride : .warmup
+                self.rideStart = isRide ? (builder.startDate ?? Date()) : nil
+                self.lastPhoneMessage = Date()   // give the iPhone a fresh 10 minutes
+                if isRide { self.reportState() } else { recovered.end() }
+            }
+        }
+    }
+
     func togglePause() {
         guard phase == .ride, let session else { return }
         session.state == .running ? session.pause() : session.resume()
     }
 
-    func end() {
-        guard phase == .ride, let state = session?.state, state != .ended, state != .stopped else { return }
-        session?.end()
+    /// `idleSince`: the ride really stopped earlier (iPhone ended it while out of reach, or
+    /// went silent). That stretch is marked as a pause, so Health's duration stays right.
+    func end(idleSince: Date? = nil) {
+        guard phase == .ride, !ending, let session, session.state != .ended, session.state != .stopped else { return }
+        ending = true
+        guard let idleSince, let builder else { return session.end() }
+        builder.addWorkoutEvents([
+            HKWorkoutEvent(type: .pause, dateInterval: DateInterval(start: idleSince, duration: 0), metadata: nil),
+        ]) { _, _ in DispatchQueue.main.async { session.end() } }
     }
 
     func changeResistance(by delta: Int) {
@@ -188,6 +226,7 @@ final class WorkoutManager: NSObject, ObservableObject {
     private func startSession(ride: Bool) {
         guard session == nil else { return }
         lastError = ""   // a new measurement: old errors no longer apply
+        ending = false
         let config = HKWorkoutConfiguration()
         config.activityType = .cycling
         config.locationType = .indoor
@@ -200,6 +239,7 @@ final class WorkoutManager: NSObject, ObservableObject {
             self.session = session
             self.builder = builder
             phase = ride ? .ride : .warmup
+            rideStart = ride ? Date() : nil
             if !ride { warmupStart = Date() }
             if ride { resetStats() }
             kcalTotal = 0; kcalBaseline = 0
@@ -253,6 +293,11 @@ final class WorkoutManager: NSObject, ObservableObject {
         if phase == .warmup, Date().timeIntervalSince(warmupStart) > 300 {
             session?.end()
         }
+        if phase == .ride, WatchRideRules.isAbandoned(lastContact: lastPhoneMessage, rideStart: rideStart, now: Date()) {
+            lastError = "ended: iPhone silent"
+            end(idleSince: lastPhoneMessage)
+            return
+        }
         guard isActive, state == .running else { return }
         if phoneAlive, !bikeConnected, !warnedBikeLost {
             warnedBikeLost = true
@@ -268,15 +313,19 @@ final class WorkoutManager: NSObject, ObservableObject {
     /// Only timestamped, fresh wishes count - a context left over from an earlier ride must
     /// not end a workout started here.
     private func applyDesired(_ payload: [String: Any]) {
-        guard let raw = payload["desired"] as? String, let at = payload["at"] as? TimeInterval,
-              Date().timeIntervalSince1970 - at < 120 else { return }
+        guard let raw = payload["desired"] as? String, let at = payload["at"] as? TimeInterval else { return }
+        let sent = Date(timeIntervalSince1970: at)
+        // "Ride over" counts even when it arrives late, as long as it's about this ride.
+        if raw == "idle" {
+            guard WatchRideRules.acceptsEnd(sentAt: sent, rideStart: rideStart) else { return }
+            return end(idleSince: WatchRideRules.idleSince(sent, rideStart: rideStart, now: Date()))
+        }
+        guard Date().timeIntervalSince(sent) < WatchRideRules.wishFreshness else { return }
         switch raw {
         case "running":
             if phase == .ride, state == .paused { session?.resume() } else if phase != .ride { begin() }
         case "paused":
             if phase == .ride, state == .running { session?.pause() }
-        case "idle":
-            end()
         default: break
         }
     }
@@ -377,6 +426,7 @@ extension WorkoutManager: HKWorkoutSessionDelegate {
         guard toState == .ended else { return reportState() }
 
         let endedBuilder = builder
+        ending = false
         session = nil
         builder = nil
         if phase == .warmup {
@@ -393,6 +443,7 @@ extension WorkoutManager: HKWorkoutSessionDelegate {
             return
         }
         phase = .idle
+        rideStart = nil
         heartRate = 0
         reportState()
         endedBuilder?.endCollection(withEnd: date) { [weak self] _, _ in

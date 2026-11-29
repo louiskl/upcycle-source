@@ -46,7 +46,7 @@ struct RideSummaryView: View {
                         }
                         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 18) {
                             stat(revealed ? ProgramRunner.format(ride.duration) : "0:00", "Fahrzeit", Theme.time)
-                            stat((revealed ? ride.distanceKm : 0).formatted(.number.precision(.fractionLength(2))), "km", Theme.speed)
+                            stat(Units.distanceText(revealed ? ride.distanceKm : 0), LocalizedStringKey(Units.distanceUnit), Theme.speed)
                             stat("\(revealed ? Int(ride.kcal) : 0)", "kcal", Theme.heart)
                             stat("\(revealed ? ride.avgWatts : 0)", "Ø Watt", Theme.accent)
                             if ride.avgHeartRate > 0 {

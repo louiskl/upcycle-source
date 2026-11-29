@@ -91,20 +91,20 @@ struct StatsWidgetView: View {
         case .accessoryCircular:
             VStack(spacing: 0) {
                 Image(systemName: "figure.indoor.cycle").font(.caption)
-                Text(entry.km.formatted(.number.precision(.fractionLength(0)))).font(.system(.title3).bold())
-                Text("km").font(.caption2)
+                Text(Units.distanceText(entry.km, digits: 0)).font(.system(.title3).bold())
+                Text(verbatim: Units.distanceUnit).font(.caption2)
             }
         case .accessoryRectangular:
             VStack(alignment: .leading, spacing: 1) {
                 Label("Upcycle · \(periodName)", systemImage: "figure.indoor.cycle").font(.caption.bold())
-                Text("\(entry.km, format: .number.precision(.fractionLength(1))) km · \(hours)").font(.caption)
+                Text(verbatim: "\(Units.distanceText(entry.km, digits: 1)) \(Units.distanceUnit) · \(hours)").font(.caption)
                 Text("\(entry.rides) Fahrten · \(Int(entry.kcal)) kcal").font(.caption2)
             }
         case .systemMedium:
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
                     Label(periodName.uppercased(), systemImage: "figure.indoor.cycle").font(.caption.bold()).foregroundStyle(lime)
-                    Text(entry.km.formatted(.number.precision(.fractionLength(1))))
+                    Text(Units.distanceText(entry.km, digits: 1))
                         .font(.system(size: 44, weight: .bold)).foregroundStyle(.white)
                     Text("Kilometer").font(.caption).foregroundStyle(.secondary)
                 }
@@ -119,9 +119,9 @@ struct StatsWidgetView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Label(periodName.uppercased(), systemImage: "figure.indoor.cycle").font(.caption2.bold()).foregroundStyle(lime)
                 Spacer()
-                Text(entry.km.formatted(.number.precision(.fractionLength(1))))
+                Text(Units.distanceText(entry.km, digits: 1))
                     .font(.system(size: 38, weight: .bold)).foregroundStyle(.white)
-                Text("km · \(entry.rides) Fahrten").font(.caption2).foregroundStyle(.secondary)
+                Text(String(localized: "km · \(entry.rides) Fahrten").replacingOccurrences(of: "km", with: Units.distanceUnit)).font(.caption2).foregroundStyle(.secondary)
                 Text(hours).font(.caption.bold()).foregroundStyle(.white)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -212,7 +212,7 @@ struct LastRideView: View {
                 }
                 HStack(spacing: 14) {
                     metric(String(format: "%d:%02d", ride.duration / 60, ride.duration % 60), "Zeit")
-                    metric(ride.distanceKm.formatted(.number.precision(.fractionLength(1))), "km")
+                    metric(Units.distanceText(ride.distanceKm, digits: 1), LocalizedStringKey(Units.distanceUnit))
                     metric("\(ride.avgWatts)", "Ø W")
                     if ride.avgHeartRate > 0 { metric("\(ride.avgHeartRate)", "Ø bpm") }
                 }
@@ -279,7 +279,7 @@ struct RideLiveActivity: Widget {
                         if let step = s.stepName, let ends = s.stepEnds, !s.isPaused {
                             Text("\(step) ") + Text(timerInterval: Date()...max(ends, Date()), countsDown: true)
                         } else {
-                            Label("\(s.distanceKm, format: .number.precision(.fractionLength(1))) km", systemImage: "map")
+                            Label { Text(verbatim: "\(Units.distanceText(s.distanceKm, digits: 1)) \(Units.distanceUnit)") } icon: { Image(systemName: "map") }
                         }
                     }
                     .font(.caption.bold())
@@ -331,11 +331,11 @@ struct LockScreenView: View {
             HStack(spacing: 0) {
                 small("\(state.cadence)", "rpm")
                 Spacer()
-                small(state.speedKmh.formatted(.number.precision(.fractionLength(1))), "km/h")
+                small(Units.speedText(state.speedKmh), LocalizedStringKey(Units.speedUnit))
                 Spacer()
                 small("\(state.resistance)", "Stufe")
                 Spacer()
-                small(state.distanceKm.formatted(.number.precision(.fractionLength(1))), "km")
+                small(Units.distanceText(state.distanceKm, digits: 1), LocalizedStringKey(Units.distanceUnit))
             }
             if let step = state.stepName, let ends = state.stepEnds, !state.isPaused {
                 HStack {

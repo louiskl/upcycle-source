@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.0.0-beta-source.4 — 2026-11-29
+
+Source for TestFlight build 10.
+
+- Live calories in the ride view and on the pause screen.
+- Landscape cleanup on iPhone and iPad: equal tile heights, start button clear of the tab
+  bar, side-by-side purchase screen, compact program row, shorter start date in ride details.
+- Miles and mph where the device's measurement system is not metric (US, UK); data stays in km.
+- Apple Watch: a late "ride over" from the iPhone still ends the ride it belongs to (the gap
+  counts as a pause), the watch ends a ride after 10 minutes without the iPhone, and an
+  active workout is recovered after the watch app quits. 97 unit tests.
+- Purchase screen: free bike-app limit is per app launch.
+
 ## 1.0.0-beta-source.3 — 2026-11-29
 
 Source for TestFlight build 9.

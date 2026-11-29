@@ -6709,42 +6709,42 @@
         }
       }
     },
-    "Gratis: %lld min Rad-App pro Fahrt · %lld Trainings · %lld Fahrten im Verlauf" : {
+    "Gratis: %lld min Rad-App pro App-Start · %lld Trainings · %lld Fahrten im Verlauf" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Free: %lld min bike app per ride · %lld workouts · %lld rides in history"
+            "value" : "Free: %lld min bike app per launch · %lld workouts · %lld rides in history"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gratis: %lld min de app de ciclismo por sesión · %lld entrenos · %lld sesiones en el historial"
+            "value" : "Gratis: %lld min de app de ciclismo por inicio · %lld entrenos · %lld sesiones en el historial"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gratuit : %lld min d’app vélo par sortie · %lld entraînements · %lld sorties dans l’historique"
+            "value" : "Gratuit : %lld min d’app vélo par lancement · %lld entraînements · %lld sorties dans l’historique"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gratis: %lld min di app bici per uscita · %lld allenamenti · %lld uscite nella cronologia"
+            "value" : "Gratis: %lld min di app bici per avvio · %lld allenamenti · %lld uscite nella cronologia"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gratis: %lld min fiets-app per rit · %lld trainingen · %lld ritten in de geschiedenis"
+            "value" : "Gratis: %lld min fiets-app per app-start · %lld trainingen · %lld ritten in de geschiedenis"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Za darmo: %lld min apki rowerowej na jazdę · %lld treningi · %lld jazd w historii"
+            "value" : "Za darmo: %lld min apki rowerowej na uruchomienie · %lld treningi · %lld jazd w historii"
           }
         }
       }

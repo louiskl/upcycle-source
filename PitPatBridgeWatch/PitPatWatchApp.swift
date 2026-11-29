@@ -15,6 +15,11 @@ final class AppDelegate: NSObject, WKApplicationDelegate {
         workout.prepare(with: workoutConfiguration)
     }
 
+    /// watchOS relaunched the app after it quit mid-workout.
+    func handleActiveWorkoutRecovery() {
+        workout.recoverActiveWorkout()
+    }
+
     /// Back in front (opened by hand, wrist raised after a failed start): make sure heart
     /// rate is being measured - sessions can only be started while the app is active.
     func applicationDidBecomeActive() {
@@ -301,10 +306,10 @@ struct BikeView: View {
         Grid(horizontalSpacing: 6, verticalSpacing: 6) {
             GridRow {
                 Tile(value: "\(workout.cadence)", unit: "RPM", color: WTheme.cadence)
-                Tile(value: workout.speedKmh.formatted(.number.precision(.fractionLength(1))), unit: "KM/H", color: WTheme.speed)
+                Tile(value: Units.speedText(workout.speedKmh), unit: LocalizedStringKey(Units.speedUnit.uppercased()), color: WTheme.speed)
             }
             GridRow {
-                Tile(value: workout.distanceKm.formatted(.number.precision(.fractionLength(2))), unit: "KM", color: .white)
+                Tile(value: Units.distanceText(workout.distanceKm), unit: LocalizedStringKey(Units.distanceUnit.uppercased()), color: .white)
                 Tile(value: "\(Int(workout.activeKcal))", unit: "KCAL", color: WTheme.heart)
             }
             GridRow {
@@ -409,7 +414,7 @@ struct SummaryView: View {
                 }
                 Grid(horizontalSpacing: 6, verticalSpacing: 6) {
                     GridRow {
-                        Tile(value: summary.distanceKm.formatted(.number.precision(.fractionLength(2))), unit: "KM", color: .white)
+                        Tile(value: Units.distanceText(summary.distanceKm), unit: LocalizedStringKey(Units.distanceUnit.uppercased()), color: .white)
                         Tile(value: "\(Int(summary.kcal))", unit: "KCAL", color: WTheme.heart)
                     }
                     GridRow {

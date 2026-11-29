@@ -17,6 +17,8 @@ final class RideSession: ObservableObject {
     @Published private(set) var isActive = false
     @Published private(set) var isPaused = false
     @Published private(set) var elapsed = 0
+    /// Burned so far, counted exactly like `Ride.kcal`, so the summary shows the same number.
+    @Published private(set) var kcal = 0.0
 
     /// Polled every second for the current values.
     var snapshot: () -> Snapshot = { Snapshot() }
@@ -34,6 +36,7 @@ final class RideSession: ObservableObject {
         samples = []
         tick = 0
         elapsed = 0
+        kcal = 0
         isPaused = false
         isActive = true
         timer?.invalidate()
@@ -72,6 +75,7 @@ final class RideSession: ObservableObject {
             tick += 1
             guard !isPaused else { continue }
             if s.cadence > 0 { elapsed += 1 }
+            kcal += Double(s.watts) / 1000
             samples.append(Ride.Sample(t: tick, watts: s.watts, cadence: s.cadence, speed: s.speedKmh,
                                        heartRate: s.heartRate, resistance: s.resistance))
         }
