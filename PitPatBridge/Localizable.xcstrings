@@ -723,6 +723,46 @@
         }
       }
     },
+    "%lld Tage gratis testen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try free for %lld days"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prueba gratis %lld días"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essayer gratuitement %lld jours"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prova gratis per %lld giorni"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld dagen gratis proberen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Testuj za darmo przez %lld dni"
+          }
+        }
+      }
+    },
     "%lld W" : {
       "localizations" : {},
       "shouldTranslate" : false
@@ -1559,6 +1599,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "20 min bardzo luźno"
+          }
+        }
+      }
+    },
+    "20 min locker mit sanften Wellen – zum Reinkommen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "20 easy minutes with gentle waves – a great way to start"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "20 min suaves con olas ligeras – ideal para empezar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "20 min tranquilles avec de douces vagues – idéal pour débuter"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "20 min tranquilli con onde leggere – ideale per iniziare"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "20 min rustig met zachte golven – ideaal om te beginnen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "20 min spokojnie z łagodnymi falami – idealne na start"
           }
         }
       }
@@ -2403,6 +2483,46 @@
         }
       }
     },
+    "Anleitung" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steps"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Étapes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Istruzioni"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stappen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instrukcja"
+          }
+        }
+      }
+    },
     "Anstieg" : {
       "localizations" : {
         "en" : {
@@ -2523,9 +2643,89 @@
         }
       }
     },
+    "App" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikacja"
+          }
+        }
+      }
+    },
     "App → Rad-App" : {
       "localizations" : {},
       "shouldTranslate" : false
+    },
+    "Apple Health erlauben" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow Apple Health"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir Salud"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser Santé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consenti Salute"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Gezondheid toestaan"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zezwól na Zdrowie"
+          }
+        }
+      }
     },
     "Apple Watch" : {
       "localizations" : {},
@@ -3299,6 +3499,86 @@
         }
       }
     },
+    "Bluetooth-Pulsgurt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth heart rate strap"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Banda de pulso Bluetooth"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ceinture cardio Bluetooth"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fascia cardio Bluetooth"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth-hartslagband"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas tętna Bluetooth"
+          }
+        }
+      }
+    },
+    "Brustgurt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chest strap"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Banda de pecho"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ceinture cardio"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fascia cardio"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borstband"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas na klatkę"
+          }
+        }
+      }
+    },
     "Connect with Strava" : {
       "localizations" : {
         "de" : {
@@ -3791,6 +4071,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Twój rower.\nSmart."
+          }
+        }
+      }
+    },
+    "Dein Test ist vorbei.\nBleib dabei." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your trial is over.\nKeep riding."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu prueba ha terminado.\nSigue pedaleando."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre essai est terminé.\nContinuez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La prova è finita.\nContinua a pedalare."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je proef is voorbij.\nBlijf fietsen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój test się skończył.\nJedź dalej."
           }
         }
       }
@@ -4355,6 +4675,46 @@
         }
       }
     },
+    "Du" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tú"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jij"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ty"
+          }
+        }
+      }
+    },
     "Du hast Pro" : {
       "localizations" : {
         "en" : {
@@ -4731,6 +5091,46 @@
         }
       }
     },
+    "Eigenes Training" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your own workout"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entreno propio"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entraînement perso"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allenamento personale"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigen training"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Własny trening"
+          }
+        }
+      }
+    },
     "Eigenes Training erstellen oder importieren" : {
       "localizations" : {
         "en" : {
@@ -4971,6 +5371,86 @@
         }
       }
     },
+    "Endet nach %lld Minuten. Ganz links = ohne Zeitlimit." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ends after %lld minutes. Far left = no time limit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termina tras %lld minutos. Todo a la izquierda = sin límite."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se termine après %lld minutes. Tout à gauche = sans limite."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termina dopo %lld minuti. Tutto a sinistra = senza limite."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopt na %lld minuten. Helemaal links = geen tijdslimiet."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kończy się po %lld minutach. Skrajnie w lewo = bez limitu."
+          }
+        }
+      }
+    },
+    "Endet nach %lld Tagen von selbst – kein Abo, nichts wird berechnet." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ends by itself after %lld days – no subscription, nothing is charged."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termina sola tras %lld días: sin suscripción, no se cobra nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se termine tout seul après %lld jours – sans abonnement, rien n’est facturé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finisce da sola dopo %lld giorni: nessun abbonamento, nessun addebito."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopt vanzelf na %lld dagen – geen abonnement, er wordt niets afgeschreven."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kończy się sam po %lld dniach – bez abonamentu, nic nie jest pobierane."
+          }
+        }
+      }
+    },
     "Energie" : {
       "localizations" : {
         "en" : {
@@ -5133,6 +5613,126 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Regeneracja"
+          }
+        }
+      }
+    },
+    "Erklärung: Rad-Apps verbinden" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How to connect bike apps"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo conectar apps de ciclismo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explication : connecter des apps vélo"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come collegare le app bici"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uitleg: fiets-apps verbinden"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jak połączyć apki rowerowe"
+          }
+        }
+      }
+    },
+    "Erste Fahrt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First Ride"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primera sesión"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Première sortie"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prima uscita"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eerste rit"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pierwsza jazda"
+          }
+        }
+      }
+    },
+    "Etwas zügiger" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A bit faster"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un poco más rápido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un peu plus vite"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un po' più veloce"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iets sneller"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trochę szybciej"
           }
         }
       }
@@ -5385,6 +5985,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Odczucie jazdy"
+          }
+        }
+      }
+    },
+    "Fahrgefühl & Widerstand" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ride feel & resistance"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sensación y resistencia"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sensations & résistance"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sensazione e resistenza"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rijgevoel & weerstand"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odczucie jazdy i opór"
           }
         }
       }
@@ -5825,6 +6465,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Odblokuj"
+          }
+        }
+      }
+    },
+    "Funktioniert z. B. mit MyWhoosh (kostenlos), Zwift, Rouvy und anderen Apps, die Smart-Trainer per Bluetooth unterstützen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Works with e.g. MyWhoosh (free), Zwift, Rouvy and other apps that support Bluetooth smart trainers."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funciona p. ej. con MyWhoosh (gratis), Zwift, Rouvy y otras apps compatibles con rodillos Bluetooth."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fonctionne p. ex. avec MyWhoosh (gratuit), Zwift, Rouvy et d’autres apps compatibles avec les home trainers Bluetooth."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funziona ad es. con MyWhoosh (gratis), Zwift, Rouvy e altre app che supportano rulli smart Bluetooth."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Werkt bijv. met MyWhoosh (gratis), Zwift, Rouvy en andere apps die Bluetooth smart trainers ondersteunen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Działa np. z MyWhoosh (za darmo), Zwift, Rouvy i innymi aplikacjami obsługującymi trenażery Bluetooth."
           }
         }
       }
@@ -6389,6 +7069,46 @@
         }
       }
     },
+    "Health & Apps" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health & apps"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salud y apps"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Santé & apps"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salute e app"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gezondheid & apps"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zdrowie i aplikacje"
+          }
+        }
+      }
+    },
     "Health erlauben" : {
       "localizations" : {
         "en" : {
@@ -6749,6 +7469,46 @@
         }
       }
     },
+    "In der App nach einem Smart-Trainer suchen und „Upcycle Bike“ wählen – für Leistung, Trittfrequenz, Steuerung und Puls." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search for a smart trainer in the app and pick “Upcycle Bike” – for power, cadence, control and heart rate."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busca un rodillo inteligente en la app y elige «Upcycle Bike» para potencia, cadencia, control y pulso."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cherchez un home trainer connecté dans l’app et choisissez « Upcycle Bike » – pour puissance, cadence, contrôle et fréquence cardiaque."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerca un rullo smart nell’app e scegli «Upcycle Bike» per potenza, cadenza, controllo e battito."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoek in de app naar een smart trainer en kies ‘Upcycle Bike’ – voor vermogen, cadans, besturing en hartslag."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyszukaj w aplikacji trenażer smart i wybierz „Upcycle Bike” – dla mocy, kadencji, sterowania i tętna."
+          }
+        }
+      }
+    },
     "Intervall überspringen" : {
       "localizations" : {
         "en" : {
@@ -6829,6 +7589,46 @@
         }
       }
     },
+    "Ist ein Gurt verbunden, nimmt Upcycle den Gurt, sonst die Watch. Ohne Puls geht es auch – dann fehlen nur Puls und genauere Kalorien." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With a strap connected, Upcycle uses the strap, otherwise the watch. It works without heart rate too – you just miss heart rate and more accurate calories."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si hay una banda conectada, Upcycle la usa; si no, el reloj. También funciona sin pulso: solo faltan el pulso y unas calorías más precisas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si une ceinture est connectée, Upcycle l’utilise, sinon la montre. Ça marche aussi sans – il manque juste le pouls et des calories plus précises."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se è collegata una fascia, Upcycle usa quella, altrimenti l’orologio. Funziona anche senza: mancano solo battito e calorie più precise."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Is er een band verbonden, dan gebruikt Upcycle die, anders het horloge. Zonder hartslag kan ook – dan mis je alleen hartslag en nauwkeurigere calorieën."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdy pas jest połączony, Upcycle używa pasa, w przeciwnym razie zegarka. Bez tętna też działa – brakuje wtedy tylko tętna i dokładniejszych kalorii."
+          }
+        }
+      }
+    },
     "Jede Fahrt bleibt.\nFür immer." : {
       "localizations" : {
         "en" : {
@@ -6905,6 +7705,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Każda jazda w historii"
+          }
+        }
+      }
+    },
+    "Jeder Gurt mit Bluetooth geht. Anlegen, Elektroden kurz anfeuchten – Upcycle verbindet ihn von selbst. Er darf nicht gleichzeitig mit einer anderen App verbunden sein." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Any Bluetooth strap works. Put it on, moisten the electrodes – Upcycle connects it by itself. It can’t be connected to another app at the same time."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sirve cualquier banda Bluetooth. Póntela, humedece los electrodos y Upcycle la conecta solo. No puede estar conectada a otra app a la vez."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toute ceinture Bluetooth convient. Mettez-la, humidifiez les électrodes – Upcycle la connecte tout seul. Elle ne doit pas être connectée à une autre app en même temps."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Va bene qualsiasi fascia Bluetooth. Indossala, inumidisci gli elettrodi: Upcycle la collega da solo. Non può essere collegata a un’altra app allo stesso tempo."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elke Bluetooth-band werkt. Omdoen, elektroden even nat maken – Upcycle verbindt hem vanzelf. Hij mag niet tegelijk met een andere app verbonden zijn."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Działa każdy pas Bluetooth. Załóż go, zwilż elektrody – Upcycle połączy go sam. Nie może być jednocześnie połączony z inną aplikacją."
           }
         }
       }
@@ -7149,6 +7989,46 @@
         }
       }
     },
+    "Keine Apple Watch gekoppelt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Apple Watch paired"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ningún Apple Watch enlazado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune Apple Watch jumelée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun Apple Watch abbinato"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen Apple Watch gekoppeld"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak sparowanego Apple Watch"
+          }
+        }
+      }
+    },
     "Keine Daten" : {
       "localizations" : {
         "en" : {
@@ -7225,6 +8105,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nic nie znaleziono"
+          }
+        }
+      }
+    },
+    "Keiner" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguno"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuno"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak"
+          }
+        }
+      }
+    },
+    "Kostenlos %lld Minuten pro App-Start, mit Pro ohne Limit." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free: %lld minutes per app launch, unlimited with Pro."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gratis: %lld minutos por inicio de la app, sin límite con Pro."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gratuit : %lld minutes par lancement, sans limite avec Pro."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gratis: %lld minuti per avvio dell’app, senza limiti con Pro."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gratis: %lld minuten per app-start, onbeperkt met Pro."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Za darmo: %lld minut na uruchomienie, bez limitu z Pro."
           }
         }
       }
@@ -7789,6 +8749,46 @@
         }
       }
     },
+    "Losfahren. Die App regelt jetzt den Widerstand, z. B. am Berg." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ride. The app now sets the resistance, e.g. on climbs."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A rodar. Ahora la app ajusta la resistencia, p. ej. en las subidas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C’est parti. L’app règle maintenant la résistance, p. ex. en montée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pedala. Ora l’app regola la resistenza, ad es. in salita."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fietsen maar. De app regelt nu de weerstand, bijv. bergop."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jedź. Aplikacja ustawia teraz opór, np. pod górę."
+          }
+        }
+      }
+    },
     "Lädt hoch" : {
       "localizations" : {
         "en" : {
@@ -8105,6 +9105,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minuta"
+          }
+        }
+      }
+    },
+    "Misst gerade" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Measuring now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Midiendo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mesure en cours"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sta misurando"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meet nu"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trwa pomiar"
+          }
+        }
+      }
+    },
+    "Mit Apple Watch landet jede Fahrt in Apple Health – von dort holen Strava & Co. sie automatisch." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With Apple Watch, every ride lands in Apple Health – Strava and others pick it up from there automatically."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con Apple Watch, cada sesión llega a Salud y Strava y otras la recogen automáticamente."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec l’Apple Watch, chaque séance arrive dans Santé – Strava & co. la récupèrent automatiquement."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con Apple Watch ogni uscita finisce in Salute: Strava e altre app la prendono da lì in automatico."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Met Apple Watch komt elke rit in Apple Gezondheid – Strava en andere halen hem daar automatisch op."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z Apple Watch każda jazda trafia do Zdrowia – Strava i inne pobiorą ją stamtąd automatycznie."
           }
         }
       }
@@ -8509,6 +9589,46 @@
         }
       }
     },
+    "OFFEN" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OPEN"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LIBRE"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LIBRE"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LIBERO"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OPEN"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BEZ LIMITU"
+          }
+        }
+      }
+    },
     "OK" : {
       "localizations" : {
         "en" : {
@@ -8585,6 +9705,126 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wypróbuj bez roweru"
+          }
+        }
+      }
+    },
+    "Ohne Zeitlimit – fahr, so lange du willst, und beende selbst." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No time limit – ride as long as you like and stop when you want."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin límite de tiempo: pedalea lo que quieras y termina cuando quieras."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans limite de temps – roulez aussi longtemps que vous voulez et arrêtez quand vous voulez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senza limite di tempo: pedala quanto vuoi e termina tu."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zonder tijdslimiet – fiets zo lang je wilt en stop zelf."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez limitu czasu – jedź, ile chcesz, i zakończ sam."
+          }
+        }
+      }
+    },
+    "Optional" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcional"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facultatif"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facoltativo"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optioneel"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcjonalnie"
+          }
+        }
+      }
+    },
+    "Optional. Upcycle funktioniert auch allein – mit Programmen, Puls und Verlauf." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional. Upcycle works on its own too – with workouts, heart rate and history."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcional. Upcycle también funciona solo, con programas, pulso e historial."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facultatif. Upcycle marche aussi tout seul – avec programmes, pouls et historique."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facoltativo. Upcycle funziona anche da solo, con programmi, battito e cronologia."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optioneel. Upcycle werkt ook zelfstandig – met programma’s, hartslag en geschiedenis."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcjonalnie. Upcycle działa też sam – z programami, tętnem i historią."
           }
         }
       }
@@ -8959,6 +10199,148 @@
         }
       }
     },
+    "Pro-Test: noch %lld Tage" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Pro-Test: noch %lld Tag"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Pro-Test: noch %lld Tage"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Pro trial: %lld day left"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Pro trial: %lld days left"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Prueba Pro: queda %lld día"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Prueba Pro: quedan %lld días"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Essai Pro : encore %lld jour"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Essai Pro : encore %lld jours"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Prova Pro: ancora %lld giorno"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Prova Pro: ancora %lld giorni"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Pro-proef: nog %lld dag"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Pro-proef: nog %lld dagen"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Test Pro: jeszcze %lld dni"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Test Pro: jeszcze %lld dni"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Test Pro: jeszcze %lld dzień"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Test Pro: jeszcze %lld dnia"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Problem melden" : {
       "localizations" : {
         "en" : {
@@ -9239,6 +10621,46 @@
         }
       }
     },
+    "Pulsquelle wählen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose heart rate source"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir la fuente de pulso"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir la source du pouls"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli la fonte del battito"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hartslagbron kiezen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz źródło tętna"
+          }
+        }
+      }
+    },
     "Pyramide" : {
       "localizations" : {
         "en" : {
@@ -9399,6 +10821,86 @@
         }
       }
     },
+    "Rad-App verbunden" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bike app connected"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App de ciclismo conectada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App vélo connectée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App bici collegata"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fiets-app verbonden"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apka rowerowa połączona"
+          }
+        }
+      }
+    },
+    "Rad-App öffnen, z. B. auf iPad, Mac oder Apple TV." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the bike app, e.g. on iPad, Mac or Apple TV."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre la app de ciclismo, p. ej. en iPad, Mac o Apple TV."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrez l’app vélo, p. ex. sur iPad, Mac ou Apple TV."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri l’app bici, ad es. su iPad, Mac o Apple TV."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open de fiets-app, bijv. op iPad, Mac of Apple TV."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz apkę rowerową, np. na iPadzie, Macu lub Apple TV."
+          }
+        }
+      }
+    },
     "Rad-App: noch %@ gratis" : {
       "localizations" : {
         "en" : {
@@ -9435,6 +10937,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aplikacja kolarska: jeszcze %@ za darmo"
+          }
+        }
+      }
+    },
+    "Rad-Apps" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bike apps"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps de ciclismo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps vélo"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App bici"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fiets-apps"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apki rowerowe"
           }
         }
       }
@@ -9719,6 +11261,46 @@
         }
       }
     },
+    "Selbst bauen oder .zwo laden" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Build one or load a .zwo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créalo o carga un .zwo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créer ou charger un .zwo"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crealo o carica un .zwo"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zelf maken of .zwo laden"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zbuduj lub wczytaj .zwo"
+          }
+        }
+      }
+    },
     "Sichern" : {
       "localizations" : {
         "en" : {
@@ -9755,6 +11337,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zapisz"
+          }
+        }
+      }
+    },
+    "Sichtbar als „Upcycle Bike“" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows up as “Upcycle Bike”"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aparece como «Upcycle Bike»"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visible sous « Upcycle Bike »"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visibile come «Upcycle Bike»"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zichtbaar als ‘Upcycle Bike’"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widoczny jako „Upcycle Bike”"
           }
         }
       }
@@ -9835,6 +11457,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Symulowany rower, nic nie jest zapisywane"
+          }
+        }
+      }
+    },
+    "So funktioniert’s" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How it works"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo funciona"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment ça marche"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come funziona"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zo werkt het"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jak to działa"
           }
         }
       }
@@ -10657,6 +12319,148 @@
         }
       }
     },
+    "Testphase: noch %lld Tage" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Testphase: noch %lld Tag"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Testphase: noch %lld Tage"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Trial: %lld day left"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Trial: %lld days left"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Prueba: queda %lld día"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Prueba: quedan %lld días"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Essai : encore %lld jour"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Essai : encore %lld jours"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Prova: ancora %lld giorno"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Prova: ancora %lld giorni"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Proef: nog %lld dag"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Proef: nog %lld dagen"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Test: jeszcze %lld dni"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Test: jeszcze %lld dni"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Test: jeszcze %lld dzień"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Test: jeszcze %lld dnia"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Text" : {
       "localizations" : {
         "en" : {
@@ -10733,6 +12537,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Edytuj trening"
+          }
+        }
+      }
+    },
+    "Training wählen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a workout"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige un entreno"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir un entraînement"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli l’allenamento"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kies een training"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz trening"
           }
         }
       }
@@ -10905,6 +12749,86 @@
       "localizations" : {},
       "shouldTranslate" : false
     },
+    "Upcycle Pro aktiv" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle Pro active"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle Pro activo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle Pro actif"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle Pro attivo"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle Pro actief"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle Pro aktywny"
+          }
+        }
+      }
+    },
+    "Upcycle Pro holen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get Upcycle Pro"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conseguir Upcycle Pro"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obtenir Upcycle Pro"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ottieni Upcycle Pro"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle Pro nemen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kup Upcycle Pro"
+          }
+        }
+      }
+    },
     "Upcycle macht dein Spinning-Bike zum Smart-Trainer – mit Trainings, Puls, Verlauf und Brücke zu deiner Rad-App." : {
       "localizations" : {
         "en" : {
@@ -10945,6 +12869,46 @@
         }
       }
     },
+    "Upcycle meldet dein Bike bei Trainings-Apps als Smart-Trainer an. Die App bekommt Watt, Trittfrequenz und Puls und kann den Widerstand steuern – wie bei einem teuren Smart-Bike." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle presents your bike to training apps as a smart trainer. The app gets watts, cadence and heart rate and can control the resistance – like an expensive smart bike."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle presenta tu bici a las apps de entrenamiento como rodillo inteligente. La app recibe vatios, cadencia y pulso y puede controlar la resistencia, como una bici smart cara."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle présente votre vélo aux apps d’entraînement comme un home trainer connecté. L’app reçoit watts, cadence et pouls et peut piloter la résistance – comme un vélo connecté haut de gamme."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle presenta la tua bici alle app di allenamento come rullo smart. L’app riceve watt, cadenza e battito e può regolare la resistenza, come una costosa bici smart."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle meldt je fiets bij trainingsapps aan als smart trainer. De app krijgt watt, cadans en hartslag en kan de weerstand regelen – zoals bij een dure smart bike."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle zgłasza Twój rower w aplikacjach treningowych jako trenażer smart. Aplikacja dostaje waty, kadencję i tętno i może sterować oporem – jak drogi rower smart."
+          }
+        }
+      }
+    },
     "Upcycle merkt sich dein Bike und verbindet sich künftig von selbst." : {
       "localizations" : {
         "en" : {
@@ -10981,6 +12945,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Upcycle zapamięta twój rower i od teraz połączy się sam."
+          }
+        }
+      }
+    },
+    "Upcycle offen lassen, Bike verbunden." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep Upcycle open with the bike connected."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deja Upcycle abierto con la bici conectada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laissez Upcycle ouvert, vélo connecté."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lascia Upcycle aperto, con la bici collegata."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laat Upcycle open, met de fiets verbonden."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zostaw Upcycle otwarty, z połączonym rowerem."
           }
         }
       }
@@ -11715,6 +13719,46 @@
         }
       }
     },
+    "Wartet auf eine Rad-App" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for a bike app"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando una app de ciclismo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En attente d’une app vélo"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In attesa di un’app bici"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wacht op een fiets-app"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czeka na apkę rowerową"
+          }
+        }
+      }
+    },
     "Warum steht „≈ Watt“?" : {
       "localizations" : {
         "en" : {
@@ -11835,6 +13879,166 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Załóż i odblokuj zegarek. Aplikacja na zegarku otworzy się sama. Jeśli widzisz przekreślone serce, brakuje dostępu do Zdrowia: aplikacja Zdrowie → Profil → Aplikacje → Upcycle."
+          }
+        }
+      }
+    },
+    "Watch tragen und entsperren. Zum Start öffnet sich die Watch-App von selbst und die Fahrt landet mit Kalorien und Puls in Apple Health." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wear and unlock your watch. When you start, the Watch app opens by itself and the ride is saved to Apple Health with calories and heart rate."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lleva el reloj y desbloquéalo. Al empezar, la app del Watch se abre sola y la sesión se guarda en Salud con calorías y pulso."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Portez et déverrouillez votre montre. Au départ, l’app Watch s’ouvre toute seule et la séance est enregistrée dans Santé avec calories et fréquence cardiaque."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indossa e sblocca l’orologio. All’avvio l’app Watch si apre da sola e l’uscita finisce in Salute con calorie e battito."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Draag en ontgrendel je horloge. Bij de start opent de Watch-app vanzelf en komt de rit met calorieën en hartslag in Apple Gezondheid."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Załóż i odblokuj zegarek. Przy starcie aplikacja na Watch otworzy się sama, a jazda trafi do Zdrowia z kaloriami i tętnem."
+          }
+        }
+      }
+    },
+    "Watch-App ist bereit" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch app is ready"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La app del Watch está lista"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app Watch est prête"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app Watch è pronta"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch-app is klaar"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikacja na Watch gotowa"
+          }
+        }
+      }
+    },
+    "Watch-App ist zu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch app is closed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La app del Watch está cerrada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app Watch est fermée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app Watch è chiusa"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch-app is gesloten"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikacja na Watch zamknięta"
+          }
+        }
+      }
+    },
+    "Watch-App öffnen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Watch app"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir la app del Watch"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir l’app Watch"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri l’app Watch"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch-app openen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz aplikację na Watch"
           }
         }
       }

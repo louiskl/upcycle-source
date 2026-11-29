@@ -23,9 +23,11 @@ struct PitPatBridgeApp: App {
     @AppStorage("didOnboard") private var didOnboard = false
     /// Offer Pro once, right after onboarding - only if a real bike connected, so the rider
     /// has just seen that it works with their bike.
-    @State private var welcomePaywall = UserDefaults.standard.string(forKey: "shot") == "paywall"
+    /// Paywall the app opens by itself: welcome after onboarding, or once when the trial ends.
+    @State private var appPaywall: PaywallView.Reason? = UserDefaults.standard.string(forKey: "shot") == "paywall" ? .welcome : nil
     /// Store screenshots: `-shot history|detail` opens the history tab.
-    @State private var tab = ["history", "detail"].contains(UserDefaults.standard.string(forKey: "shot")) ? 1 : 0
+    @State private var tab = ["history", "detail"].contains(UserDefaults.standard.string(forKey: "shot")) ? 1
+        : (UserDefaults.standard.string(forKey: "shot") == "settings" ? 2 : 0)
 
     private var heartRate: Int { heart.isConnected ? heart.bpm : watch.bpm }
 
@@ -35,7 +37,7 @@ struct PitPatBridgeApp: App {
                 if !didOnboard {
                     OnboardingView(bike: bike, requestHealth: { done in watch.requestHealthAccess(then: done) },
                                    onFinish: {
-                                       welcomePaywall = bike.isConnected && !bike.isDemo && !store.isPro
+                                       if bike.isConnected && !bike.isDemo && !store.isPro { appPaywall = .welcome }
                                        withAnimation(.smooth(duration: 0.6)) { didOnboard = true }
                                    })
                         .transition(.opacity.combined(with: .scale(scale: 1.05)))
@@ -51,10 +53,19 @@ struct PitPatBridgeApp: App {
                         HistoryView(store: store)
                             .tabItem { Label("Verlauf", systemImage: "chart.xyaxis.line") }
                             .tag(1)
+                        SettingsView(bike: bike, ftms: ftms, heart: heart, watch: watch, store: store)
+                            .tabItem { Label("Einstellungen", systemImage: "gearshape") }
+                            .tag(2)
                     }
                     .tint(Theme.accent)
                     .transition(.opacity)
-                    .fullScreenCover(isPresented: $welcomePaywall) { PaywallView(store: store, reason: .welcome) }
+                    .fullScreenCover(item: $appPaywall) { PaywallView(store: store, reason: $0) }
+                    // Trial just ran out (or had run out since the last launch): say so once.
+                    .onChange(of: store.trialUsed && !store.isPro, initial: true) { _, over in
+                        guard over, !UserDefaults.standard.bool(forKey: "trialEndShown") else { return }
+                        UserDefaults.standard.set(true, forKey: "trialEndShown")
+                        appPaywall = .trialEnded
+                    }
                 }
             }
             .preferredColorScheme(.dark)
@@ -164,7 +175,7 @@ struct PitPatBridgeApp: App {
             // Oldest first: `save` puts each ride on top of the index.
             for (day, name, minutes, base) in [(5, String(localized: "Freies Fahren"), 40, 125),
                                                (3, String(localized: "Bergtour"), 60, 140),
-                                               (1, TrainingProgram.presets[1].name, 30, 150),
+                                               (1, TrainingProgram.presets.first { $0.id == "pyramid" }!.name, 30, 150),
                                                (0, String(localized: "Sweet Spot"), 45, 165)] {
                 let samples = (0..<minutes * 60).map { t -> Ride.Sample in
                     let wave = sin(Double(t) / 240) * 35 + sin(Double(t) / 37) * 8
@@ -182,7 +193,7 @@ struct PitPatBridgeApp: App {
             bike.unknownFitnessDevices = ["NAUTILUS B618 [FFF0]", "Spin Bike X3 [1826, 180A]"]
             bike.startDemo()
             if args.contains("-demoRide") {
-                program = TrainingProgram.presets[1]
+                program = TrainingProgram.presets.first { $0.id == "pyramid" }!
                 startTraining()
             }
         }

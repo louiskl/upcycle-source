@@ -6,7 +6,9 @@ import SwiftUI
 /// Upcycle Pro: what you get, one price, no subscription. Opened from where the rider hit a
 /// limit, so the headline answers *that* wish and its feature comes first.
 struct PaywallView: View {
-    enum Reason { case general, welcome, bridge, training, history, erg }
+    enum Reason: Identifiable { case general, welcome, bridge, training, history, erg, trialEnded
+        var id: Self { self }
+    }
 
     @ObservedObject var store: ProStore
     var reason: Reason = .general
@@ -31,6 +33,7 @@ struct PaywallView: View {
         case .erg: "Watt halten.\nAutomatisch."
         case .general: "Einmal zahlen.\nFür immer fahren."
         case .welcome: "Dein Bike ist smart.\nHol alles raus."
+        case .trialEnded: "Dein Test ist vorbei.\nBleib dabei."
         }
     }
 
@@ -81,7 +84,7 @@ struct PaywallView: View {
                             Text(f.title).font(.system(size: 17, weight: .semibold))
                                 .lineLimit(1).minimumScaleFactor(0.75)
                             Spacer(minLength: 4)
-                            if i == 0, reason != .general, reason != .welcome {
+                            if i == 0, ![.general, .welcome, .trialEnded].contains(reason) {
                                 Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.accent)
                             }
                         }
@@ -92,7 +95,7 @@ struct PaywallView: View {
                 }
                 }
                 .scrollBounceBehavior(.basedOnSize)
-                if !store.isPro {
+                if (!store.isPro || store.isOnTrial) && !store.canStartTrial {
                     // Price anchor right where the decision happens.
                     Text("Andere Trainings-Apps kosten jeden Monat. Pro zahlst du einmal.")
                         .font(.subheadline.weight(.medium))
@@ -100,27 +103,44 @@ struct PaywallView: View {
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                if store.isPro {
+                if store.isPro, !store.isOnTrial {
                     Label("Du hast Pro", systemImage: "checkmark.seal.fill")
                         .font(Theme.label(18)).foregroundStyle(Theme.accent)
                 } else {
+                    if store.isOnTrial {
+                        Label("Testphase: noch \(store.trialDaysLeft) Tage", systemImage: "hourglass")
+                            .font(Theme.label(15)).foregroundStyle(Theme.accent)
+                    }
+                    if store.canStartTrial {
+                        // Trial first: nothing to lose, the purchase stays one tap below.
+                        Button { Task { await store.startTrial() } } label: {
+                            Text("\(ProStore.trialDays) Tage gratis testen")
+                                .font(.system(size: 19, weight: .bold)).foregroundStyle(.black)
+                                .frame(maxWidth: .infinity).frame(height: 60)
+                                .background(Theme.accent, in: Capsule())
+                        }
+                        .buttonStyle(PressScaleStyle())
+                        .disabled(store.isPurchasing)
+                        Text("Endet nach \(ProStore.trialDays) Tagen von selbst – kein Abo, nichts wird berechnet.")
+                            .font(.footnote).foregroundStyle(Theme.dim)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     Button { Task { await store.purchase() } } label: {
                         Group {
                             if store.isPurchasing {
-                                ProgressView().tint(.black)
+                                ProgressView().tint(store.canStartTrial ? .white : .black)
+                            } else if let product = store.product {
+                                Text("Pro für \(product.displayPrice)")
                             } else {
-                                if let product = store.product {
-                                    Text("Pro für \(product.displayPrice)")
-                                } else {
-                                    Text("Pro freischalten")
-                                }
+                                Text("Pro freischalten")
                             }
                         }
-                        .font(.system(size: 19, weight: .bold))
-                        .foregroundStyle(.black)
+                        .font(.system(size: store.canStartTrial ? 17 : 19, weight: .bold))
+                        .foregroundStyle(store.canStartTrial ? .white : .black)
                         .frame(maxWidth: .infinity)
-                        .frame(height: 60)
-                        .background(Theme.accent, in: Capsule())
+                        .frame(height: store.canStartTrial ? 50 : 60)
+                        .background(store.canStartTrial ? Theme.card : Theme.accent, in: Capsule())
                     }
                     .buttonStyle(PressScaleStyle())
                     .disabled(store.isPurchasing)

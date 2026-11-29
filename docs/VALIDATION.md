@@ -1,3 +1,11 @@
+# Update validation — 29 November 2026 (source for TestFlight build 8)
+
+- XcodeGen generated the project from this export; the iOS Simulator build succeeded
+  with Xcode 27.1, including the Watch and widget targets.
+- `xcodebuild test` ran on an iOS Simulator: **93 Swift Testing tests passed**.
+- Changed files were checked for credentials; none found. Not a full security audit.
+- The limits listed below for the first publication still apply.
+
 # Publication validation — 28 November 2026
 
 ## Completed

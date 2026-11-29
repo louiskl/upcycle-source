@@ -63,6 +63,12 @@ struct TrainingProgram: Identifiable, Hashable, Codable {
     }
 
     static let presets: [TrainingProgram] = [
+        // First, and free: a gentle success for someone's very first ride (the App Store's
+        // casual riders), before any intervals.
+        TrainingProgram(
+            id: "first-ride", name: String(localized: "Erste Fahrt"), detail: String(localized: "20 min locker mit sanften Wellen – zum Reinkommen"),
+            steps: [warmUp] + repeated(2, [Step(name: String(localized: "Locker"), seconds: 180, resistanceDelta: 0),
+                                            Step(name: String(localized: "Etwas zügiger"), seconds: 120, resistanceDelta: 2)]) + [coolDown]),
         TrainingProgram(
             id: "intervals", name: String(localized: "Intervalle 6×1"), detail: String(localized: "6 × 1 min hart, 2 min locker"),
             steps: [warmUp] + repeated(6, [Step(name: String(localized: "Hart"), seconds: 60, resistanceDelta: 8),

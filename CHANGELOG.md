@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.0-beta-source.2 — 2026-11-29
+
+Source for TestFlight build 8.
+
+- Home screen: heart rate and bike-app circles open explanations; section headings;
+  free-ride scale explains "∞"; own-workout row below the program cards.
+- Settings as a third tab, grouped into you, connections, Health & apps, bike and app.
+- Free 7-day Pro trial as a free non-consumable (no subscription), with expiry handling.
+- "First Ride" beginner program; 93 unit tests.
+
 ## 1.0.0-beta-source.1 — 2026-11-28
 
 - Initial public source snapshot of the pre-release Upcycle app.

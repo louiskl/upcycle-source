@@ -6,9 +6,14 @@ import StoreKit
 
 /// Upcycle Pro: one non-consumable purchase, no subscription. StoreKit 2 keeps the
 /// entitlement; we only mirror it for the UI.
+///
+/// Free trial: a second, free non-consumable ("7-day Trial", App Review 3.1.1). Pro counts
+/// as unlocked for `trialDays` from its purchase date, then simply ends - nothing renews.
 @MainActor
 final class ProStore: ObservableObject {
     static let productID = "com.louisklinke.upcycle.pro"
+    static let trialProductID = "com.louisklinke.upcycle.trial7"
+    nonisolated static let trialDays = 7
 
     /// What the free version can do - one place, so the gates stay consistent.
     enum FreeLimit {
@@ -22,6 +27,19 @@ final class ProStore: ObservableObject {
 
     @Published private(set) var isPro = false
     @Published private(set) var product: Product?
+    @Published private(set) var trialProduct: Product?
+    /// Set while the trial runs (and Pro isn't bought): when it ends.
+    @Published private(set) var trialEnds: Date?
+    /// The trial was taken once - it can't be started again.
+    @Published private(set) var trialUsed = false
+
+    var isOnTrial: Bool { trialEnds != nil }
+    var canStartTrial: Bool { !isPro && !trialUsed }
+    /// Whole days left, rounded up ("noch 1 Tag" on the last day).
+    var trialDaysLeft: Int {
+        guard let trialEnds else { return 0 }
+        return max(1, Int((trialEnds.timeIntervalSinceNow / 86_400).rounded(.up)))
+    }
     @Published private(set) var isPurchasing = false
     @Published var lastError: String?
     /// Seconds the bridge has sent data without Pro in this app session.
@@ -45,6 +63,7 @@ final class ProStore: ObservableObject {
     }
 
     private var updates: Task<Void, Never>?
+    private var expiry: Task<Void, Never>?
 
     init() {
         #if DEBUG
@@ -68,24 +87,54 @@ final class ProStore: ObservableObject {
     deinit { updates?.cancel() }
 
     func load() async {
-        product = try? await Product.products(for: [Self.productID]).first
+        let products = (try? await Product.products(for: [Self.productID, Self.trialProductID])) ?? []
+        product = products.first { $0.id == Self.productID }
+        trialProduct = products.first { $0.id == Self.trialProductID }
         await refresh()
     }
 
     func refresh() async {
         var owned = false
+        var trialStart: Date?
         for await result in Transaction.currentEntitlements {
-            if case .verified(let t) = result, t.productID == Self.productID, t.revocationDate == nil {
-                owned = true
-            }
+            guard case .verified(let t) = result, t.revocationDate == nil else { continue }
+            if t.productID == Self.productID { owned = true }
+            if t.productID == Self.trialProductID { trialStart = t.originalPurchaseDate }
         }
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("-pro") { owned = true }
+        // UI checks: `-trialDaysLeft 3` = trial running, `-trialDaysLeft 0` = trial over.
+        if UserDefaults.standard.object(forKey: "trialDaysLeft") != nil {
+            let left = UserDefaults.standard.integer(forKey: "trialDaysLeft")
+            trialStart = Date().addingTimeInterval(Double(left - Self.trialDays) * 86_400 - 3600)
+        }
         #endif
-        isPro = owned
+        trialUsed = trialStart != nil
+        trialEnds = Self.trialEnd(start: trialStart, owned: owned, now: Date())
+        isPro = owned || trialEnds != nil
+        // End the trial on time even if the app stays open.
+        expiry?.cancel()
+        if let trialEnds {
+            expiry = Task { [weak self] in
+                try? await Task.sleep(for: .seconds(max(trialEnds.timeIntervalSinceNow, 1)))
+                guard !Task.isCancelled else { return }
+                await self?.refresh()
+            }
+        }
     }
 
-    func purchase() async {
+    /// When a running trial ends; nil if there's none, it's over, or Pro is bought.
+    nonisolated static func trialEnd(start: Date?, owned: Bool, now: Date) -> Date? {
+        guard !owned, let end = start?.addingTimeInterval(Double(trialDays) * 86_400), end > now else { return nil }
+        return end
+    }
+
+    func purchase() async { await buy(product) }
+
+    /// Starts the free trial (a free "purchase"; Apple asks to confirm, nothing is charged).
+    func startTrial() async { await buy(trialProduct) }
+
+    private func buy(_ product: Product?) async {
         guard let product else { lastError = String(localized: "Der Store ist gerade nicht erreichbar."); return }
         isPurchasing = true
         defer { isPurchasing = false }

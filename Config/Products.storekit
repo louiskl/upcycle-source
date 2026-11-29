@@ -16,6 +16,21 @@
       "productID" : "com.louisklinke.upcycle.pro",
       "referenceName" : "Upcycle Pro",
       "type" : "NonConsumable"
+    },
+    {
+      "displayPrice" : "0",
+      "familyShareable" : false,
+      "internalID" : "6840615961",
+      "localizations" : [
+        {
+          "description" : "Alle Pro-Funktionen 7 Tage gratis, kein Abo",
+          "displayName" : "7 Tage Pro testen",
+          "locale" : "de"
+        }
+      ],
+      "productID" : "com.louisklinke.upcycle.trial7",
+      "referenceName" : "7-day Trial",
+      "type" : "NonConsumable"
     }
   ],
   "settings" : {

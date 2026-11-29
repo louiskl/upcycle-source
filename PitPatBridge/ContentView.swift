@@ -79,7 +79,7 @@ struct ContentView: View {
             if runner.isFinished { ConfettiView() }
         }
         .preferredColorScheme(.dark)
-        .sheet(isPresented: $showSettings) { SettingsView(bike: bike, ftms: ftms, watch: watch) }
+        .sheet(isPresented: $showSettings) { SettingsView(bike: bike, ftms: ftms, heart: heart, watch: watch, store: store) }
         .sheet(isPresented: $showDiagnostics) { DiagnosticsView(bike: bike, ftms: ftms, heart: heart, watch: watch) }
         .sheet(isPresented: $showPower) { PowerSetupView(bike: bike) }
         .fullScreenCover(isPresented: $showPaywall) { PaywallView(store: store, reason: paywallReason) }

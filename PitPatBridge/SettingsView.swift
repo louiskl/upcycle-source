@@ -4,113 +4,135 @@
 import AuthenticationServices
 import SwiftUI
 
+/// Settings, as its own tab (and as a sheet during a ride): you, connections, Health & apps,
+/// bike tuning, app. The bike tuning knobs live one level down so beginners aren't flooded.
 struct SettingsView: View {
     @ObservedObject var bike: BikeManager
     @ObservedObject var ftms: FTMSPeripheralManager
+    @ObservedObject var heart: HeartRateManager
     @ObservedObject var watch: WatchLink
-    @AppStorage(SettingsKey.flatResistance) private var flatResistance = SettingsDefault.flatResistance
-    @AppStorage(SettingsKey.gradeSlope) private var gradeSlope = SettingsDefault.gradeSlope
-    @AppStorage(SettingsKey.powerFactor) private var powerFactor = SettingsDefault.powerFactor
-    @AppStorage(SettingsKey.minResistance) private var minResistance = SettingsDefault.minResistance
+    @ObservedObject var store: ProStore
+    @AppStorage(SettingsKey.ftp) private var ftp = 150
 
     @AppStorage(Strava.autoUploadKey) private var stravaAutoUpload = false
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.isPresented) private var isPresented
     @Environment(\.webAuthenticationSession) private var webAuth
     @State private var stravaError: String?
+    @State private var showPicker = false
+    @State private var showPower = false
+    @State private var showPaywall = false
 
     var body: some View {
         NavigationStack {
             Form {
+                Section("Du") {
+                    if store.isOnTrial {
+                        Button { showPaywall = true } label: {
+                            Label("Pro-Test: noch \(store.trialDaysLeft) Tage", systemImage: "hourglass")
+                        }
+                    } else if store.isPro {
+                        Label("Upcycle Pro aktiv", systemImage: "checkmark.seal.fill").foregroundStyle(Theme.accent)
+                    } else {
+                        Button { showPaywall = true } label: {
+                            Label("Upcycle Pro holen", systemImage: "sparkles")
+                        }
+                    }
+                    Button { showPower = true } label: {
+                        LabeledContent { Text("\(ftp) W") } label: {
+                            Label("Leistung & FTP", systemImage: "bolt.fill")
+                        }
+                    }
+                }
+
+                Section("Verbindungen") {
+                    Button { showPicker = true } label: {
+                        LabeledContent {
+                            Text(bike.isConnected ? bike.driverName : String(localized: "Nicht verbunden"))
+                        } label: {
+                            Label("Bike", systemImage: "figure.indoor.cycle")
+                        }
+                    }
+                    NavigationLink { PulseView(heart: heart, watch: watch) } label: {
+                        LabeledContent {
+                            Text(heart.isConnected ? String(localized: "Gurt")
+                                 : (watch.isPaired || watch.bpm > 0 ? String(localized: "Apple Watch") : String(localized: "Keiner")))
+                        } label: {
+                            Label("Puls", systemImage: "heart.fill")
+                        }
+                    }
+                    NavigationLink { BridgeInfoView(ftms: ftms, store: store) } label: {
+                        LabeledContent {
+                            Text(ftms.subscriberCount > 0 ? String(localized: "Verbunden") : String(localized: "Optional"))
+                        } label: {
+                            Label("Rad-Apps", systemImage: "antenna.radiowaves.left.and.right")
+                        }
+                    }
+                }
+
                 Section {
+                    Button { watch.requestHealthAccess() } label: {
+                        Label("Apple Health erlauben", systemImage: "heart.text.square")
+                    }
+                    if Strava.isConfigured { stravaRows }
+                } header: {
+                    Text("Health & Apps")
+                } footer: {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Mit Apple Watch landet jede Fahrt in Apple Health – von dort holen Strava & Co. sie automatisch.")
+                        if let stravaError { Text(stravaError) }
+                        if Strava.isConfigured {
+                            Text("Powered by Strava").font(.caption).accessibilityLabel("Powered by Strava")
+                        }
+                    }
+                }
+
+                Section("Bike") {
+                    NavigationLink { BikeTuningView() } label: {
+                        Label("Fahrgefühl & Widerstand", systemImage: "dial.medium")
+                    }
+                    NavigationLink { DiagnosticsView(bike: bike, ftms: ftms, heart: heart, watch: watch) } label: {
+                        Label("Diagnose", systemImage: "stethoscope")
+                    }
+                }
+
+                Section("App") {
                     NavigationLink { HelpView(bike: bike, ftms: ftms, watch: watch) } label: {
                         Label("Hilfe & Problem melden", systemImage: "questionmark.circle")
                     }
-                }
-
-                Section {
-                    Stepper(value: $flatResistance, in: 4...24) {
-                        LabeledContent("Widerstand flach", value: "\(flatResistance) / 32")
+                    if !store.isPro || store.isOnTrial {
+                        Button { Task { await store.restore() } } label: {
+                            Label("Käufe wiederherstellen", systemImage: "arrow.clockwise")
+                        }
                     }
-                } header: {
-                    Text("Fahrgefühl")
-                } footer: {
-                    Text("Widerstand auf ebener Strecke. Höher = du trittst langsamer und kräftiger. Wenn deine Kadenz dauerhaft über 100 liegt, erhöhe diesen Wert.")
-                }
-
-                Section {
-                    VStack(alignment: .leading) {
-                        LabeledContent("Pro % Steigung", value: String(localized: "\(gradeSlope.formatted(.number.precision(.fractionLength(1)))) Stufen"))
-                        Slider(value: $gradeSlope, in: 0.5...4.0, step: 0.1)
-                    }
-                } footer: {
-                    Text(gradePreview)
-                }
-
-                Section {
-                    Stepper(value: $minResistance, in: 1...10) {
-                        LabeledContent("Minimum bergab", value: "\(minResistance) / 32")
-                    }
-                } footer: {
-                    Text("Verhindert, dass die Pedale bei steilen Abfahrten komplett ins Leere treten.")
-                }
-
-                Section {
-                    VStack(alignment: .leading) {
-                        LabeledContent("Leistungsfaktor", value: powerFactor.formatted(.number.precision(.fractionLength(3))))
-                        Slider(value: $powerFactor, in: 0.05...0.40, step: 0.005)
-                    }
-                } header: {
-                    Text("Leistung")
-                } footer: {
-                    Text(powerPreview)
-                }
-
-                if Strava.isConfigured { stravaSection }
-
-                Section {
-                    Button("Auf Standardwerte zurücksetzen", role: .destructive) {
-                        flatResistance = SettingsDefault.flatResistance
-                        gradeSlope = SettingsDefault.gradeSlope
-                        powerFactor = SettingsDefault.powerFactor
-                        minResistance = SettingsDefault.minResistance
-                    }
+                    LabeledContent("Version", value: AppLinks.version)
                 }
             }
+            .tint(Theme.accent)
             .navigationTitle("Einstellungen")
-            .navigationBarTitleDisplayMode(.inline)
+            .navigationBarTitleDisplayMode(isPresented ? .inline : .large)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Fertig") { dismiss() }
+                if isPresented {
+                    ToolbarItem(placement: .confirmationAction) { Button("Fertig") { dismiss() } }
                 }
             }
         }
+        .preferredColorScheme(.dark)
+        .sheet(isPresented: $showPicker) { BikePickerView(bike: bike, ftms: ftms, heart: heart, watch: watch) }
+        .sheet(isPresented: $showPower) { PowerSetupView(bike: bike) }
+        .fullScreenCover(isPresented: $showPaywall) { PaywallView(store: store) }
     }
 
-    /// Plain-text Strava references; the GPL source release does not bundle proprietary
-    /// Strava logo artwork. See developers.strava.com/guidelines for integration terms.
-    private var stravaSection: some View {
+    @ViewBuilder private var stravaRows: some View {
         let strava = Strava.shared
-        return Section {
-            if strava.isConnected {
-                Toggle("Automatisch hochladen", isOn: $stravaAutoUpload)
-                Button("Strava trennen", role: .destructive) { Task { await strava.disconnect() } }
-            } else {
-                Button { Task { await connectStrava() } } label: {
-                    Text("Connect with Strava").frame(minHeight: 48)
-                }
-                .buttonStyle(.plain)
-                .frame(maxWidth: .infinity)
-                .listRowBackground(Color.clear)
-                .accessibilityLabel("Connect with Strava")
+        if strava.isConnected {
+            Toggle("Automatisch hochladen", isOn: $stravaAutoUpload)
+            Button("Strava trennen", role: .destructive) { Task { await strava.disconnect() } }
+        } else {
+            Button { Task { await connectStrava() } } label: {
+                Text("Connect with Strava").frame(minHeight: 48)
             }
-        } header: {
-            Text("Export")
-        } footer: {
-            VStack(alignment: .leading, spacing: 8) {
-                if let stravaError { Text(stravaError) }
-                Text("Powered by Strava").font(.caption)
-                    .accessibilityLabel("Powered by Strava")
-            }
+            .accessibilityLabel("Connect with Strava")
         }
     }
 
@@ -125,6 +147,67 @@ struct SettingsView: View {
         } catch {
             stravaError = error.localizedDescription
         }
+    }
+}
+
+/// Resistance curve and power estimate, for riders who want to fine-tune.
+struct BikeTuningView: View {
+    @AppStorage(SettingsKey.flatResistance) private var flatResistance = SettingsDefault.flatResistance
+    @AppStorage(SettingsKey.gradeSlope) private var gradeSlope = SettingsDefault.gradeSlope
+    @AppStorage(SettingsKey.powerFactor) private var powerFactor = SettingsDefault.powerFactor
+    @AppStorage(SettingsKey.minResistance) private var minResistance = SettingsDefault.minResistance
+
+    var body: some View {
+        Form {
+            Section {
+                Stepper(value: $flatResistance, in: 4...24) {
+                    LabeledContent("Widerstand flach", value: "\(flatResistance) / 32")
+                }
+            } header: {
+                Text("Fahrgefühl")
+            } footer: {
+                Text("Widerstand auf ebener Strecke. Höher = du trittst langsamer und kräftiger. Wenn deine Kadenz dauerhaft über 100 liegt, erhöhe diesen Wert.")
+            }
+
+            Section {
+                VStack(alignment: .leading) {
+                    LabeledContent("Pro % Steigung", value: String(localized: "\(gradeSlope.formatted(.number.precision(.fractionLength(1)))) Stufen"))
+                    Slider(value: $gradeSlope, in: 0.5...4.0, step: 0.1)
+                }
+            } footer: {
+                Text(gradePreview)
+            }
+
+            Section {
+                Stepper(value: $minResistance, in: 1...10) {
+                    LabeledContent("Minimum bergab", value: "\(minResistance) / 32")
+                }
+            } footer: {
+                Text("Verhindert, dass die Pedale bei steilen Abfahrten komplett ins Leere treten.")
+            }
+
+            Section {
+                VStack(alignment: .leading) {
+                    LabeledContent("Leistungsfaktor", value: powerFactor.formatted(.number.precision(.fractionLength(3))))
+                    Slider(value: $powerFactor, in: 0.05...0.40, step: 0.005)
+                }
+            } header: {
+                Text("Leistung")
+            } footer: {
+                Text(powerPreview)
+            }
+
+            Section {
+                Button("Auf Standardwerte zurücksetzen", role: .destructive) {
+                    flatResistance = SettingsDefault.flatResistance
+                    gradeSlope = SettingsDefault.gradeSlope
+                    powerFactor = SettingsDefault.powerFactor
+                    minResistance = SettingsDefault.minResistance
+                }
+            }
+        }
+        .navigationTitle("Fahrgefühl")
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     /// Shows what the current curve actually does, so the numbers aren't abstract.

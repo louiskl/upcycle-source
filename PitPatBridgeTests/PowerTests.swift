@@ -42,11 +42,23 @@ struct ProGateTests {
         #expect(!store.requiresPro(nil))
         #expect(!store.requiresPro(.freeRide(minutes: 30)))
         #expect(!store.requiresPro(presets[0]))
+        // The first free program is the gentle 20-minute starter, not intervals.
+        #expect(presets[0].id == "first-ride" && presets[0].totalSeconds == 20 * 60)
         #expect(!store.requiresPro(presets[1]))
         #expect(store.requiresPro(presets[2]))
         #expect(store.requiresPro(.random(minutes: 30, intensity: 2)))
         #expect(store.requiresPro(presets.first { $0.id == "ftp-test" }))
         #expect(!store.bridgeLocked)
+    }
+
+    @Test func trialRunsSevenDaysThenEnds() {
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        let day: TimeInterval = 86_400
+        #expect(ProStore.trialEnd(start: nil, owned: false, now: start) == nil)
+        #expect(ProStore.trialEnd(start: start, owned: false, now: start + 6.9 * day) == start + 7 * day)
+        #expect(ProStore.trialEnd(start: start, owned: false, now: start + 7 * day) == nil)
+        // Bought Pro during the trial: no countdown anymore.
+        #expect(ProStore.trialEnd(start: start, owned: true, now: start + day) == nil)
     }
 }
 

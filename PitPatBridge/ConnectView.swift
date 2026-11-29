@@ -28,7 +28,8 @@ struct ConnectView: View {
     @Binding var program: TrainingProgram?
     let onStart: () -> Void
 
-    @State private var showSettings = false
+    @State private var showPulse = UserDefaults.standard.string(forKey: "shot") == "pulse"
+    @State private var showBridgeInfo = UserDefaults.standard.string(forKey: "shot") == "bridgeinfo"
     @State private var showDiagnostics = false
     @State private var showPicker = false
     @State private var editing: EditorRequest?
@@ -94,7 +95,8 @@ struct ConnectView: View {
             }
         }
         .preferredColorScheme(.dark)
-        .sheet(isPresented: $showSettings) { SettingsView(bike: bike, ftms: ftms, watch: watch) }
+        .sheet(isPresented: $showPulse) { InfoSheet { PulseView(heart: heart, watch: watch) } }
+        .sheet(isPresented: $showBridgeInfo) { InfoSheet { BridgeInfoView(ftms: ftms, store: store) } }
         .sheet(isPresented: $showDiagnostics) { DiagnosticsView(bike: bike, ftms: ftms, heart: heart, watch: watch) }
         #if DEBUG
         // App Store preview video (Tools/store-art/record-preview.sh): start the ride by itself.
@@ -138,9 +140,15 @@ struct ConnectView: View {
                     .animation(.snappy, value: bike.isConnected)
             }
             Spacer()
-            if !store.isPro {
+            if !store.isPro || store.isOnTrial {
                 Button { paywallReason = .general; showPaywall = true } label: {
-                    Text("PRO")
+                    Group {
+                        if store.isOnTrial {
+                            Label("\(store.trialDaysLeft)", systemImage: "hourglass")
+                        } else {
+                            Text("PRO")
+                        }
+                    }
                         .font(Theme.label(13)).tracking(1.5)
                         .foregroundStyle(.black)
                         .padding(.horizontal, 12).frame(height: 42)
@@ -148,14 +156,6 @@ struct ConnectView: View {
                 }
                 .accessibilityLabel("Upcycle Pro")
             }
-            Button { showSettings = true } label: {
-                Image(systemName: "slider.horizontal.3")
-                    .font(.system(size: 17, weight: .bold))
-                    .foregroundStyle(.white)
-                    .frame(width: 42, height: 42)
-                    .background(Theme.card, in: Circle())
-            }
-            .accessibilityLabel("Einstellungen")
         }
         .padding(.top, 12)
     }
@@ -163,6 +163,13 @@ struct ConnectView: View {
     // MARK: - Connections
 
     private var orbs: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SectionLabel("Verbindungen")
+            orbRow
+        }
+    }
+
+    private var orbRow: some View {
         HStack(alignment: .top) {
             // Tap → pick the bike (and diagnostics, from inside the picker).
             Button { showPicker = true } label: {
@@ -173,10 +180,16 @@ struct ConnectView: View {
             }
             .buttonStyle(.plain)
             .accessibilityHint("Bike wählen")
-            heartOrb
-            ConnectionOrb(icon: "antenna.radiowaves.left.and.right", title: "Rad-App",
-                          subtitle: "",
-                          state: ftms.subscriberCount > 0 ? .good : .ready)
+            Button { showPulse = true } label: { heartOrb }
+                .buttonStyle(.plain)
+                .accessibilityHint("Pulsquelle wählen")
+            Button { showBridgeInfo = true } label: {
+                ConnectionOrb(icon: "antenna.radiowaves.left.and.right", title: "Rad-App",
+                              subtitle: "",
+                              state: ftms.subscriberCount > 0 ? .good : .ready)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Erklärung: Rad-Apps verbinden")
         }
     }
 
@@ -184,12 +197,12 @@ struct ConnectView: View {
     @ViewBuilder private var heartOrb: some View {
         let bpm = heart.isConnected ? heart.bpm : watch.bpm
         if bpm > 0 {
-            ConnectionOrb(icon: "heart.fill", title: heart.isConnected ? "Gurt" : "Watch", subtitle: "",
+            ConnectionOrb(icon: "heart.fill", title: "Puls", subtitle: "",
                           state: .good, value: "\(bpm)")
         } else if heart.isConnected {
-            ConnectionOrb(icon: "heart.fill", title: "Gurt", subtitle: "", state: .good)
+            ConnectionOrb(icon: "heart.fill", title: "Puls", subtitle: "", state: .good)
         } else if watch.watchState == .ready || watch.watchState == .running {
-            ConnectionOrb(icon: "applewatch", title: "Watch", subtitle: "", state: .ready)
+            ConnectionOrb(icon: "applewatch", title: "Puls", subtitle: "", state: .ready)
         } else {
             ConnectionOrb(icon: watch.isPaired ? "applewatch" : "heart", title: "Puls", subtitle: "", state: .waiting)
         }
@@ -198,7 +211,8 @@ struct ConnectView: View {
     // MARK: - Training choice
 
     private var trainingPicker: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 12) {
+            SectionLabel("Training wählen")
             modePicker
             Group {
                 switch mode {
@@ -237,16 +251,26 @@ struct ConnectView: View {
     private var freeOptions: some View {
         VStack(alignment: .leading, spacing: 12) {
             DurationScrubber(values: [0, 10, 15, 20, 30, 45, 60, 75, 90, 120], value: $freeMinutes)
+            Label(freeMinutes == 0 ? "Ohne Zeitlimit – fahr, so lange du willst, und beende selbst."
+                                   : "Endet nach \(freeMinutes) Minuten. Ganz links = ohne Zeitlimit.",
+                  systemImage: freeMinutes == 0 ? "infinity" : "timer")
+                .font(.subheadline).foregroundStyle(Theme.dim)
+                .contentTransition(.opacity)
         }
         .padding(18)
         .background(Theme.card, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
 
     private var presetCards: some View {
+        VStack(spacing: 12) {
+            programCarousel
+            newWorkoutRow
+        }
+    }
+
+    private var programCarousel: some View {
         ScrollView(.horizontal) {
             LazyHStack(spacing: 12) {
-                newWorkoutCard
-                    .containerRelativeFrame(.horizontal) { w, _ in w * 0.42 }
                 ForEach(custom.all) { p in
                     ProgramCard(program: p, selected: program?.id == p.id, locked: store.requiresPro(p))
                         .containerRelativeFrame(.horizontal) { w, _ in w * 0.78 }
@@ -276,25 +300,32 @@ struct ConnectView: View {
         .sensoryFeedback(.selection, trigger: program?.id)
     }
 
-    /// "+ Eigenes": build a training or import a Zwift .zwo file (Pro).
-    private var newWorkoutCard: some View {
+    /// "+ Eigenes Training": build one or import a Zwift .zwo file (Pro). A full-width row,
+    /// so the program cards keep their room.
+    private var newWorkoutRow: some View {
         Menu {
             Button("Neues Training", systemImage: "square.and.pencil") { proOr { editing = EditorRequest(program: nil) } }
             Button("Aus Datei (.zwo)", systemImage: "square.and.arrow.down") { proOr { showImporter = true } }
         } label: {
-            VStack(spacing: 10) {
+            HStack(spacing: 14) {
                 Image(systemName: "plus")
-                    .font(.system(size: 28, weight: .bold))
+                    .font(.system(size: 18, weight: .bold))
                     .foregroundStyle(.black)
-                    .frame(width: 58, height: 58)
+                    .frame(width: 40, height: 40)
                     .background(Theme.accent, in: Circle())
-                Text("Eigenes").font(Theme.label(15)).foregroundStyle(.white)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Eigenes Training").font(Theme.label(16)).foregroundStyle(.white)
+                    Text("Selbst bauen oder .zwo laden").font(.footnote).foregroundStyle(Theme.dim).lineLimit(1)
+                }
+                Spacer()
+                if !store.isPro { Image(systemName: "lock.fill").font(.footnote).foregroundStyle(Theme.dim) }
+                Image(systemName: "chevron.right").font(.footnote.bold()).foregroundStyle(Theme.dim)
             }
-            .frame(maxWidth: .infinity)
-            .frame(height: 230)
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous)
-                .strokeBorder(Theme.accent.opacity(0.4), style: StrokeStyle(lineWidth: 1.5, dash: [6, 5])))
+            .padding(14)
+            .background(Theme.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .strokeBorder(Theme.accent.opacity(0.35), style: StrokeStyle(lineWidth: 1.5, dash: [6, 5])))
+            .contentShape(Rectangle())
         }
         .accessibilityLabel("Eigenes Training erstellen oder importieren")
     }
@@ -409,6 +440,20 @@ struct ConnectView: View {
     }
 }
 
+/// Small caps heading that separates the home screen into clear steps.
+struct SectionLabel: View {
+    let text: LocalizedStringKey
+    init(_ text: LocalizedStringKey) { self.text = text }
+
+    var body: some View {
+        Text(text).textCase(.uppercase)
+            .font(Theme.label(12)).tracking(1.5)
+            .foregroundStyle(Theme.dim)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
 /// Buttons shrink a little under the finger, like Apple Fitness.
 struct PressScaleStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
@@ -433,7 +478,7 @@ struct DurationScrubber: View {
                     .font(Theme.number(54))
                     .monospacedDigit()
                     .contentTransition(.numericText())
-                if value > 0 { Text("MIN").font(Theme.label(16)).foregroundStyle(Theme.accent) }
+                Text(value == 0 ? "OFFEN" : "MIN").font(Theme.label(16)).foregroundStyle(Theme.accent)
                 Spacer()
                 Image(systemName: "chevron.left.chevron.right").foregroundStyle(Theme.dim)
             }
@@ -457,6 +502,18 @@ struct DurationScrubber: View {
                     })
             }
             .frame(height: 26)
+            // Landmarks under the ruler, so ∞ and the minutes read as one scale.
+            HStack(spacing: 0) {
+                ForEach(values.indices, id: \.self) { i in
+                    let v = values[i]
+                    Text(v == 0 ? "∞" : (v % 30 == 0 ? "\(v)" : ""))
+                        .font(.caption2.bold()).monospacedDigit()
+                        .foregroundStyle(i == index ? Theme.accent : Theme.dim)
+                        .fixedSize()
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            .accessibilityHidden(true)
         }
         .sensoryFeedback(.selection, trigger: value)
         .accessibilityElement(children: .ignore)
@@ -493,7 +550,10 @@ struct ProgramCard: View {
             Spacer(minLength: 0)
             IntervalGraph(program: program, stepIndex: 0, stepRemaining: program.steps[0].seconds)
                 .frame(height: 54)
-            Text(program.name).font(.system(size: 24, weight: .bold))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(program.name).font(.system(size: 24, weight: .bold)).lineLimit(1)
+                Text(program.detail).font(.footnote).foregroundStyle(Theme.dim).lineLimit(1)
+            }
         }
         .padding(18)
         .frame(height: 230)
