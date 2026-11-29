@@ -62,13 +62,19 @@ final class RideSession: ObservableObject {
         return ride
     }
 
+    /// Catches up on wall-clock seconds: in the background (other app open, screen locked)
+    /// iOS may hold the timer between Bluetooth wake-ups, and those seconds still count.
     private func step() {
-        tick += 1
-        guard !isPaused else { return }
+        let now = Int(Date().timeIntervalSince(startDate))
+        guard now > tick else { return }
         let s = snapshot()
-        if s.cadence > 0 { elapsed += 1 }
-        samples.append(Ride.Sample(t: tick, watts: s.watts, cadence: s.cadence, speed: s.speedKmh,
-                                   heartRate: s.heartRate, resistance: s.resistance))
+        while tick < now {
+            tick += 1
+            guard !isPaused else { continue }
+            if s.cadence > 0 { elapsed += 1 }
+            samples.append(Ride.Sample(t: tick, watts: s.watts, cadence: s.cadence, speed: s.speedKmh,
+                                       heartRate: s.heartRate, resistance: s.resistance))
+        }
         // Every 3 s is plenty for the lock screen; the clocks in it tick on their own.
         if tick % 3 == 0 { updateActivity() }
     }

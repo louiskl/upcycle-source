@@ -37,6 +37,11 @@ final class WatchLink: NSObject, ObservableObject {
     var isBikeConnected: () -> Bool = { false }
 
     private let healthStore = HKHealthStore()
+    /// The watch ran its workout during this ride, so it saves the ride to Health itself.
+    private var watchRecordedRide = false
+    private static let shareTypes: Set<HKSampleType> = [
+        HKQuantityType.workoutType(), HKQuantityType(.activeEnergyBurned), HKQuantityType(.distanceCycling),
+    ]
     private var desired = Desired.idle
     private var lastReading = Date.distantPast
     private var lastStartAttempt = Date.distantPast
@@ -81,6 +86,7 @@ final class WatchLink: NSObject, ObservableObject {
     }
 
     func startWorkout() {
+        watchRecordedRide = false
         setDesired(.running)
         // If the watch app isn't open (yet), open it - it picks up "running" from the context.
         if watchState != .ready && watchState != .running { openWatchApp() }
@@ -98,10 +104,43 @@ final class WatchLink: NSObject, ObservableObject {
     /// Needed once for startWatchApp (the watch app asks for its own HR/workout access).
     func requestHealthAccess(then done: @escaping () -> Void = {}) {
         guard HKHealthStore.isHealthDataAvailable() else { return done() }
-        healthStore.requestAuthorization(toShare: [HKQuantityType.workoutType()], read: []) { [weak self] _, _ in
+        healthStore.requestAuthorization(toShare: Self.shareTypes, read: []) { [weak self] _, _ in
             DispatchQueue.main.async {
                 self?.openWatchApp()
                 done()
+            }
+        }
+    }
+
+    /// Without a watch workout, the iPhone saves the ride to Apple Health itself: an indoor
+    /// cycling workout with active calories and distance (no double entry when the watch ran).
+    func saveToHealth(_ ride: Ride) {
+        guard !watchRecordedRide, HKHealthStore.isHealthDataAvailable(),
+              healthStore.authorizationStatus(for: HKQuantityType.workoutType()) == .sharingAuthorized else { return }
+        let start = ride.date
+        let end = start.addingTimeInterval(Double(ride.samples.last?.t ?? ride.duration))
+        let config = HKWorkoutConfiguration()
+        config.activityType = .cycling
+        config.locationType = .indoor
+        let builder = HKWorkoutBuilder(healthStore: healthStore, configuration: config, device: .local())
+        var samples: [HKSample] = []
+        if ride.kcal > 0, healthStore.authorizationStatus(for: HKQuantityType(.activeEnergyBurned)) == .sharingAuthorized {
+            samples.append(HKQuantitySample(type: HKQuantityType(.activeEnergyBurned),
+                                            quantity: HKQuantity(unit: .kilocalorie(), doubleValue: ride.kcal), start: start, end: end))
+        }
+        if ride.distanceKm > 0, healthStore.authorizationStatus(for: HKQuantityType(.distanceCycling)) == .sharingAuthorized {
+            samples.append(HKQuantitySample(type: HKQuantityType(.distanceCycling),
+                                            quantity: HKQuantity(unit: .meterUnit(with: .kilo), doubleValue: ride.distanceKm), start: start, end: end))
+        }
+        Task {
+            do {
+                try await builder.beginCollection(at: start)
+                if !samples.isEmpty { try await builder.addSamples(samples) }
+                try await builder.addMetadata([HKMetadataKeyIndoorWorkout: true])
+                try await builder.endCollection(at: end)
+                _ = try await builder.finishWorkout()
+            } catch {
+                print("[Health] save failed: \(error)")
             }
         }
     }
@@ -129,6 +168,7 @@ final class WatchLink: NSObject, ObservableObject {
         let fresh = Date().timeIntervalSince1970 - at < 30
         let changed = state != watchState
         watchState = state
+        if state == .running, desired == .running { watchRecordedRide = true }
         if changed, canAct, fresh { onWatchStateChange?(state) }
     }
 }

@@ -22,7 +22,9 @@ final class Schwinn170Driver: SerialBikeDriver, BikeDriver {
         name.uppercased().hasPrefix("SCHWINN 170/270")
     }
 
-    let capabilities = BikeCapabilities(measuresPower: true, canSetResistance: false, canSetTargetPower: false)
+    // Not `measuresPower`: a tester's 170 never sent the 14 B power packet, so watts are often
+    // estimated. Showing "≈" and allowing calibration is the honest default.
+    let capabilities = BikeCapabilities(measuresPower: false, canSetResistance: false, canSetTargetPower: false)
 
     private var state = State()
 
@@ -37,35 +39,46 @@ final class Schwinn170Driver: SerialBikeDriver, BikeDriver {
     struct State {
         var level: UInt8?
         var cadence = 0
-        var crank: (count: Int, time: Date)?
+        /// Crank samples (revolutions, phone time) of the last few seconds.
+        var cranks: [(revs: Double, time: Date)] = []
+        /// From the 14 B packet; nil until the bike sent one.
+        var watts: Int?
+        var speed: Double?
     }
 
-    /// 20 B: level (18). 17 B: crank revolutions LE (4-5) → cadence. 14 B: speed LE ÷100 (3-4),
-    /// power LE ÷100 (6-7) → one reading per power packet.
+    /// Cadence is averaged over this window: one packet per second carries ~1 revolution,
+    /// so a single delta jumps between 60 and 120 rpm.
+    static let cadenceWindow: TimeInterval = 3
+
+    /// 20 B: level (18). 17 B (`11 20 …`): crank revolutions LE24 ÷256 (3-5) → cadence.
+    /// 14 B: speed LE ÷100 (3-4), power LE ÷100 (6-7).
+    /// Every 17 B and 14 B packet yields a reading: a tester's 170 sent only 17 B packets
+    /// (Build 7 showed all zeros), so cadence alone must already move the numbers. Without a
+    /// power packet the manager estimates watts, speed comes from cadence.
     static func apply(_ data: Data, to s: inout State, now: Date) -> BikeReading? {
         switch data.count {
         case 20:
             s.level = UInt8(min(max(data.byte(18), 1), Int(BikeManager.maxResistance)))
+            return nil
         case 17:
-            let count = data.u16le(4)
-            if let last = s.crank {
-                let ms = now.timeIntervalSince(last.time) * 1000
-                let revs = (count - last.count + 0x10000) % 0x10000
-                if ms > 0 {
-                    let rpm = Int((Double(revs) / ms * 60000).rounded())
-                    if rpm < 255 { s.cadence = rpm }
-                }
+            let revs = Double(data.u16le(3) | data.byte(5) << 16) / 256
+            s.cranks.append((revs, now))
+            s.cranks.removeAll { now.timeIntervalSince($0.time) > cadenceWindow }
+            if let first = s.cranks.first, now.timeIntervalSince(first.time) >= 0.9 {
+                let delta = (revs - first.revs + 65536).truncatingRemainder(dividingBy: 65536)
+                let rpm = Int((delta / now.timeIntervalSince(first.time) * 60).rounded())
+                if rpm < 255 { s.cadence = rpm }
             }
-            s.crank = (count, now)
         case 14:
-            return BikeReading(cadence: s.cadence,
-                               watts: s.cadence == 0 ? 0 : Int((Double(data.u16le(6)) / 100).rounded()),
-                               speedKmh: Double(data.u16le(3)) / 100,
-                               level: s.level,
-                               distanceKm: nil)
+            s.speed = Double(data.u16le(3)) / 100
+            s.watts = Int((Double(data.u16le(6)) / 100).rounded())
         default:
-            break
+            return nil
         }
-        return nil
+        return BikeReading(cadence: s.cadence,
+                           watts: s.watts.map { s.cadence == 0 ? 0 : $0 },
+                           speedKmh: s.speed ?? BikeLevels.speed(cadence: s.cadence),
+                           level: s.level,
+                           distanceKm: nil)
     }
 }

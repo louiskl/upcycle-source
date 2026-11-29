@@ -202,6 +202,26 @@ struct Schwinn170Tests {
                 BikeReading(cadence: 80, watts: 180, speedKmh: 28.32, level: 9, distanceKm: nil))
     }
 
+    /// Tester's Schwinn 170 (Build 7 feedback): only 17 B packets arrive. They alone must
+    /// give cadence and a reading (watts estimated by the manager, speed from cadence).
+    @Test func onlyCrankPacketsStillMoveTheNumbers() {
+        var s = Schwinn170Driver.State()
+        let t0 = Date(timeIntervalSince1970: 0)
+        let real: [UInt8] = [0x11, 0x20, 0x00, 0x40, 0x2D, 0x00, 0x00, 0x2B, 0xC0, 0xC3, 0x0A, 0x64, 0x73, 0x00, 0x00, 0x00, 0x04]
+        #expect(Schwinn170Driver.apply(Data(real), to: &s, now: t0) ==
+                BikeReading(cadence: 0, watts: nil, speedKmh: 0, level: nil, distanceKm: nil))
+        // One packet per second, 1.25 revolutions each = 75 rpm, steady despite whole-rev steps.
+        var next = real
+        for i in 1...4 {
+            let revs = 0x2D40 + i * 320   // 1.25 rev = 320/256
+            next[3] = UInt8(revs & 0xFF); next[4] = UInt8(revs >> 8 & 0xFF)
+            let r = Schwinn170Driver.apply(Data(next), to: &s, now: t0.addingTimeInterval(Double(i)))
+            #expect(r?.cadence == 75)
+            #expect(r?.watts == nil)
+            #expect(r?.speedKmh == BikeLevels.speed(cadence: 75))
+        }
+    }
+
     @Test func matching() {
         #expect(Schwinn170Driver.matches(name: "SCHWINN 170/270", advertisedServices: []))
         #expect(!Schwinn170Driver.matches(name: "IC Bike", advertisedServices: []))

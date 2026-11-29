@@ -47,7 +47,7 @@ struct DiagnosticsReport {
         lines.append("Nicht unterstützte Fitnessgeräte:")
         lines += unknownDevices.isEmpty ? ["  –"] : unknownDevices.map { "  \($0)" }
         lines += [
-            "Letztes Bike-Paket: \(lastPacket)",
+            "Letzte Bike-Pakete:\n  \(lastPacket)",
             "Brücke (Rad-App): \(bridge)",
             "Apple Watch: \(watch)",
         ]
@@ -67,7 +67,8 @@ struct DiagnosticsReport {
                 + (bike.capabilities.measuresPower ? ", echte Watt" : ", Watt geschätzt"),
             candidates: bike.candidates.map { "\($0.name) → \($0.driverName)\($0.isBeta ? " (Beta)" : "") RSSI \($0.rssi)" },
             unknownDevices: bike.unknownFitnessDevices,
-            lastPacket: bike.lastRawPacket,
+            // Several packets, not one: beta bikes mix packet types (Schwinn 170: 14/17/20 B).
+            lastPacket: bike.packetHistory.isEmpty ? bike.lastRawPacket : bike.packetHistory.suffix(8).joined(separator: "\n  "),
             bridge: ftms.subscriberCount > 0 ? "verbunden (\(ftms.subscribedChannels.joined(separator: ", ")))" : "nicht verbunden",
             watch: "\(watch.watchState?.rawValue ?? "–"), \(watch.isReachable ? "erreichbar" : "nicht erreichbar")")
     }

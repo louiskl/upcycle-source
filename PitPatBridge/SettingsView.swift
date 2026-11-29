@@ -79,7 +79,7 @@ struct SettingsView: View {
                     Text("Health & Apps")
                 } footer: {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("Mit Apple Watch landet jede Fahrt in Apple Health – von dort holen Strava & Co. sie automatisch.")
+                        Text("Jede Fahrt landet in Apple Health, mit Apple Watch inklusive Puls. Von dort holen Strava & Co. sie automatisch.")
                         if let stravaError { Text(stravaError) }
                         if Strava.isConfigured {
                             Text("Powered by Strava").font(.caption).accessibilityLabel("Powered by Strava")

@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.0-beta-source.3 — 2026-11-29
+
+Source for TestFlight build 9.
+
+- Schwinn 170/270: every 17-byte crank packet yields cadence (3 s average), speed from
+  cadence and estimated watts until a power packet arrives (a tester's bike showed zeros).
+- Ride recording catches up on seconds missed while the app was in the background.
+- Without a watch workout, the iPhone saves the ride to Apple Health as an indoor cycling
+  workout with active energy and distance.
+- Problem reports include the last eight bike packets.
+
 ## 1.0.0-beta-source.2 — 2026-11-29
 
 Source for TestFlight build 8.

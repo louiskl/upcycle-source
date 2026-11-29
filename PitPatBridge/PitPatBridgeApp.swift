@@ -100,6 +100,7 @@ struct PitPatBridgeApp: App {
         runner.stop()
         watch.endWorkout()
         lastRide = session.end(save: !bike.isDemo)
+        if !bike.isDemo, let lastRide { watch.saveToHealth(lastRide) }
         WidgetCenter.shared.reloadAllTimelines()
     }
 

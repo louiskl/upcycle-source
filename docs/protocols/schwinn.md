@@ -29,6 +29,8 @@ Kein Polling.
 | 17 | Byte 4–5 (LE16) = **Kurbelumdrehungs-Zähler**. Trittfrequenz = ΔZähler / Δt(ms) × 60000; Werte ≥ 255 verwerfen |
 | 14 | Byte 3–4 (LE16) ÷100 = Geschwindigkeit km/h; **Byte 6–7 (LE16) ÷100 = Leistung W** |
 
+**Tester-Befund (Build 7, 29.11.2026):** Ein Schwinn 170 schickte nur 17-Byte-Pakete (`11 20 00 40 2D 00 00 2B C0 C3 0A 64 73 00 00 00 04`), kein 14-Byte-Leistungspaket. Upcycle liest deshalb Byte 3–5 als LE24 ÷256 (Byte 3 = Bruchteil, Byte 4–5 = QZ-Zähler), mittelt die Trittfrequenz über 3 s, gibt bei jedem 17-Byte-Paket einen Messwert aus und schätzt Watt, bis ein 14-Byte-Paket kommt. Ungeklärt: Byte 8–10 (vermutlich Zeit), 11–12 und 16 (evtl. Stufe).
+
 Die Stufe aus dem 20-Byte-Paket wird zusätzlich durch eine Rückrechnung aus Leistung/Trittfrequenz (siehe unten) für die Peloton-Anzeige ergänzt.
 
 ---

@@ -7709,6 +7709,46 @@
         }
       }
     },
+    "Jede Fahrt landet in Apple Health, mit Apple Watch inklusive Puls. Von dort holen Strava & Co. sie automatisch." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every ride is saved to Apple Health – with Apple Watch including heart rate. Strava and others pick it up from there automatically."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada sesión llega a Salud; con Apple Watch, también el pulso. Strava y otras la recogen automáticamente."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque séance arrive dans Santé – avec l’Apple Watch, pouls compris. Strava & co. la récupèrent automatiquement."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni uscita finisce in Salute, con Apple Watch anche il battito. Strava e altre app la prendono da lì in automatico."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elke rit komt in Apple Gezondheid – met Apple Watch inclusief hartslag. Strava en andere halen hem daar automatisch op."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Każda jazda trafia do Zdrowia – z Apple Watch razem z tętnem. Strava i inne pobiorą ją stamtąd automatycznie."
+          }
+        }
+      }
+    },
     "Jeder Gurt mit Bluetooth geht. Anlegen, Elektroden kurz anfeuchten – Upcycle verbindet ihn von selbst. Er darf nicht gleichzeitig mit einer anderen App verbunden sein." : {
       "localizations" : {
         "en" : {
@@ -9145,46 +9185,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trwa pomiar"
-          }
-        }
-      }
-    },
-    "Mit Apple Watch landet jede Fahrt in Apple Health – von dort holen Strava & Co. sie automatisch." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "With Apple Watch, every ride lands in Apple Health – Strava and others pick it up from there automatically."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Con Apple Watch, cada sesión llega a Salud y Strava y otras la recogen automáticamente."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Avec l’Apple Watch, chaque séance arrive dans Santé – Strava & co. la récupèrent automatiquement."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Con Apple Watch ogni uscita finisce in Salute: Strava e altre app la prendono da lì in automatico."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Met Apple Watch komt elke rit in Apple Gezondheid – Strava en andere halen hem daar automatisch op."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Z Apple Watch każda jazda trafia do Zdrowia – Strava i inne pobiorą ją stamtąd automatycznie."
           }
         }
       }
