@@ -31,6 +31,8 @@ struct ContentView: View {
     /// Two columns whenever the screen is wider than tall (iPhone and iPad landscape, wide Mac
     /// windows); portrait keeps one centered column.
     @State private var isWide = false
+    /// Height left for the value tiles: a thin row when tight, a big 2 × 2 grid when there's room.
+    @State private var tileAreaHeight: CGFloat = 0
 
     /// Strap wins when both are present: it's the more accurate sensor during hard efforts.
     private var heartRate: Int { heart.isConnected ? heart.bpm : watch.bpm }
@@ -52,8 +54,10 @@ struct ContentView: View {
 
             if isWide {
                 HStack(spacing: 28) {
-                    ring.frame(maxWidth: 620)
-                    VStack(spacing: 12) { topBar; bridgeBanner; programSection; heartRow; metricTiles; Spacer(minLength: 0); pausePill }
+                    // Time and status sit above the ring: the right column needs every point of
+                    // height for program, heart rate, values and pause (iPhone landscape).
+                    VStack(spacing: 8) { topBar; ring }.frame(maxWidth: 620)
+                    VStack(spacing: 12) { bridgeBanner; programSection; heartRow; metricTiles; pausePill }
                         .frame(maxWidth: 520)
                 }
                 .frame(maxWidth: 1200)
@@ -65,9 +69,9 @@ struct ContentView: View {
                     bridgeBanner
                     programSection
                     ring.frame(maxHeight: horizontalSizeClass == .regular ? 460 : 290)
+                        .layoutPriority(1)
                     heartRow
                     metricTiles
-                    Spacer(minLength: 0)
                     pausePill
                 }
                 .frame(maxWidth: 640)
@@ -253,29 +257,44 @@ struct ContentView: View {
         .animation(.easeInOut(duration: 0.8), value: zone)
     }
 
+    /// The four values fill whatever height is left, so they read from the saddle: big numbers
+    /// in a 2 × 2 grid instead of a thin row with empty space below.
     private var metricTiles: some View {
-        HStack(spacing: 10) {
-            tile("\(bike.cadence)", "rpm", Theme.cadence)
-            tile(Units.speedText(bike.speedKmh), LocalizedStringKey(Units.speedUnit), Theme.speed)
-            tile(Units.distanceText(bike.distanceKm), LocalizedStringKey(Units.distanceUnit), .white)
-            tile("\(Int(session.kcal))", "kcal", Theme.heart)
+        let columns = tileAreaHeight >= 190 ? 2 : 4
+        let tiles: [(String, LocalizedStringKey, Color)] = [
+            ("\(bike.cadence)", "rpm", Theme.cadence),
+            (Units.speedText(bike.speedKmh), LocalizedStringKey(Units.speedUnit), Theme.speed),
+            (Units.distanceText(bike.distanceKm), LocalizedStringKey(Units.distanceUnit), .white),
+            ("\(Int(session.kcal))", "kcal", Theme.heart),
+        ]
+        return Grid(horizontalSpacing: 10, verticalSpacing: 10) {
+            ForEach(0..<(tiles.count / columns), id: \.self) { row in
+                GridRow {
+                    ForEach(0..<columns, id: \.self) { col in
+                        let t = tiles[row * columns + col]
+                        tile(t.0, t.1, t.2)
+                    }
+                }
+            }
         }
-        // Same height for all tiles, even when a long value is scaled down (narrow landscape column).
-        .fixedSize(horizontal: false, vertical: true)
+        .frame(minHeight: isWide ? 58 : 84, maxHeight: 360)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { tileAreaHeight = $0 }
     }
 
     private func tile(_ value: String, _ unit: LocalizedStringKey, _ color: Color) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(unit).textCase(.uppercase).font(Theme.label(13)).foregroundStyle(color)
+            // As large as the tile allows: shrinks to fit, never wraps.
             Text(value)
-                .font(Theme.number(36))
+                .font(Theme.number(120))
                 .monospacedDigit()
-                .lineLimit(1).minimumScaleFactor(0.6)
-            Text(unit).textCase(.uppercase).font(Theme.label(11)).foregroundStyle(color)
+                .lineLimit(1).minimumScaleFactor(0.2)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
     private var zoneBar: some View {

@@ -1,3 +1,7 @@
+# Update validation — 30 November 2026 (source for TestFlight build 11)
+
+- Same checks as for build 8 below; `xcodebuild test` on an iOS Simulator: **97 Swift Testing tests passed**.
+
 # Update validation — 29 November 2026 (source for TestFlight build 10)
 
 - Same checks as for build 8 below; `xcodebuild test` on an iOS Simulator: **97 Swift Testing tests passed**.

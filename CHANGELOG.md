@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.0-beta-source.5 — 2026-11-30
+
+Source for TestFlight build 11.
+
+- Ride view: metric tiles fill the free space (2×2 large in free rides, one row in programs),
+  numbers grow with the tile.
+- Home screen in portrait: START becomes a pill above the tab bar when the big button would
+  not fit; the bike-app status lights up only once a bike is connected.
+- iPhone landscape with a program: timer and pause button no longer clipped.
+- History list: full distance and date visible.
+
 ## 1.0.0-beta-source.4 — 2026-11-29
 
 Source for TestFlight build 10.

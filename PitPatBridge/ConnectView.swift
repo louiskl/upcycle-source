@@ -50,6 +50,14 @@ struct ConnectView: View {
     /// Two columns whenever the screen is wider than tall (iPhone and iPad landscape, wide Mac
     /// windows); portrait keeps one centered column.
     @State private var isWide = false
+    /// Portrait: height of everything above START and of the visible area. When the big circle
+    /// wouldn't fit (programs, small iPhones), START becomes a pill pinned above the tab bar.
+    @State private var mainHeight: CGFloat = 0
+    @State private var viewportHeight: CGFloat = 0
+    private var startPinned: Bool {
+        horizontalSizeClass != .regular && viewportHeight > 0
+            && mainHeight + 24 + (bike.isConnected ? 160 : 200) > viewportHeight
+    }
 
     var body: some View {
         content
@@ -75,7 +83,11 @@ struct ConnectView: View {
                 .padding(.horizontal, 20)
             } else {
                 ScrollView {
-                    VStack(spacing: 24) { header; orbs; trainingPicker; startButton }
+                    VStack(spacing: 24) {
+                        VStack(spacing: 24) { header; orbs; trainingPicker }
+                            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { mainHeight = $0 }
+                        if !startPinned { startButton }
+                    }
                         .frame(maxWidth: 640)
                         .padding(.horizontal, 20)
                         .padding(.bottom, 24)
@@ -84,6 +96,10 @@ struct ConnectView: View {
                         .containerRelativeFrame(horizontalSizeClass == .regular ? .vertical : [], alignment: .center)
                 }
                 .scrollIndicators(.hidden)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { viewportHeight = $0 }
+                .safeAreaInset(edge: .bottom) {
+                    if startPinned { startPill.padding(.horizontal, 20).padding(.bottom, 6) }
+                }
             }
 
             if showCountdown {
@@ -122,7 +138,9 @@ struct ConnectView: View {
     // MARK: - Header
 
     private var greeting: LocalizedStringKey {
-        switch Calendar.current.component(.hour, from: Date()) {
+        // Store screenshots and the preview video show 9:41 in the status bar: greet accordingly.
+        let storeShots = ["-storeShots", "-appPreview"].contains(where: ProcessInfo.processInfo.arguments.contains)
+        switch storeShots ? 9 : Calendar.current.component(.hour, from: Date()) {
         case 5..<11: return "Guten Morgen"
         case 11..<17: return "Guten Tag"
         case 17..<22: return "Guten Abend"
@@ -186,7 +204,9 @@ struct ConnectView: View {
             Button { showBridgeInfo = true } label: {
                 ConnectionOrb(icon: "antenna.radiowaves.left.and.right", title: "Rad-App",
                               subtitle: "",
-                              state: ftms.subscriberCount > 0 ? .good : .ready)
+                              // Optional: only lit once there's a bike whose data it could pass on,
+                              // so a first-time user's eye goes to the bike circle first.
+                              state: ftms.subscriberCount > 0 ? .good : (bike.isConnected ? .ready : .waiting))
             }
             .buttonStyle(.plain)
             .accessibilityHint("Erklärung: Rad-Apps verbinden")
@@ -449,17 +469,22 @@ struct ConnectView: View {
     @ViewBuilder private var startButton: some View {
         if verticalSizeClass == .compact {
             // iPhone landscape: the big circle would sit under the tab bar - a pill fits.
-            Button(action: startTapped) {
-                Label(bike.isConnected ? "START" : "Bike wählen", systemImage: bike.isConnected ? "play.fill" : "figure.indoor.cycle")
-                    .font(Theme.label(17)).tracking(1.5)
-                    .foregroundStyle(.black)
-                    .frame(maxWidth: .infinity).frame(height: 56)
-                    .background(Theme.accent.opacity(bike.isConnected ? 1 : 0.6), in: Capsule())
-            }
-            .buttonStyle(PressScaleStyle())
+            startPill
         } else {
             startCircle
         }
+    }
+
+    private var startPill: some View {
+        Button(action: startTapped) {
+            Label(bike.isConnected ? "START" : "Bike wählen", systemImage: bike.isConnected ? "play.fill" : "figure.indoor.cycle")
+                .font(Theme.label(17)).tracking(1.5)
+                .foregroundStyle(.black)
+                .frame(maxWidth: .infinity).frame(height: 56)
+                .background(Theme.accent.opacity(bike.isConnected ? 1 : 0.6), in: Capsule())
+                .shadow(color: Theme.accent.opacity(bike.isConnected ? 0.4 : 0), radius: 16)
+        }
+        .buttonStyle(PressScaleStyle())
     }
 
     private var startCircle: some View {

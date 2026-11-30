@@ -172,8 +172,11 @@ struct PitPatBridgeApp: App {
         // also starts a preset ride.
         let args = ProcessInfo.processInfo.arguments
         if args.contains("-sampleHistory"), RideStore.all().isEmpty {
-            // Store screenshots: a believable week of rides.
+            // Store screenshots: a believable week of rides, all inside this calendar week so the
+            // "this week" card isn't empty on a Monday (rides may lie a few days ahead).
             // Oldest first: `save` puts each ride on top of the index.
+            let week = Calendar.current.dateInterval(of: .weekOfYear, for: Date())!.start
+            let anchor = week.addingTimeInterval(5 * 86_400 + 19 * 3_600)   // Saturday 19:00
             for (day, name, minutes, base) in [(5, String(localized: "Freies Fahren"), 40, 125),
                                                (3, String(localized: "Bergtour"), 60, 140),
                                                (1, TrainingProgram.presets.first { $0.id == "pyramid" }!.name, 30, 150),
@@ -184,7 +187,7 @@ struct PitPatBridgeApp: App {
                     return .init(t: t, watts: w, cadence: 78 + Int(wave / 6), speed: 24 + wave / 10,
                                  heartRate: 118 + w / 4 + Int(Double(t) / 120), resistance: 8 + Int(wave / 10))
                 }
-                RideStore.save(Ride(date: Date().addingTimeInterval(Double(-day * 86_400 - 3_600)), name: name,
+                RideStore.save(Ride(date: anchor.addingTimeInterval(Double(-day * 86_400)), name: name,
                                     distanceKm: Double(minutes) * 0.42, samples: samples))
             }
         }

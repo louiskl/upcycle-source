@@ -151,21 +151,29 @@ private struct RideRow: View {
             HStack {
                 Text(ride.name).font(.headline)
                 Spacer()
-                Text(ride.date.formatted(date: .abbreviated, time: .shortened))
+                Text(ride.date.formatted(.dateTime.day().month(.abbreviated).hour().minute()))
                     .font(.caption).foregroundStyle(.secondary)
             }
-            HStack(spacing: 14) {
+            HStack(spacing: 12) {
                 Label(ProgramRunner.format(ride.duration), systemImage: "clock")
                 Label { Text(verbatim: "\(Units.distanceText(ride.distanceKm, digits: 1)) \(Units.distanceUnit)") } icon: { Image(systemName: "map") }
                 Label("\(ride.avgWatts) W", systemImage: "bolt.fill")
                 if ride.avgHeartRate > 0 { Label("\(ride.avgHeartRate)", systemImage: "heart.fill") }
             }
+            .labelStyle(TightLabel())
             .font(.caption)
             .foregroundStyle(.secondary)
             .lineLimit(1)
             .minimumScaleFactor(0.8)
         }
         .padding(.vertical, 2)
+    }
+}
+
+/// Icon close to its value, so four values fit one row on a narrow iPhone.
+private struct TightLabel: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 3) { configuration.icon; configuration.title }
     }
 }
 
