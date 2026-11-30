@@ -103,7 +103,9 @@ final class DomyosDriver: SerialBikeDriver, BikeDriver {
         return data
     }
 
-    /// Speed BE ÷10 (6-7), cadence (9), distance BE ÷10 km (12-13), level (14). No power.
+    /// Speed BE ÷10 (6-7), cadence (9), level (14). No power. Bytes 12-13 look like a distance
+    /// (÷10 km), but QZ never uses them and integrates speed instead – so do we (the PitPat
+    /// "odometer" turned out to be something else on real hardware).
     static func parse(_ data: Data) -> BikeReading? {
         guard data.count == 26 else { return nil }
         return BikeReading(
@@ -111,6 +113,6 @@ final class DomyosDriver: SerialBikeDriver, BikeDriver {
             watts: nil,
             speedKmh: Double(data.u16be(6)) / 10,
             level: BikeLevels.app(max(data.byte(14), 1), lo: 1, hi: maxLevel),
-            distanceKm: Double(data.u16be(12)) / 10)
+            distanceKm: nil)
     }
 }

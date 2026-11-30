@@ -197,7 +197,22 @@ final class NPECableDriver: SensorBikeDriver, BikeDriver {
     static let isBeta = true
     static func matches(name: String, advertisedServices: [CBUUID]) -> Bool {
         let n = name.uppercased()
-        return n.hasPrefix(">CABLE") || (n.count == 7 && n.hasPrefix("MD"))
+        // QZ also routes "BIKE 1", "BIKE 2" … (exactly 6 characters) here.
+        return n.hasPrefix(">CABLE") || (n.count == 7 && n.hasPrefix("MD")) || (n.count == 6 && n.hasPrefix("BIKE"))
     }
     let capabilities = BikeCapabilities(measuresPower: true, canSetResistance: false, canSetTargetPower: false)
+
+    static let uartTX = CBUUID(string: "6E400003-B5A3-F393-E0A9-E50E24DCCA9E")
+
+    /// "BIKE n" devices report their level on the Nordic UART: 20 bytes `FF 1F …`, level in byte 15 (QZ).
+    static func level(fromUART data: Data) -> UInt8? {
+        guard data.count == 20, data.byte(0) == 0xFF, data.byte(1) == 0x1F, data.byte(15) > 0 else { return nil }
+        return BikeLevels.app(data.byte(15), lo: 1, hi: 32)
+    }
+
+    override func received(vendor data: Data, from characteristic: CBUUID) {
+        guard characteristic == Self.uartTX, let l = Self.level(fromUART: data) else { return }
+        level = l
+        emit()
+    }
 }

@@ -2323,6 +2323,46 @@
         }
       }
     },
+    "Alle Themen auswählen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select All Topics"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seleccionar todo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout sélectionner"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seleziona tutto"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles selecteren"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaznacz wszystko"
+          }
+        }
+      }
+    },
     "Alle Trainings & Zufall" : {
       "localizations" : {
         "en" : {
@@ -6509,6 +6549,46 @@
         }
       }
     },
+    "Fortfahren" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continua"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ga door"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontynuuj"
+          }
+        }
+      }
+    },
     "Fortsetzen" : {
       "localizations" : {
         "en" : {
@@ -7429,6 +7509,46 @@
         }
       }
     },
+    "Health-App → Profilbild → Apps → Upcycle → alle Schalter einschalten. Gilt auch für die Apple Watch." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health app → profile picture → Apps → Upcycle → turn on every switch. This covers the Apple Watch too."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Salud → foto de perfil → Apps → Upcycle → activa todos los interruptores. También sirve para el Apple Watch."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Santé → photo de profil → Apps → Upcycle → active tous les interrupteurs. Cela vaut aussi pour l'Apple Watch."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Salute → foto del profilo → App → Upcycle → attiva tutti gli interruttori. Vale anche per l'Apple Watch."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gezondheid-app → profielfoto → Apps → Upcycle → zet alle schakelaars aan. Dat geldt ook voor de Apple Watch."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikacja Zdrowie → zdjęcie profilowe → Aplikacje → Upcycle → włącz wszystkie przełączniki. Działa też dla Apple Watch."
+          }
+        }
+      }
+    },
     "Health-App → Profilbild → Apps → Upcycle → „Alle aktivieren“. Gilt auch für die Apple Watch." : {
       "localizations" : {
         "en" : {
@@ -8345,6 +8465,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kalorie lub tętno są wyłączone"
+          }
+        }
+      }
+    },
+    "Kalorien oder Puls sind noch aus. In der Health-App: Profilbild → Apps → Upcycle → alle Schalter einschalten." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calories or heart rate are still off. In the Health app: profile picture → Apps → Upcycle → turn on every switch."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las calorías o el pulso siguen desactivados. En la app Salud: foto de perfil → Apps → Upcycle → activa todos los interruptores."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les calories ou le pouls sont encore désactivés. Dans l'app Santé : photo de profil → Apps → Upcycle → active tous les interrupteurs."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calorie o battito sono ancora disattivati. Nell'app Salute: foto del profilo → App → Upcycle → attiva tutti gli interruttori."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calorieën of hartslag staan nog uit. In de Gezondheid-app: profielfoto → Apps → Upcycle → zet alle schakelaars aan."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalorie lub tętno są wciąż wyłączone. W aplikacji Zdrowie: zdjęcie profilowe → Aplikacje → Upcycle → włącz wszystkie przełączniki."
           }
         }
       }
@@ -15372,6 +15532,46 @@
     "Z%lld" : {
       "localizations" : {},
       "shouldTranslate" : false
+    },
+    "Zeitraum wählen, dann Erlauben" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick a time range, then Allow"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige un periodo y luego Permitir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisis une période, puis Autoriser"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli un periodo, poi Consenti"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kies een periode, dan Sta toe"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz okres, potem Pozwól"
+          }
+        }
+      }
     },
     "Zeitüberschreitung" : {
       "localizations" : {

@@ -52,7 +52,7 @@ struct DomyosTests {
     @Test func parsesTelemetry() {
         // 23.0 km/h, 80 rpm, 1.2 km, level 8 of 15 → app 17
         #expect(DomyosDriver.parse(packet) ==
-                BikeReading(cadence: 80, watts: nil, speedKmh: 23, level: 17, distanceKm: 1.2))
+                BikeReading(cadence: 80, watts: nil, speedKmh: 23, level: 17, distanceKm: nil))
         #expect(DomyosDriver.parse(Data([0xF0, 0xAC, 0x9C])) == nil)
     }
 
@@ -128,7 +128,7 @@ struct YesoulTests {
         #expect(r?.watts == 250)
         #expect(r?.cadence == 80)
         #expect(r?.level == 32)
-        #expect(r?.distanceKm == 1.23)
+        #expect(r?.distanceKm == nil)   // QZ integrates speed
         #expect(abs((r?.speedKmh ?? 0) - 29.998) < 0.01)
         #expect(YesoulDriver.parse(bytes(11, [:])) == nil)
     }
@@ -355,6 +355,16 @@ struct FTMSQuirkTests {
         #expect(FTMSQuirks(name: "C7-12345678901234").readOnly == false)   // 17 characters
         #expect(FTMSQuirks(name: "JFBK5.0-1").twoByteResistance)
         #expect(FTMSQuirks(name: "D500V2").stopBeforeStart)
+        // QZ resistance_lvl_mode models: level command and their max level.
+        let s28 = FTMSQuirks(name: "MRK-S28-1234")
+        #expect(s28.forceResistanceLevel && s28.twoByteResistance)
+        let sl010 = FTMSQuirks(name: "SL010-ABC")
+        #expect(sl010.forceResistanceLevel && sl010.sendLevelTimes10 && sl010.deviceRange?.max == 25)
+        #expect(FTMSQuirks(name: "ICONSOLE+ 1").deviceRange?.max == 24)
+        #expect(FTMSQuirks(name: "S18").deviceRange?.max == 24)
+        #expect(FTMSQuirks(name: "S180").deviceRange == nil)
+        #expect(FTMSQuirks(name: "YPBM123456").forceResistanceLevel)
+        #expect(!FTMSQuirks(name: "SOME BIKE").forceResistanceLevel)
         #expect(FTMSQuirks(name: "Some FTMS Bike") == FTMSQuirks())
     }
 
@@ -432,5 +442,52 @@ struct HeartZonesTests {
         #expect(HeartZones.valid([110, 130, 130, 170]) == nil)
         #expect(HeartZones.valid([110, 130, 150]) == nil)
         #expect(HeartZones.valid([20, 130, 150, 170]) == nil)
+    }
+}
+
+struct EchelonWattTableTests {
+    /// Values straight from QZ's measured table, plus its interpolation.
+    @Test func matchesQZ() {
+        #expect(EchelonDriver.watts(level: 16, cadence: 80) == 93)
+        #expect(EchelonDriver.watts(level: 16, cadence: 85) == 104)
+        #expect(EchelonDriver.watts(level: 32, cadence: 120) == 750)
+        #expect(EchelonDriver.watts(level: 5, cadence: 0) == 0)
+        #expect(EchelonDriver.watts(level: 99, cadence: 100) == 625)
+    }
+}
+
+struct SkandikaX2000Tests {
+    @Test func variantByName() {
+        #expect(SkandikaDriver.isX2000(name: "HT211212095"))     // 11 characters
+        #expect(!SkandikaDriver.isX2000(name: "HT2112120951"))   // 12: delightech, standard packets
+        #expect(!SkandikaDriver.isX2000(name: "BFCP1234"))
+    }
+
+    /// X-2000 uses types 20/30 for speed/cadence and 6-byte level packets (QZ).
+    @Test func x2000Packets() {
+        var s = SkandikaDriver.State()
+        var speed = [UInt8](repeating: 0, count: 12); speed[1] = 0x20; speed[2] = 0x02; speed[3] = 0x45; speed[10] = 0x50
+        #expect(SkandikaDriver.apply(Data(speed), to: &s, x2000: true))
+        #expect(abs(s.speedKmh - 24.5) < 0.001 && s.watts == 50)
+        var cad = speed; cad[1] = 0x30; cad[2] = 0x00; cad[3] = 0x80
+        _ = SkandikaDriver.apply(Data(cad), to: &s, x2000: true)
+        #expect(s.cadence == 80)
+        #expect(!SkandikaDriver.apply(Data([0x00, 0x00, 7, 0, 0, 0]), to: &s, x2000: true))
+        #expect(s.level == 7)
+        // Standard bikes ignore X-2000 types.
+        var std = SkandikaDriver.State()
+        _ = SkandikaDriver.apply(Data(cad), to: &std)
+        #expect(std.cadence == 0)
+    }
+}
+
+struct NPECableBikeTests {
+    @Test func bikeNamesAndUARTLevel() {
+        #expect(NPECableDriver.matches(name: "BIKE 2", advertisedServices: []))
+        #expect(!NPECableDriver.matches(name: "BIKE-123", advertisedServices: []))
+        var p = [UInt8](repeating: 0, count: 20); p[0] = 0xFF; p[1] = 0x1F; p[15] = 32
+        #expect(NPECableDriver.level(fromUART: Data(p)) == 32)
+        p[1] = 0x1E
+        #expect(NPECableDriver.level(fromUART: Data(p)) == nil)
     }
 }

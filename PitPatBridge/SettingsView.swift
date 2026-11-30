@@ -97,7 +97,7 @@ struct SettingsView: View {
                     case .partial:
                         VStack(alignment: .leading, spacing: 6) {
                             Label("Kalorien oder Puls sind aus", systemImage: "exclamationmark.circle.fill").foregroundStyle(.orange)
-                            Text("Health-App → Profilbild → Apps → Upcycle → „Alle aktivieren“. Gilt auch für die Apple Watch.")
+                            Text("Health-App → Profilbild → Apps → Upcycle → alle Schalter einschalten. Gilt auch für die Apple Watch.")
                                 .font(.footnote).foregroundStyle(Theme.dim)
                         }
                         Button { if let url = URL(string: "x-apple-health://") { UIApplication.shared.open(url) } } label: {

@@ -66,6 +66,8 @@ final class BikeManager: NSObject, ObservableObject {
     private var readings = 0
     /// False until the bike sends its own distance; until then distance is integrated from speed.
     private var bikeHasOdometer = false
+    /// False until the bike sends its own speed; until then speed comes from cadence.
+    private var bikeHasSpeed = false
     private var lastReadingAt: Date?
 
     override init() {
@@ -144,7 +146,14 @@ final class BikeManager: NSObject, ObservableObject {
                                                       factor: UserDefaults.standard.powerFactor)
         cadence = r.cadence
         watts = newWatts
-        if let speed = r.speedKmh { speedKmh = speed }
+        if let speed = r.speedKmh {
+            bikeHasSpeed = true
+            speedKmh = speed
+        } else if !bikeHasSpeed {
+            // Bikes without a speed field (FitShow, Keep, Horizon, Ultrasport): derive it, so
+            // speed and distance don't stay at 0. QZ does the same (from power or cadence).
+            speedKmh = BikeLevels.speed(cadence: r.cadence)
+        }
         let now = Date()
         if let raw = r.distanceKm {
             bikeHasOdometer = true
@@ -324,6 +333,7 @@ final class BikeManager: NSObject, ObservableObject {
         driver = nil
         peripheral = nil
         bikeHasOdometer = false
+        bikeHasSpeed = false
         lastReadingAt = nil
     }
 }

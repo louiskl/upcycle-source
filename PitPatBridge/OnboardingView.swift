@@ -272,23 +272,32 @@ struct ConfettiView: View {
     }
 }
 
-/// Shows what to tap in Apple's Health sheet before it appears.
+/// Shows what to tap in Apple's Health sheet before it appears. iOS 27 changed the sheet:
+/// "Select all N topics" → "Continue" → choose a time range → "Allow".
 private struct HealthSheetHint: View {
-    var body: some View {
-        VStack(spacing: 10) {
-            Text("Im nächsten Fenster:").font(.footnote).foregroundStyle(Theme.dim)
-            HStack(spacing: 10) {
-                Label("Alle aktivieren", systemImage: "hand.tap.fill")
-                    .padding(.horizontal, 14).padding(.vertical, 8)
-                    .background(.white.opacity(0.12), in: Capsule())
-                    .foregroundStyle(Color.blue)
-                Image(systemName: "arrow.right").foregroundStyle(Theme.dim)
-                Text("Erlauben")
-                    .padding(.horizontal, 14).padding(.vertical, 8)
-                    .background(.white.opacity(0.12), in: Capsule())
-            }
-            .font(.system(size: 15, weight: .semibold))
+    private var steps: [LocalizedStringKey] {
+        if #available(iOS 27, *) {
+            return ["Alle Themen auswählen", "Fortfahren", "Zeitraum wählen, dann Erlauben"]
         }
+        return ["Alle aktivieren", "Erlauben"]
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Im nächsten Fenster:").font(.footnote).foregroundStyle(Theme.dim)
+            ForEach(Array(steps.enumerated()), id: \.offset) { i, step in
+                HStack(spacing: 10) {
+                    Text(verbatim: "\(i + 1)")
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundStyle(.black)
+                        .frame(width: 22, height: 22)
+                        .background(Theme.accent, in: Circle())
+                    Text(step).font(.system(size: 15, weight: .semibold))
+                }
+            }
+        }
+        .padding(14)
+        .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 }
 
@@ -298,7 +307,7 @@ struct HealthFixHint: View {
 
     var body: some View {
         VStack(spacing: 10) {
-            Text("Kalorien oder Puls sind noch aus. In der Health-App: Profilbild → Apps → Upcycle → „Alle aktivieren“.")
+            Text("Kalorien oder Puls sind noch aus. In der Health-App: Profilbild → Apps → Upcycle → alle Schalter einschalten.")
                 .font(.footnote).foregroundStyle(.white.opacity(0.8))
                 .multilineTextAlignment(.center)
             Button("Health öffnen") { if let url = URL(string: "x-apple-health://") { openURL(url) } }

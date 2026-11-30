@@ -42,6 +42,6 @@ final class YesoulDriver: SerialBikeDriver, BikeDriver {
                            watts: cadence == 0 ? 0 : data.u16be(7),
                            speedKmh: BikeLevels.speed(cadence: cadence),
                            level: BikeLevels.app(data.byte(4), lo: 1, hi: maxLevel),
-                           distanceKm: Double(data.u16be(2)) / 100)
+                           distanceKm: nil)   // QZ integrates speed and only logs bytes 2-3
     }
 }

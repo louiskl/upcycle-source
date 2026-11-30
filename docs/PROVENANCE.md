@@ -60,3 +60,19 @@ The mapping records sources, not a line-by-line authorship or legal determinatio
   [TESTING.md](TESTING.md) before interpreting a device as supported.
 - Publication of this source does not certify compliance of past binaries, Apple
   distribution terms or third-party rights. Those require separate assessment.
+
+## Additions on 30 November 2026 (QZ audit)
+
+- `PitPatBridge/Bike/EchelonDriver.swift`: the watt table (33 levels × 11 cadence steps) and its interpolation are
+  taken **verbatim** from QZ `src/devices/echelonconnectsport/echelonconnectsport.cpp` (default table, data from
+  QZ issue #62). QZ copyright holders retain their rights; distributed here under GPL-3.0-only.
+- `PitPatBridge/Bike/FTMSDriver.swift`: model list for resistance-level mode, level ranges and ×10 scaling follows
+  QZ `src/devices/ftmsbike/ftmsbike.cpp` (`resistance_lvl_mode`, `max_resistance`).
+- `PitPatBridge/Bike/SkandikaDriver.swift`: X-2000 variant per QZ `src/devices/skandikawiribike/skandikawiribike.cpp`.
+- `PitPatBridge/Bike/CyclingSensors.swift` (NPE): "BIKE n" names and UART level per QZ
+  `src/devices/npecablebike/npecablebike.cpp` and `src/devices/bluetooth.cpp`.
+- `PitPatBridge/Bike/BikeManager.swift`, Domyos, Yesoul, Echelon, Sole drivers: distance integrated from speed and
+  speed derived from cadence where the bike sends none, as QZ does.
+- `PitPatBridge/Bike/Schwinn170Driver.swift`: protocol facts from ha-schwinn-bike
+  (https://github.com/witoldwitkowski/ha-schwinn-bike, `docs/PROTOCOL.md`, MIT), which itself credits
+  TrackMyIndoorWorkout (Apache-2.0). No code copied; field layout reimplemented.

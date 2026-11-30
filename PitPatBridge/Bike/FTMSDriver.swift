@@ -66,7 +66,7 @@ final class FTMSDriver: NSObject, BikeDriver {
             let device = range.deviceValue(forAppLevel: level, appMax: BikeManager.maxResistance)
             write(quirks.twoByteResistance
                   ? FTMSCommand.setResistance16(device)
-                  : FTMSCommand.setResistance(device * quirks.levelScale))
+                  : FTMSCommand.setResistance(device * (quirks.sendLevelTimes10 ? 10 : quirks.levelScale)))
             lastResistanceWrite = Date()
         } else if features.simulation {
             // Same meaning as our bridge: level above the flat-ground level = uphill.
@@ -240,11 +240,27 @@ struct FTMSQuirks: Equatable {
     var wakeWithSimulation = false
     /// Needs `08 01` before Start.
     var stopBeforeStart = false
+    /// One-byte `04` with level × 10 (QZ: SL010, Merach S36C). Reads are fine as is. QZ also names
+    /// 3G Cardio RB, but compares it after uppercasing against mixed case, so it never applies there.
+    var sendLevelTimes10 = false
 
     init() {}
 
-    private static let twoByteNames = ["JFBK5.0", "DIRETO XR", "YPBM", "FIT_BK", "RAVE", "SPEEDRACEX",
+    private static let twoByteNames = ["JFBK5.0", "JFBK7.0", "DIRETO XR", "YPBM", "FIT_BK", "RAVE", "SPEEDRACEX",
                                        "MRK-S28", "USDC-D700", "FS-YK"]
+
+    /// From QZ `ftmsbike.cpp` (resistance_lvl_mode / max_resistance): these bikes need the level
+    /// command even when they announce simulation, which they don't follow (e.g. QZ #4196, Merach S28).
+    /// prefix → (level command, max level or nil = read 0x2AD6, × 10 on send). Unverified on our side.
+    private static let levelModels: [(prefix: String, level: Bool, max: Double?, times10: Bool)] = [
+        ("MAGNUS ", true, nil, false), ("JFBK5.0", true, nil, false), ("JFBK7.0", true, nil, false),
+        ("SPAX-BK-", true, nil, false), ("SL010-", true, 25, true), ("REEBOK", true, 32, false),
+        ("RAVE", true, 32, false), ("WLT8828", true, 32, false), ("MRK-S28-", true, nil, false),
+        ("MRK-S36C-", true, 25, true), ("SPORT01", true, 10, false), ("FS-YK-", true, 24, false),
+        ("SPEEDRACEX", true, 32, false), ("USDC-D700-", true, nil, false), ("ICONSOLE+", true, 24, false),
+        ("SUITO", false, 16, false), ("DU30-", false, 32, false),
+        ("SCH_190U", false, 100, false), ("SCH_290R", false, 100, false), ("MOKFITNESS-", false, 32, false),
+    ]
 
     init(name: String) {
         let n = name.uppercased()
@@ -269,6 +285,18 @@ struct FTMSQuirks: Equatable {
         } else {
             twoByteResistance = Self.twoByteNames.contains(where: n.hasPrefix)
             stopBeforeStart = n.hasPrefix("D500V2") || n.hasPrefix("USDC-D700")
+            let exactMax: Double? = n == "S18" ? 24 : ((n.count == 4 && n.hasPrefix("ICSE")) ? 32 : nil)
+            let ypbm = n.count == 10 && n.hasPrefix("YPBM")
+            if let m = Self.levelModels.first(where: { n.hasPrefix($0.prefix) }) {
+                forceResistanceLevel = m.level
+                sendLevelTimes10 = m.times10
+                if let max = m.max { deviceRange = FTMSResistanceRange(min: 1, max: max, step: 1) }
+            } else if ypbm {
+                forceResistanceLevel = true
+                deviceRange = FTMSResistanceRange(min: 1, max: 32, step: 1)
+            } else if let max = exactMax {
+                deviceRange = FTMSResistanceRange(min: 1, max: max, step: 1)
+            }
         }
     }
 }

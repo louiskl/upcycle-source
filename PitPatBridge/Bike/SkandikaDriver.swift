@@ -22,11 +22,23 @@ final class SkandikaDriver: SerialBikeDriver, BikeDriver {
     }
 
     let capabilities = BikeCapabilities(measuresPower: true, canSetResistance: true, canSetTargetPower: false)
+    /// Skandika X-2000 protocol: QZ uses it by default for 11-character `HT…` names
+    /// (X-2000 Foldaway, HT211212095): other init, 6-byte level packets, types 20/30.
+    let x2000: Bool
     private var target: UInt8 = 1
+
+    required init(peripheral: CBPeripheral, events: BikeDriverEvents) {
+        x2000 = Self.isX2000(name: peripheral.name ?? "")
+        super.init(peripheral: peripheral, events: events)
+    }
+
+    static func isX2000(name: String) -> Bool { name.uppercased().hasPrefix("HT") && name.count == 11 }
     private var pollTick = 0
     private var state = State()
 
-    override var initSequence: [[UInt8]] { [[0x40, 0x00, 0x9A, 0x24, 0xFE]] }
+    override var initSequence: [[UInt8]] {
+        x2000 ? [[0x40, 0x00, 0x9A, 0x38, 0x12], [0x40, 0x00, 0x9A, 0x38, 0x12]] : [[0x40, 0x00, 0x9A, 0x24, 0xFE]]
+    }
 
     override func poll() -> [UInt8]? {
         defer { pollTick += 1 }
@@ -37,7 +49,7 @@ final class SkandikaDriver: SerialBikeDriver, BikeDriver {
     override func setLevel(_ level: UInt8) { target = level }
 
     override func received(_ data: Data) {
-        guard Self.apply(data, to: &state) else { return }
+        guard Self.apply(data, to: &state, x2000: x2000) else { return }
         // The bike takes the level over slowly; like QZ, show the requested one.
         events.reading(BikeReading(cadence: state.cadence, watts: state.cadence == 0 ? 0 : state.watts,
                                    speedKmh: state.speedKmh, level: target, distanceKm: nil))
@@ -55,16 +67,17 @@ final class SkandikaDriver: SerialBikeDriver, BikeDriver {
     /// `20 01 <level 1...32> 00 <sum>`.
     static func pollCommand(_ level: Int) -> [UInt8] { [0x20, 0x01, UInt8(min(max(level, 1), 32)), 0x00].withSum8 }
 
-    /// 5 bytes: level (2). 12 bytes: type 00 speed, type 10 cadence, power in all (BCD).
-    static func apply(_ data: Data, to s: inout State) -> Bool {
+    /// 5 bytes (X-2000: 6): level (2). 12 bytes: type 00 (X-2000: 20) speed, type 10 (X-2000: 30)
+    /// cadence, power in all (BCD).
+    static func apply(_ data: Data, to s: inout State, x2000: Bool = false) -> Bool {
         switch data.count {
-        case 5:
+        case x2000 ? 6 : 5:
             if data.byte(2) < 33 { s.level = max(data.byte(2), 1) }
             return false
         case 12:
             let v = data.bcd(2) * 100 + data.bcd(3)
-            if data.byte(1) == 0x00 { s.speedKmh = Double(v) / 10 }
-            if data.byte(1) == 0x10 { s.cadence = v }
+            if data.byte(1) == (x2000 ? 0x20 : 0x00) { s.speedKmh = Double(v) / 10 }
+            if data.byte(1) == (x2000 ? 0x30 : 0x10) { s.cadence = v }
             s.watts = data.bcd(9) * 100 + data.bcd(10)
             return true
         default:

@@ -90,6 +90,6 @@ final class SoleDriver: SerialBikeDriver, BikeDriver {
                            watts: cadence == 0 ? 0 : data.u16be(13),
                            speedKmh: Double(data.u16be(11)) / 100 * mile,
                            level: nil,
-                           distanceKm: Double(data.u16be(7)) / 100 * mile)
+                           distanceKm: nil)   // QZ integrates speed instead of bytes 7-8
     }
 }

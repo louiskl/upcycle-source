@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.0-beta-source.8 — 2026-11-30
+
+Source for TestFlight build 14.
+
+- All 33 bike drivers compared line by line with QZ (`docs/protocols/AUDIT-QZ.md`). Fixed: FitShow/Merach speed and
+  distance stayed at 0; Merach S28/S36C and other FTMS models now use QZ's resistance-level mode and ranges;
+  Echelon power from QZ's measured watt table; Skandika X-2000 variant; NPE "BIKE n" devices; distance integrated
+  from speed for Domyos, Yesoul, Echelon and Sole, as QZ does. See `docs/PROVENANCE.md` for what was taken from QZ.
+- Health onboarding hint matches the iOS 27 permission sheet. 110 unit tests.
+
 ## 1.0.0-beta-source.7 — 2026-11-30
 
 Source for TestFlight build 13.

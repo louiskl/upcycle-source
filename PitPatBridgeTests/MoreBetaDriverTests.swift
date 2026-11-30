@@ -91,7 +91,7 @@ struct SoleTests {
         let r = SoleDriver.parse(p)
         #expect(r?.cadence == 80 && r?.watts == 210)
         #expect(abs((r?.speedKmh ?? 0) - 24.14) < 0.01)
-        #expect(abs((r?.distanceKm ?? 0) - 16.0934) < 0.001)
+        #expect(r?.distanceKm == nil)   // QZ integrates speed
         #expect(SoleDriver.parseLevel(Data([0x5B, 0x02, 0x13, 0x07, 0x5D])) == 7)
         #expect(SoleDriver.parseLevel(Data([0x5B, 0x02, 0x13, 0x00, 0x5D])) == nil)
     }
