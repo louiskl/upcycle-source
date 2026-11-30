@@ -3,6 +3,7 @@
 
 import AuthenticationServices
 import SwiftUI
+import WidgetKit
 
 /// Settings, as its own tab (and as a sheet during a ride): you, connections, Health & apps,
 /// bike tuning, app. The bike tuning knobs live one level down so beginners aren't flooded.
@@ -13,6 +14,7 @@ struct SettingsView: View {
     @ObservedObject var watch: WatchLink
     @ObservedObject var store: ProStore
     @AppStorage(SettingsKey.ftp) private var ftp = 150
+    @AppStorage(Units.key, store: Units.defaults) private var units = Units.Choice.auto
 
     @AppStorage(Strava.autoUploadKey) private var stravaAutoUpload = false
     @Environment(\.dismiss) private var dismiss
@@ -22,6 +24,8 @@ struct SettingsView: View {
     @State private var showPicker = false
     @State private var showPower = false
     @State private var showPaywall = false
+    @State private var healthState = HealthAccess.State.complete
+    @AppStorage(HeartZones.maxKey, store: HeartZones.defaults) private var manualMax = 0
 
     var body: some View {
         NavigationStack {
@@ -43,6 +47,22 @@ struct SettingsView: View {
                             Label("Leistung & FTP", systemImage: "bolt.fill")
                         }
                     }
+                    Picker(selection: $units) {
+                        Text("Automatisch").tag(Units.Choice.auto)
+                        Text("Kilometer · km/h").tag(Units.Choice.metric)
+                        Text("Meilen · mph").tag(Units.Choice.imperial)
+                    } label: {
+                        Label("Einheiten", systemImage: "ruler")
+                    }
+                    .onChange(of: units) { WidgetCenter.shared.reloadAllTimelines() }
+                    NavigationLink { HeartZonesView() } label: {
+                        LabeledContent {
+                            Text(verbatim: "max \(HeartZones.maxHR)").monospacedDigit()
+                        } label: {
+                            Label("Puls-Zonen", systemImage: "heart.circle")
+                        }
+                    }
+                    .id(manualMax)
                 }
 
                 Section("Verbindungen") {
@@ -71,8 +91,22 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    Button { watch.requestHealthAccess() } label: {
-                        Label("Apple Health erlauben", systemImage: "heart.text.square")
+                    switch healthState {
+                    case .complete:
+                        Label("Apple Health erlaubt", systemImage: "checkmark.circle.fill").foregroundStyle(Theme.accent)
+                    case .partial:
+                        VStack(alignment: .leading, spacing: 6) {
+                            Label("Kalorien oder Puls sind aus", systemImage: "exclamationmark.circle.fill").foregroundStyle(.orange)
+                            Text("Health-App → Profilbild → Apps → Upcycle → „Alle aktivieren“. Gilt auch für die Apple Watch.")
+                                .font(.footnote).foregroundStyle(Theme.dim)
+                        }
+                        Button { if let url = URL(string: "x-apple-health://") { UIApplication.shared.open(url) } } label: {
+                            Label("Health öffnen", systemImage: "heart.text.square")
+                        }
+                    case .notAsked:
+                        Button { watch.requestHealthAccess { healthState = watch.healthState } } label: {
+                            Label("Apple Health erlauben", systemImage: "heart.text.square")
+                        }
                     }
                     if Strava.isConfigured { stravaRows }
                 } header: {
@@ -109,6 +143,11 @@ struct SettingsView: View {
                 }
             }
             .tint(Theme.accent)
+            .onAppear { healthState = watch.healthState }
+            // Back from the Health app: show the new state.
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+                healthState = watch.healthState
+            }
             .navigationTitle("Einstellungen")
             .navigationBarTitleDisplayMode(isPresented ? .inline : .large)
             .toolbar {

@@ -2443,6 +2443,46 @@
         }
       }
     },
+    "Alle aktivieren" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn On All"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar todo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout activer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attiva tutto"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zet alles aan"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włącz wszystko"
+          }
+        }
+      }
+    },
     "Andere Trainings-Apps kosten jeden Monat. Pro zahlst du einmal." : {
       "localizations" : {
         "en" : {
@@ -2723,6 +2763,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zezwól na Zdrowie"
+          }
+        }
+      }
+    },
+    "Apple Health erlaubt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health allowed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Salud permitido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Santé autorisé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Salute consentito"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Gezondheid toegestaan"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Zdrowie dozwolone"
           }
         }
       }
@@ -3051,6 +3131,46 @@
         }
       }
     },
+    "Automatisch" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automático"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatique"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatico"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatisch"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatycznie"
+          }
+        }
+      }
+    },
     "Automatisch hochladen" : {
       "localizations" : {
         "en" : {
@@ -3087,6 +3207,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Przesyłaj automatycznie"
+          }
+        }
+      }
+    },
+    "Automatisch: 220 minus dein Alter aus Apple Health." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic: 220 minus your age from Apple Health."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automático: 220 menos tu edad según Apple Salud."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatique : 220 moins ton âge (Apple Santé)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatico: 220 meno la tua età da Apple Salute."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatisch: 220 min je leeftijd uit Apple Gezondheid."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatycznie: 220 minus Twój wiek z Apple Zdrowie."
           }
         }
       }
@@ -5211,6 +5371,46 @@
         }
       }
     },
+    "Einheiten" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Units"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unidades"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unités"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unità"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eenheden"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jednostki"
+          }
+        }
+      }
+    },
     "Einmal zahlen.\nFür immer fahren." : {
       "localizations" : {
         "en" : {
@@ -5653,6 +5853,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jak połączyć apki rowerowe"
+          }
+        }
+      }
+    },
+    "Erlauben" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consenti"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sta toe"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pozwól"
           }
         }
       }
@@ -7149,6 +7389,86 @@
         }
       }
     },
+    "Health öffnen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Health"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Salud"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir Santé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri Salute"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Gezondheid"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz Zdrowie"
+          }
+        }
+      }
+    },
+    "Health-App → Profilbild → Apps → Upcycle → „Alle aktivieren“. Gilt auch für die Apple Watch." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health app → profile picture → Apps → Upcycle → “Turn On All”. This covers the Apple Watch too."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Salud → foto de perfil → Apps → Upcycle → «Activar todo». También sirve para el Apple Watch."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Santé → photo de profil → Apps → Upcycle → « Tout activer ». Cela vaut aussi pour l'Apple Watch."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Salute → foto del profilo → App → Upcycle → «Attiva tutto». Vale anche per l'Apple Watch."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gezondheid-app → profielfoto → Apps → Upcycle → 'Zet alles aan'. Dat geldt ook voor de Apple Watch."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikacja Zdrowie → zdjęcie profilowe → Aplikacje → Upcycle → „Włącz wszystko”. Działa też dla Apple Watch."
+          }
+        }
+      }
+    },
     "Hilfe" : {
       "localizations" : {
         "en" : {
@@ -7265,6 +7585,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Uwaga"
+          }
+        }
+      }
+    },
+    "Im nächsten Fenster:" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the next window:"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En la siguiente ventana:"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans la fenêtre suivante :"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nella prossima finestra:"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In het volgende venster:"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W następnym oknie:"
           }
         }
       }
@@ -7949,6 +8309,86 @@
         }
       }
     },
+    "Kalorien oder Puls sind aus" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calories or heart rate are off"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calorías o pulso desactivados"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calories ou pouls désactivés"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calorie o battito disattivati"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calorieën of hartslag staan uit"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalorie lub tętno są wyłączone"
+          }
+        }
+      }
+    },
+    "Kalorien oder Puls sind noch aus. In der Health-App: Profilbild → Apps → Upcycle → „Alle aktivieren“." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calories or heart rate are still off. In the Health app: profile picture → Apps → Upcycle → “Turn On All”."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las calorías o el pulso siguen desactivados. En la app Salud: foto de perfil → Apps → Upcycle → «Activar todo»."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les calories ou le pouls sont encore désactivés. Dans l'app Santé : photo de profil → Apps → Upcycle → « Tout activer »."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calorie o battito sono ancora disattivati. Nell'app Salute: foto del profilo → App → Upcycle → «Attiva tutto»."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calorieën of hartslag staan nog uit. In de Gezondheid-app: profielfoto → Apps → Upcycle → 'Zet alles aan'."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalorie lub tętno są wciąż wyłączone. W aplikacji Zdrowie: zdjęcie profilowe → Aplikacje → Upcycle → „Włącz wszystko”."
+          }
+        }
+      }
+    },
     "Kein Gurt verbunden" : {
       "localizations" : {
         "en" : {
@@ -8185,6 +8625,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Brak"
+          }
+        }
+      }
+    },
+    "Kilometer · km/h" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilometers · km/h"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilómetros · km/h"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilomètres · km/h"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chilometri · km/h"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilometer · km/h"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilometry · km/h"
           }
         }
       }
@@ -8989,6 +9469,86 @@
         }
       }
     },
+    "Maximalpuls" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Max heart rate"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulso máximo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fréquence cardiaque max."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frequenza massima"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maximale hartslag"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tętno maksymalne"
+          }
+        }
+      }
+    },
+    "Meilen · mph" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miles · mph"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Millas · mph"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miles · mph"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miglia · mph"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mijlen · mph"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mile · mph"
+          }
+        }
+      }
+    },
     "Mein Bike wird nicht gefunden" : {
       "localizations" : {
         "en" : {
@@ -9225,6 +9785,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Z dostępem do Zdrowia twój Apple Watch mierzy tętno na żywo, a każda jazda trafia do Aktywności jako trening na rowerze w pomieszczeniu."
+          }
+        }
+      }
+    },
+    "Mit Health-Zugriff misst deine Apple Watch den Puls live und jede Fahrt landet mit Kalorien in Fitness. Einmal hier erlauben – das gilt auch für die Watch." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With Health access your Apple Watch measures your heart rate live and every ride lands in Fitness with calories. Allow it once here – it covers the Watch too."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con acceso a Salud, tu Apple Watch mide el pulso en directo y cada sesión llega a Fitness con las calorías. Permítelo una vez aquí: también sirve para el Watch."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec l'accès à Santé, ton Apple Watch mesure ton pouls en direct et chaque sortie arrive dans Forme avec les calories. Autorise-le une fois ici – cela vaut aussi pour la Watch."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con l'accesso a Salute, il tuo Apple Watch misura il battito in tempo reale e ogni uscita finisce in Fitness con le calorie. Consentilo una volta qui: vale anche per il Watch."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Met toegang tot Gezondheid meet je Apple Watch je hartslag live en komt elke rit met calorieën in Fitness. Eén keer hier toestaan – dat geldt ook voor de Watch."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z dostępem do Zdrowia Twój Apple Watch mierzy tętno na żywo, a każda jazda trafia do Fitness razem z kaloriami. Zezwól raz tutaj – to działa też dla Watcha."
           }
         }
       }
@@ -9705,6 +10305,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wypróbuj bez roweru"
+          }
+        }
+      }
+    },
+    "Ohne Geburtsdatum in Apple Health gilt 190 bpm. Kennst du deinen Maximalpuls, trag ihn ein." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Without a birth date in Apple Health, 190 bpm is used. If you know your max heart rate, enter it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin fecha de nacimiento en Apple Salud se usa 190 lpm. Si conoces tu pulso máximo, introdúcelo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans date de naissance dans Apple Santé, 190 bpm est utilisé. Si tu connais ta fréquence max., saisis-la."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senza data di nascita in Apple Salute si usa 190 bpm. Se conosci la tua frequenza massima, inseriscila."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zonder geboortedatum in Apple Gezondheid geldt 190 bpm. Ken je je maximale hartslag, vul hem dan in."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez daty urodzenia w Apple Zdrowie przyjmujemy 190 bpm. Jeśli znasz swoje tętno maksymalne, wpisz je."
           }
         }
       }
@@ -10577,6 +11217,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tętno → Apka rowerowa"
+          }
+        }
+      }
+    },
+    "Puls-Zonen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heart rate zones"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zonas de pulso"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zones de fréquence cardiaque"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zone di frequenza"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hartslagzones"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strefy tętna"
           }
         }
       }
@@ -11657,6 +12337,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Później"
+          }
+        }
+      }
+    },
+    "Standard: 60, 70, 80 und 90 % des Maximalpulses. Gilt auf iPhone und Apple Watch." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Default: 60, 70, 80 and 90 % of max heart rate. Applies on iPhone and Apple Watch."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estándar: 60, 70, 80 y 90 % del pulso máximo. Se aplica en iPhone y Apple Watch."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Par défaut : 60, 70, 80 et 90 % de la fréquence max. Valable sur iPhone et Apple Watch."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standard: 60, 70, 80 e 90 % della frequenza massima. Vale su iPhone e Apple Watch."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standaard: 60, 70, 80 en 90 % van de maximale hartslag. Geldt op iPhone en Apple Watch."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Domyślnie: 60, 70, 80 i 90 % tętna maksymalnego. Dotyczy iPhone'a i Apple Watch."
           }
         }
       }
@@ -14729,6 +15449,126 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cel"
+          }
+        }
+      }
+    },
+    "Zone %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zone %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zona %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zone %lld"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zona %lld"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zone %lld"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strefa %lld"
+          }
+        }
+      }
+    },
+    "Zonen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zones"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zonas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zones"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zone"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zones"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strefy"
+          }
+        }
+      }
+    },
+    "Zonen selbst festlegen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set zones yourself"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Definir zonas manualmente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Définir les zones moi-même"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imposta le zone da te"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zones zelf instellen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ustaw strefy samodzielnie"
           }
         }
       }

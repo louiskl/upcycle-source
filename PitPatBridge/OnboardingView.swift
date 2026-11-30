@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Louis Manuel Klinke, Upcycle contributions. See NOTICE for upstream attribution.
 
+import HealthKit
 import SwiftUI
 
 /// First launch: what the app does, how the gestures work, and the Health permission asked
@@ -12,6 +13,7 @@ struct OnboardingView: View {
 
     @State private var page = 0
     @State private var healthAsked = false
+    @State private var healthState = HealthAccess.State.notAsked
     private let pages = 4
 
     var body: some View {
@@ -88,15 +90,24 @@ struct OnboardingView: View {
     }
 
     private var health: some View {
-        OnboardingPage(title: "Puls &\nTrainings", text: "Mit Health-Zugriff misst deine Apple Watch den Puls live und jede Fahrt landet als Indoor-Radtraining in Fitness.") {
-            ZStack {
-                Circle().fill(Theme.heart.opacity(0.15)).frame(width: 190)
-                Image(systemName: healthAsked ? "checkmark.circle.fill" : "heart.fill")
-                    .font(.system(size: 96))
-                    .foregroundStyle(healthAsked ? Theme.accent : Theme.heart)
-                    .symbolEffect(.pulse, isActive: !healthAsked)
-                    .contentTransition(.symbolEffect(.replace))
-                    .shadow(color: Theme.heart.opacity(0.6), radius: 24)
+        OnboardingPage(title: "Puls &\nTrainings", text: "Mit Health-Zugriff misst deine Apple Watch den Puls live und jede Fahrt landet mit Kalorien in Fitness. Einmal hier erlauben – das gilt auch für die Watch.") {
+            VStack(spacing: 22) {
+                ZStack {
+                    Circle().fill(Theme.heart.opacity(0.15)).frame(width: 170)
+                    Image(systemName: !healthAsked ? "heart.fill"
+                          : healthState == .complete ? "checkmark.circle.fill" : "exclamationmark.circle.fill")
+                        .font(.system(size: 86))
+                        .foregroundStyle(!healthAsked ? Theme.heart : healthState == .complete ? Theme.accent : .orange)
+                        .symbolEffect(.pulse, isActive: !healthAsked)
+                        .contentTransition(.symbolEffect(.replace))
+                        .shadow(color: Theme.heart.opacity(0.6), radius: 24)
+                }
+                if !healthAsked {
+                    // Apple's sheet starts with every switch off; most people miss "Turn On All".
+                    HealthSheetHint()
+                } else if healthState != .complete {
+                    HealthFixHint()
+                }
             }
         }
     }
@@ -118,7 +129,12 @@ struct OnboardingView: View {
             if page < pages - 1 {
                 withAnimation(.spring) { page += 1 }
             } else if !healthAsked {
-                requestHealth { withAnimation(.spring) { healthAsked = true } }
+                requestHealth {
+                    withAnimation(.spring) {
+                        healthState = HealthAccess.state(HKHealthStore())
+                        healthAsked = true
+                    }
+                }
             } else {
                 onFinish()
             }
@@ -253,5 +269,41 @@ struct ConfettiView: View {
         }
         .allowsHitTesting(false)
         .ignoresSafeArea()
+    }
+}
+
+/// Shows what to tap in Apple's Health sheet before it appears.
+private struct HealthSheetHint: View {
+    var body: some View {
+        VStack(spacing: 10) {
+            Text("Im nächsten Fenster:").font(.footnote).foregroundStyle(Theme.dim)
+            HStack(spacing: 10) {
+                Label("Alle aktivieren", systemImage: "hand.tap.fill")
+                    .padding(.horizontal, 14).padding(.vertical, 8)
+                    .background(.white.opacity(0.12), in: Capsule())
+                    .foregroundStyle(Color.blue)
+                Image(systemName: "arrow.right").foregroundStyle(Theme.dim)
+                Text("Erlauben")
+                    .padding(.horizontal, 14).padding(.vertical, 8)
+                    .background(.white.opacity(0.12), in: Capsule())
+            }
+            .font(.system(size: 15, weight: .semibold))
+        }
+    }
+}
+
+/// Some switches stayed off (usually calories or heart rate): say where to turn them on.
+struct HealthFixHint: View {
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        VStack(spacing: 10) {
+            Text("Kalorien oder Puls sind noch aus. In der Health-App: Profilbild → Apps → Upcycle → „Alle aktivieren“.")
+                .font(.footnote).foregroundStyle(.white.opacity(0.8))
+                .multilineTextAlignment(.center)
+            Button("Health öffnen") { if let url = URL(string: "x-apple-health://") { openURL(url) } }
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(Theme.accent)
+        }
     }
 }

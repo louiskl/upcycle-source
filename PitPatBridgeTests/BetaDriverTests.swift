@@ -189,42 +189,78 @@ struct FitShowTests {
 }
 
 struct Schwinn170Tests {
-    @Test func cadenceFromCrankCounterAndPowerPacket() {
-        var s = Schwinn170Driver.State()
-        let t0 = Date(timeIntervalSince1970: 0)
-        #expect(Schwinn170Driver.apply(bytes(20, [18: 9]), to: &s, now: t0) == nil)
-        _ = Schwinn170Driver.apply(bytes(17, [4: 0xFF, 5: 0xFF]), to: &s, now: t0)
-        // 2 revolutions (wrapping 0xFFFF → 0x0001) in 1.5 s → 80 rpm
-        _ = Schwinn170Driver.apply(bytes(17, [4: 0x01, 5: 0x00]), to: &s, now: t0.addingTimeInterval(1.5))
-        #expect(s.cadence == 80)
-        let power = bytes(14, [3: 0x10, 4: 0x0B, 6: 0x50, 7: 0x46])   // 28.32 km/h, 18000 ÷ 100 = 180 W
-        #expect(Schwinn170Driver.apply(power, to: &s, now: t0) ==
-                BikeReading(cadence: 80, watts: 180, speedKmh: 28.32, level: 9, distanceKm: nil))
+    /// Workout packet: cranks in 1/256 rev, bike clock in 1/1024 s, level.
+    private func workout(revs256: Int, ticks: Int, level: UInt8) -> Data {
+        Data([0x11, 0x20, 0x00, UInt8(revs256 & 0xFF), UInt8(revs256 >> 8 & 0xFF), UInt8(revs256 >> 16 & 0xFF), 0x00,
+              0xA0, UInt8(ticks & 0xFF), UInt8(ticks >> 8 & 0xFF), 0xB0, 0x3E, 0x81, 0x05, 0x00, 0x00, level])
     }
 
-    /// Tester's Schwinn 170 (Build 7 feedback): only 17 B packets arrive. They alone must
-    /// give cadence and a reading (watts estimated by the manager, speed from cadence).
-    @Test func onlyCrankPacketsStillMoveTheNumbers() {
+    /// Schwinn tester (Build 9): console at level 11, app showed 12 and a stale level from a 20 B packet.
+    @Test func testerPacketsGiveLevelFromWorkoutPacket() {
+        var s = Schwinn170Driver.State()
+        let hex = ["11 20 00 20 8a 01 00 a0 54 76 b0 3e 81 05 00 00 0b",
+                   "11 20 00 40 8a 01 00 78 bf 76 c8 b4 81 05 00 00 0b"]
+        for (i, h) in hex.enumerated() {
+            let d = Data(h.split(separator: " ").map { UInt8($0, radix: 16)! })
+            #expect(Schwinn170Driver.apply(d, to: &s, now: Date(timeIntervalSince1970: Double(i) / 10))?.level == 11)
+        }
+        // 20 B packets no longer set the level.
+        var hr = [UInt8](repeating: 0, count: 20); hr[18] = 12
+        #expect(Schwinn170Driver.apply(Data(hr), to: &s, now: Date(timeIntervalSince1970: 1)) == nil)
+        #expect(s.level == 11)
+    }
+
+    /// 1/8 rev every 0.125 s bike time = 60 rpm, even if the phone gets the packets in bursts.
+    @Test func cadenceFromBikeClock() {
+        var s = Schwinn170Driver.State()
+        var r: BikeReading?
+        for i in 0...12 {
+            let burst = Date(timeIntervalSince1970: Double(i / 4))   // 4 packets arrive at once
+            r = Schwinn170Driver.apply(workout(revs256: 0xFFE0 + i * 32, ticks: (0xFFC0 + i * 128) % 65536, level: 7),
+                                       to: &s, now: burst)
+        }
+        #expect(r?.cadence == 60)
+        #expect(r?.speedKmh == BikeLevels.speed(cadence: 60))
+        #expect(r?.watts == nil)
+    }
+
+    @Test func motionPacketGivesSpeedPowerDistance() {
         var s = Schwinn170Driver.State()
         let t0 = Date(timeIntervalSince1970: 0)
-        let real: [UInt8] = [0x11, 0x20, 0x00, 0x40, 0x2D, 0x00, 0x00, 0x2B, 0xC0, 0xC3, 0x0A, 0x64, 0x73, 0x00, 0x00, 0x00, 0x04]
-        #expect(Schwinn170Driver.apply(Data(real), to: &s, now: t0) ==
-                BikeReading(cadence: 0, watts: nil, speedKmh: 0, level: nil, distanceKm: nil))
-        // One packet per second, 1.25 revolutions each = 75 rpm, steady despite whole-rev steps.
-        var next = real
-        for i in 1...4 {
-            let revs = 0x2D40 + i * 320   // 1.25 rev = 320/256
-            next[3] = UInt8(revs & 0xFF); next[4] = UInt8(revs >> 8 & 0xFF)
-            let r = Schwinn170Driver.apply(Data(next), to: &s, now: t0.addingTimeInterval(Double(i)))
-            #expect(r?.cadence == 75)
-            #expect(r?.watts == nil)
-            #expect(r?.speedKmh == BikeLevels.speed(cadence: 75))
-        }
+        for i in 0...8 { _ = Schwinn170Driver.apply(workout(revs256: i * 32, ticks: i * 128, level: 11), to: &s, now: t0) }
+        // 16.50 mph, 136.00 W, energy 7, 1.25 mi
+        let motion = Data([0x01, 0x00, 0x61, 0x72, 0x06, 0x60, 0x20, 0x35, 0x3D, 0x07, 0x00, 0x3E, 0x7D, 0x00])
+        let r = Schwinn170Driver.apply(motion, to: &s, now: t0)
+        #expect(r?.watts == 136)
+        #expect(abs((r?.speedKmh ?? 0) - 26.554) < 0.01)
+        #expect(abs((r?.distanceKm ?? 0) - 2.0117) < 0.001)
+        #expect(r?.level == 11)
+    }
+
+    @Test func stopsWhenWorkoutPacketsStop() {
+        var s = Schwinn170Driver.State()
+        let t0 = Date(timeIntervalSince1970: 0)
+        for i in 0...8 { _ = Schwinn170Driver.apply(workout(revs256: i * 32, ticks: i * 128, level: 5), to: &s, now: t0) }
+        #expect(s.cadence == 60)
+        #expect(Schwinn170Driver.idle(&s, now: t0.addingTimeInterval(1)) == nil)
+        let stopped = Schwinn170Driver.idle(&s, now: t0.addingTimeInterval(3))
+        #expect(stopped?.cadence == 0)
+        #expect(stopped?.speedKmh == 0)
+        #expect(Schwinn170Driver.idle(&s, now: t0.addingTimeInterval(4)) == nil)
     }
 
     @Test func matching() {
         #expect(Schwinn170Driver.matches(name: "SCHWINN 170/270", advertisedServices: []))
         #expect(!Schwinn170Driver.matches(name: "IC Bike", advertisedServices: []))
+    }
+}
+
+struct DistanceIntegrationTests {
+    @Test func integratesSpeedAndCapsGaps() {
+        let t0 = Date(timeIntervalSince1970: 0)
+        #expect(BikeManager.distanceStep(speedKmh: 36, since: nil, now: t0) == 0)
+        #expect(abs(BikeManager.distanceStep(speedKmh: 36, since: t0, now: t0.addingTimeInterval(1)) - 0.01) < 1e-9)
+        #expect(abs(BikeManager.distanceStep(speedKmh: 36, since: t0, now: t0.addingTimeInterval(30)) - 0.02) < 1e-9)
     }
 }
 
@@ -366,5 +402,35 @@ struct DriverRegistryTests {
         #expect(BikeManager.looksLikeFitnessEquipment(name: "Nautilus B618", services: []))
         #expect(BikeManager.looksLikeFitnessEquipment(name: "Spin Bike X", services: []))
         #expect(!BikeManager.looksLikeFitnessEquipment(name: "AirPods", services: [CBUUID(string: "180F")]))
+    }
+}
+
+struct UnitsChoiceTests {
+    @Test func settingOverridesRegion() {
+        let us = Locale(identifier: "en_US"), de = Locale(identifier: "de_DE")
+        #expect(Units.isImperial(.auto, locale: us))
+        #expect(!Units.isImperial(.auto, locale: de))
+        #expect(!Units.isImperial(.metric, locale: us))
+        #expect(Units.isImperial(.imperial, locale: de))
+    }
+}
+
+struct HeartZonesTests {
+    @Test func zonesFromLimits() {
+        let l = HeartZones.limits(maxHR: 190)
+        #expect(l == [114, 133, 152, 171])
+        #expect(HeartZones.zone(0, limits: l) == 0)
+        #expect(HeartZones.zone(113, limits: l) == 1)
+        #expect(HeartZones.zone(114, limits: l) == 2)
+        #expect(HeartZones.zone(152, limits: l) == 4)
+        #expect(HeartZones.zone(200, limits: l) == 5)
+    }
+
+    /// The watch only adopts sane limits from the iPhone.
+    @Test func validation() {
+        #expect(HeartZones.valid([110, 130, 150, 170]) != nil)
+        #expect(HeartZones.valid([110, 130, 130, 170]) == nil)
+        #expect(HeartZones.valid([110, 130, 150]) == nil)
+        #expect(HeartZones.valid([20, 130, 150, 170]) == nil)
     }
 }

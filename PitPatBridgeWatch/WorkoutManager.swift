@@ -54,7 +54,6 @@ final class WorkoutManager: NSObject, ObservableObject {
     /// Heart rate write access missing → the workout delivers no heart rate at all.
     @Published var healthDenied = false
 
-    private(set) var maxHeartRateEstimate = 190
 
     var isActive: Bool { phase == .ride && (state == .running || state == .paused) }
     var isPrepared: Bool { phase == .warmup }
@@ -88,17 +87,6 @@ final class WorkoutManager: NSObject, ObservableObject {
     private var lastError = ""
     private var timer: Timer?
 
-    private static let shareTypes: Set<HKSampleType> = [
-        HKQuantityType.workoutType(),
-        HKQuantityType(.cyclingPower), HKQuantityType(.cyclingCadence),
-        HKQuantityType(.cyclingSpeed), HKQuantityType(.distanceCycling),
-        HKQuantityType(.activeEnergyBurned), HKQuantityType(.heartRate),
-    ]
-    private static let readTypes: Set<HKObjectType> = [
-        HKQuantityType(.heartRate), HKQuantityType(.activeEnergyBurned),
-        HKCharacteristicType(.dateOfBirth),
-    ]
-
     override init() {
         super.init()
         if WCSession.isSupported() {
@@ -130,7 +118,7 @@ final class WorkoutManager: NSObject, ObservableObject {
     }
 
     func requestAuthorization() {
-        healthStore.requestAuthorization(toShare: Self.shareTypes, read: Self.readTypes) { [weak self] _, error in
+        healthStore.requestAuthorization(toShare: HealthAccess.share, read: HealthAccess.read) { [weak self] _, error in
             guard let self else { return }
             DispatchQueue.main.async {
                 if let error { self.lastError = "auth: \(error.localizedDescription)" }
@@ -138,9 +126,8 @@ final class WorkoutManager: NSObject, ObservableObject {
                 // Access just granted while the app is open: start measuring now.
                 if !self.healthDenied, self.phase == .idle { self.startSession(ride: false) }
             }
-            if let birth = try? self.healthStore.dateOfBirthComponents().date,
-               let age = Calendar.current.dateComponents([.year], from: birth, to: Date()).year, age > 10 {
-                self.maxHeartRateEstimate = 220 - age
+            if let max = HealthAccess.ageMaxHeartRate(self.healthStore) {
+                HeartZones.defaults.set(max, forKey: HeartZones.ageMaxKey)
             }
         }
     }
@@ -268,16 +255,8 @@ final class WorkoutManager: NSObject, ObservableObject {
         hrSum = 0; hrN = 0
     }
 
-    var heartRateZone: Int {
-        guard heartRate > 0 else { return 0 }
-        switch Double(heartRate) / Double(maxHeartRateEstimate) {
-        case ..<0.6: return 1
-        case ..<0.7: return 2
-        case ..<0.8: return 3
-        case ..<0.9: return 4
-        default: return 5
-        }
-    }
+    /// Same limits as the iPhone (it sends them with every message).
+    var heartRateZone: Int { HeartZones.zone(heartRate) }
 
     // MARK: - Link health
 
@@ -511,6 +490,7 @@ extension WorkoutManager: WCSessionDelegate {
     func session(_ session: WCSession, activationDidCompleteWith state: WCSessionActivationState, error: Error?) {
         DispatchQueue.main.async {
             self.reportState()
+            HeartZones.adopt(session.receivedApplicationContext)
             self.applyDesired(session.receivedApplicationContext)
         }
     }
@@ -520,7 +500,10 @@ extension WorkoutManager: WCSessionDelegate {
     }
 
     func session(_ session: WCSession, didReceiveApplicationContext context: [String: Any]) {
-        DispatchQueue.main.async { self.applyDesired(context) }
+        DispatchQueue.main.async {
+            HeartZones.adopt(context)
+            self.applyDesired(context)
+        }
     }
 
     func session(_ session: WCSession, didReceiveMessage message: [String: Any]) {
@@ -528,6 +511,11 @@ extension WorkoutManager: WCSessionDelegate {
             self.lastPhoneMessage = Date()
             self.phoneAlive = true
             if let connected = message["bikeConnected"] as? Bool { self.bikeConnected = connected }
+            HeartZones.adopt(message)
+            // The iPhone decides (its setting or region), so watch and iPhone always agree.
+            if let units = message["units"] as? String, units != Units.defaults.string(forKey: Units.key) {
+                Units.defaults.set(units, forKey: Units.key)
+            }
             self.applyDesired(message)
             self.recordBikeData(message)
         }

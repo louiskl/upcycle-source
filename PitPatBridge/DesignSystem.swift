@@ -28,19 +28,6 @@ enum Theme {
     static func label(_ size: CGFloat = 11) -> Font { .system(size: size, weight: .semibold) }
 }
 
-/// Heart rate zone by share of an estimated max HR (ponytail: fixed 190 bpm, add age from
-/// Health if zones feel off).
-func heartRateZone(_ bpm: Int, maxHR: Int = 190) -> Int {
-    guard bpm > 0 else { return 0 }
-    switch Double(bpm) / Double(maxHR) {
-    case ..<0.6: return 1
-    case ..<0.7: return 2
-    case ..<0.8: return 3
-    case ..<0.9: return 4
-    default: return 5
-    }
-}
-
 // MARK: - Big metric (Fitness style)
 
 struct BigMetric: View {

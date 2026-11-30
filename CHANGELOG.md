@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.0.0-beta-source.6 — 2026-11-30
+
+Source for TestFlight build 12.
+
+- Schwinn 170/270 rewritten after the protocol verified against the console by
+  ha-schwinn-bike (MIT): level from the workout packet, cadence from the bike clock, start
+  command on the control characteristic, motion packet (speed in mph, power, distance),
+  cadence and speed drop to 0 when the cranks stop.
+- Distance is integrated from speed for bikes that send no distance of their own.
+- Units can be chosen in Settings (automatic, km, miles), shared with widgets and watch.
+- Apple Health: the iPhone asks once for everything the watch needs too, explains
+  "Turn On All" beforehand and detects when calories or heart rate stayed off.
+- Heart rate zones: max heart rate automatic or manual, optional own limits; the iPhone sends
+  the limits to the watch so both show the same zone. 103 unit tests.
+
 ## 1.0.0-beta-source.5 — 2026-11-30
 
 Source for TestFlight build 11.

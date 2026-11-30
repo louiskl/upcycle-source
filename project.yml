@@ -2,7 +2,7 @@ name: PitPatBridge
 settings:
   base:
     MARKETING_VERSION: "1.0"
-    CURRENT_PROJECT_VERSION: "11"
+    CURRENT_PROJECT_VERSION: "12"
     # Localization: German source, String Catalogs (Localizable/InfoPlist.xcstrings per target).
     SWIFT_EMIT_LOC_STRINGS: YES
     LOCALIZATION_PREFERS_STRING_CATALOGS: YES
@@ -66,6 +66,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.louisklinke.upcycle
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         # Team ID of the personal signing team (the OU field of the development certificate).
         # Not to be confused with 47DC9UBBU8, which is the suffix in the certificate's common
         # name - using that here makes xcodebuild fail with "No Account for Team".
@@ -80,6 +81,8 @@ targets:
       - PitPatBridgeWatch
       - Shared/Units.swift
       - Shared/WatchRideRules.swift
+      - Shared/HeartZones.swift
+      - Shared/HealthAccess.swift
     info:
       path: PitPatBridgeWatch/Info.plist
       properties:

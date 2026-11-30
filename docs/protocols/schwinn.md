@@ -11,27 +11,30 @@ Beide Bikes haben einen **manuellen Widerstandsknopf**: QZ kann den Widerstand *
 ### Erkennung
 Name beginnt mit `SCHWINN 170/270`.
 
-### GATT
-QZ legt **alle** Dienste an, aktiviert auf jeder Characteristic mit Notify `01 00` bzw. mit Indicate `02 00` und schreibt auf die beschreibbare Characteristic
-`5EC4E520-9804-11E3-B4B9-0002A5D5C51B` **oder** `1717B3C0-9803-11E3-90E1-0002A5D5C51B` (bzw. jede mit Write-without-Response) einmalig:
+### GATT (verifiziert, Stand 30.11.2026)
+Quelle: [ha-schwinn-bike](https://github.com/witoldwitkowski/ha-schwinn-bike) `docs/PROTOCOL.md` (MIT), an der Konsole geprüft
+(Firmware `R04.12.004P`); dort wiederum nach TrackMyIndoorWorkout (`schwinn_x70.dart`). QZ liest Teile davon falsch.
 
-```
-07 01 D3 00 1F 05 01
-```
+- Service `3BF58980-3A2F-11E6-9011-0002A5D5C51B`, kein FTMS, nur eine Verbindung gleichzeitig.
+- Start: `05 03 D9 00 1F` (Länge, Seq, Prüfsumme → Summe 0, 00, Befehl 1F) auf **`1717B3C0-…`** schreiben.
+  `5EC4E520-…` ist ein laufender Zähler (QZ schrieb dorthin), nur Notlösung.
+- Upcycle abonniert alle Notify-Characteristics.
 
-Kein Polling.
+### Telemetrie
+| Characteristic | Paket | Inhalt |
+|---|---|---|
+| `5C7D82A0-…` | 17 B `11 20 00 …`, eines pro **1/8 Kurbelumdrehung**, nur beim Treten | Kurbel = b3/256 + LE16(b4,b5); Uhr LE16(b8,b9) in 1/1024 s (Überlauf alle 64 s); **Stufe = b16 (1–25)**; LE48(b10…b15) Kalorien-ähnlich, driftet → ignorieren |
+| `5C7D82A0-…` | 5 B `05 09 <user> <state> 00` | Konsolen-Nutzer; state 1 = Training gestartet, 3 = beendet |
+| `A46A4A80-…` | 14 B, ~10 Hz, Tags | b2=`61` Tempo LE16(b3,b4) in 0,01 **mph**; b5=`60` Leistung LE16(b6,b7) in 0,01 W; b8=`3D` Energie LE16(b9,b10) ≈ kcal; b11=`3E` Strecke LE16(b12,b13) in 0,01 Meilen (mit Startversatz, Differenzen nutzen) |
+| `6BE8F580-…` | 20 B | Handgriff-Puls b16 wenn b15=`5A` (oft 0 oder Ausreißer ~185); b18 wiederholt die Stufe |
 
-### Telemetrie – nach Paketlänge unterschieden
+Verhalten: Ohne gestartetes Training an der Konsole sendet das Bike nichts. Treten stoppt → 17-B-Pakete hören auf,
+Tempo/Leistung im 14-B-Paket bleiben stehen → Upcycle setzt Trittfrequenz/Tempo nach 2,5 s ohne Kurbelpaket auf 0.
+Die Bike-Leistung ist selbst geschätzt (aus Stufe und Kadenz) → Upcycle zeigt weiter „≈“.
 
-| Länge | Inhalt |
-|---|---|
-| 20 | Byte 18 = Widerstandsstufe (direkt vom Bike) |
-| 17 | Byte 4–5 (LE16) = **Kurbelumdrehungs-Zähler**. Trittfrequenz = ΔZähler / Δt(ms) × 60000; Werte ≥ 255 verwerfen |
-| 14 | Byte 3–4 (LE16) ÷100 = Geschwindigkeit km/h; **Byte 6–7 (LE16) ÷100 = Leistung W** |
-
-**Tester-Befund (Build 7, 29.11.2026):** Ein Schwinn 170 schickte nur 17-Byte-Pakete (`11 20 00 40 2D 00 00 2B C0 C3 0A 64 73 00 00 00 04`), kein 14-Byte-Leistungspaket. Upcycle liest deshalb Byte 3–5 als LE24 ÷256 (Byte 3 = Bruchteil, Byte 4–5 = QZ-Zähler), mittelt die Trittfrequenz über 3 s, gibt bei jedem 17-Byte-Paket einen Messwert aus und schätzt Watt, bis ein 14-Byte-Paket kommt. Ungeklärt: Byte 8–10 (vermutlich Zeit), 11–12 und 16 (evtl. Stufe).
-
-Die Stufe aus dem 20-Byte-Paket wird zusätzlich durch eine Rückrechnung aus Leistung/Trittfrequenz (siehe unten) für die Peloton-Anzeige ergänzt.
+**Tester-Befund (Build 9, 29.11.2026):** Konsole Stufe 11, App zeigte 12 (Stufe aus einem 20-B-Paket), Strecke 0,00
+(kein 14-B-Paket, und BikeManager integrierte das Tempo nicht), Pakete: `11 20 00 20 8a 01 00 a0 54 76 b0 3e 81 05 00 00 0b`.
+Behoben in Build 12: Stufe aus b16, Kadenz über die Bike-Uhr, Startbefehl auf 1717B3C0, Motion-Paket, Strecke aus Tempo.
 
 ---
 

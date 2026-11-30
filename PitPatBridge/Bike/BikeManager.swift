@@ -64,6 +64,9 @@ final class BikeManager: NSObject, ObservableObject {
     private var distanceBase = 0.0
     private var lastRawDistance = 0.0
     private var readings = 0
+    /// False until the bike sends its own distance; until then distance is integrated from speed.
+    private var bikeHasOdometer = false
+    private var lastReadingAt: Date?
 
     override init() {
         super.init()
@@ -139,15 +142,22 @@ final class BikeManager: NSObject, ObservableObject {
         let level = r.level ?? targetResistance
         let newWatts = r.watts ?? Self.estimatedWatts(level: level, cadence: r.cadence,
                                                       factor: UserDefaults.standard.powerFactor)
+        cadence = r.cadence
+        watts = newWatts
+        if let speed = r.speedKmh { speedKmh = speed }
+        let now = Date()
         if let raw = r.distanceKm {
+            bikeHasOdometer = true
             lastRawDistance = raw
             // Odometers run since power-on; a drop means the bike was reset.
             if raw < distanceBase { distanceBase = 0 }
             distanceKm = raw - distanceBase
+        } else if !bikeHasOdometer {
+            // Many bikes send speed but no distance: integrate it (gaps capped, so a stall adds nothing).
+            lastRawDistance += Self.distanceStep(speedKmh: speedKmh, since: lastReadingAt, now: now)
+            distanceKm = max(0, lastRawDistance - distanceBase)
         }
-        cadence = r.cadence
-        watts = newWatts
-        if let speed = r.speedKmh { speedKmh = speed }
+        lastReadingAt = now
         if let reported = r.level {
             resistance = reported
             // The bike reports a level we didn't ask for and we haven't changed it lately:
@@ -161,6 +171,12 @@ final class BikeManager: NSObject, ObservableObject {
         readings += 1
         if readings % 10 == 1 { print("[Bike] Werte: \(r.cadence) rpm, \(newWatts) W, Stufe \(r.level.map(String.init) ?? "–"), \(String(format: "%.1f", speedKmh)) km/h") }
         onTelemetryUpdate?(r.cadence, newWatts, speedKmh, resistance, distanceKm)
+    }
+
+    /// Kilometres covered at `speedKmh` since the previous reading; gaps over 2 s count as 2 s.
+    static func distanceStep(speedKmh: Double, since last: Date?, now: Date) -> Double {
+        guard let last else { return 0 }
+        return speedKmh * min(max(now.timeIntervalSince(last), 0), 2) / 3600
     }
 
     /// Bikes without a power meter: a magnetic brake's torque scales with the level, and
@@ -307,6 +323,8 @@ final class BikeManager: NSObject, ObservableObject {
         timer?.invalidate()
         driver = nil
         peripheral = nil
+        bikeHasOdometer = false
+        lastReadingAt = nil
     }
 }
 

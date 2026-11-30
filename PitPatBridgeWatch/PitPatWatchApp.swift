@@ -103,6 +103,11 @@ struct ReadyView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Health-Zugriff erlauben")
+                // Denied permissions can't be asked again here: say where to switch them on.
+                Text("Puls in Health auf dem iPhone erlauben")
+                    .font(.footnote)
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(.secondary)
             } else {
                 BeatingHeart(bpm: workout.heartRate, size: 30)
                 HStack(alignment: .firstTextBaseline, spacing: 3) {

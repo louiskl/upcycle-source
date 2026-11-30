@@ -39,9 +39,6 @@ final class WatchLink: NSObject, ObservableObject {
     private let healthStore = HKHealthStore()
     /// The watch ran its workout during this ride, so it saves the ride to Health itself.
     private var watchRecordedRide = false
-    private static let shareTypes: Set<HKSampleType> = [
-        HKQuantityType.workoutType(), HKQuantityType(.activeEnergyBurned), HKQuantityType(.distanceCycling),
-    ]
     private var desired = Desired.idle
     private var lastReading = Date.distantPast
     private var lastStartAttempt = Date.distantPast
@@ -97,6 +94,7 @@ final class WatchLink: NSObject, ObservableObject {
     private func setDesired(_ value: Desired) {
         desired = value
         let payload: [String: Any] = ["desired": value.rawValue, "at": Date().timeIntervalSince1970]
+            .merging(HeartZones.message) { a, _ in a }
         try? WCSession.default.updateApplicationContext(payload)
         send(payload)
     }
@@ -104,12 +102,21 @@ final class WatchLink: NSObject, ObservableObject {
     /// Needed once for startWatchApp (the watch app asks for its own HR/workout access).
     func requestHealthAccess(then done: @escaping () -> Void = {}) {
         guard HKHealthStore.isHealthDataAvailable() else { return done() }
-        healthStore.requestAuthorization(toShare: Self.shareTypes, read: []) { [weak self] _, _ in
+        // Everything the watch needs too: one sheet on the iPhone instead of a second one on the watch.
+        healthStore.requestAuthorization(toShare: HealthAccess.share, read: HealthAccess.read) { [weak self] _, _ in
             DispatchQueue.main.async {
+                self?.refreshAgeMaxHeartRate()
                 self?.openWatchApp()
                 done()
             }
         }
+    }
+
+    var healthState: HealthAccess.State { HealthAccess.state(healthStore) }
+
+    /// Stores 220 − age for the heart rate zones (needs the birth date permission).
+    func refreshAgeMaxHeartRate() {
+        if let max = HealthAccess.ageMaxHeartRate(healthStore) { HeartZones.defaults.set(max, forKey: HeartZones.ageMaxKey) }
     }
 
     /// Without a watch workout, the iPhone saves the ride to Apple Health itself: an indoor
@@ -149,7 +156,9 @@ final class WatchLink: NSObject, ObservableObject {
     func sendBikeData(cadence: Int, watts: Int, speedKmh: Double, distanceKm: Double, resistance: Int,
                       step: String?, stepName: String?) {
         var message: [String: Any] = ["cadence": cadence, "watts": watts, "speed": speedKmh,
-                                      "distance": distanceKm, "resistance": resistance, "bikeConnected": true]
+                                      "distance": distanceKm, "resistance": resistance, "bikeConnected": true,
+                                      "units": Units.imperial ? Units.Choice.imperial.rawValue : Units.Choice.metric.rawValue,
+                                      "zones": HeartZones.limits]
         if let step { message["step"] = step }
         if let stepName { message["stepName"] = stepName }
         send(message)

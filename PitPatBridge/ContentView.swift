@@ -36,7 +36,7 @@ struct ContentView: View {
 
     /// Strap wins when both are present: it's the more accurate sensor during hard efforts.
     private var heartRate: Int { heart.isConnected ? heart.bpm : watch.bpm }
-    private var zone: Int { heartRateZone(heartRate) }
+    private var zone: Int { HeartZones.zone(heartRate) }
 
     var body: some View {
         content
