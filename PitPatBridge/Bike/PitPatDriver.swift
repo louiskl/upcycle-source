@@ -72,7 +72,12 @@ final class PitPatDriver: NSObject, BikeDriver {
     }
 
     /// Telemetry is exactly 30 bytes; shorter packets on the same channel are command acks.
-    /// Byte 5 = level, 7-8 = odometer (BE, 0.01 km), 23-24 = speed (BE, 0.1 km/h), 25 = cadence.
+    /// Byte 5 = level, 23-24 = speed (BE, 0.1 km/h), 25 = cadence (verified on hardware).
+    /// No distance: bytes 7-8 were assumed to be an odometer, but on a real S500 they stayed at
+    /// 0-1 for a whole ride. The manager integrates the (verified) speed instead.
+    /// Unverified reading of a stopped bike after a ride (Build 12, 30.11.2026):
+    /// `6a 1c b0 02 16 0c 00 00 00 91 00 06 00 69 00 00 00 a2 00 … 01 e9 43` - BE 8-9 = 145 (seconds?),
+    /// 10-11 = 6 (kcal?), 12-13 = 105 (distance in 10 m?), 16-17 = 162 (crank revolutions?).
     static func parse(_ data: Data) -> BikeReading? {
         guard data.count == 30 else { return nil }
         let b = [UInt8](data)
@@ -81,7 +86,7 @@ final class PitPatDriver: NSObject, BikeDriver {
             watts: nil,
             speedKmh: Double(Int(b[23]) << 8 | Int(b[24])) / 10,
             level: b[5],
-            distanceKm: Double(Int(b[7]) << 8 | Int(b[8])) / 100)
+            distanceKm: nil)
     }
 
     private func write(_ bytes: [UInt8], label: String) {

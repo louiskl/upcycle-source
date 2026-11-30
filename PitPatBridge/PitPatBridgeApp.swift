@@ -15,6 +15,7 @@ struct PitPatBridgeApp: App {
     @StateObject private var watch = WatchLink()
     @StateObject private var runner = ProgramRunner()
     @StateObject private var session = RideSession()
+    @Environment(\.scenePhase) private var scenePhase
 
     /// Everything connects right away, but the ride (recording, watch workout, program) only
     /// starts with "Training starten" - on the iPhone or on the watch.
@@ -71,9 +72,24 @@ struct PitPatBridgeApp: App {
             .preferredColorScheme(.dark)
             .animation(.snappy, value: session.isActive)
             .fullScreenCover(item: $lastRide) { ride in
-                RideSummaryView(ride: ride, store: store) { lastRide = nil }
+                RideSummaryView(ride: ride, store: store) {
+                    lastRide = nil
+                    watch.closeSummary()
+                }
             }
             .onAppear(perform: wire)
+            // The watch warms up (live heart rate) only while the app is in front and no ride
+            // or summary is showing; coming back to the front opens the watch app again.
+            .onChange(of: scenePhase, initial: true) { _, phase in
+                switch phase {
+                case .active where !session.isActive && lastRide == nil && didOnboard:
+                    watch.wantsWarmup = true
+                    watch.openWatchApp()
+                case .background:
+                    watch.wantsWarmup = false
+                default: break
+                }
+            }
             // Store screenshots: no half-finished number transitions in the shot.
             .transaction { if CommandLine.arguments.contains("-storeShots") { $0.disablesAnimations = true } }
         }
@@ -99,6 +115,7 @@ struct PitPatBridgeApp: App {
         guard session.isActive else { return }
         runner.stop()
         watch.endWorkout()
+        watch.wantsWarmup = false
         lastRide = session.end(save: !bike.isDemo)
         if !bike.isDemo, let lastRide { watch.saveToHealth(lastRide) }
         WidgetCenter.shared.reloadAllTimelines()

@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.0-beta-source.7 — 2026-11-30
+
+Source for TestFlight build 13.
+
+- Apple Watch follows the iPhone: the warm-up session (live heart rate before a ride) runs
+  only while the iPhone app is in front on its start screen; it ends when the app goes to the
+  background, after a ride, after 30 s without the iPhone or after 15 minutes. After a ride the
+  watch rests, and its summary closes together with the iPhone's (or after 2 minutes).
+- PitPat: distance is integrated from the bike's speed; bytes 7-8 are not an odometer.
+  106 unit tests.
+
 ## 1.0.0-beta-source.6 — 2026-11-30
 
 Source for TestFlight build 12.

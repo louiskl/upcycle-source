@@ -123,3 +123,30 @@ struct WatchRideRulesTests {
         #expect(WatchRideRules.idleSince(now - 5, rideStart: start, now: now) == nil)
     }
 }
+
+struct WatchWarmupRulesTests {
+    private let t0 = Date(timeIntervalSince1970: 1_000_000)
+
+    @Test func warmupFollowsTheIPhone() {
+        // iPhone on its start screen, talking: keep warming up.
+        #expect(!WatchRideRules.endsWarmup(started: t0, phoneWants: true, lastContact: t0.addingTimeInterval(58), now: t0.addingTimeInterval(60)))
+        // Ride over / app in the background: stop at once.
+        #expect(WatchRideRules.endsWarmup(started: t0, phoneWants: false, lastContact: t0.addingTimeInterval(59), now: t0.addingTimeInterval(60)))
+        // iPhone app closed: stop after 30 s of silence.
+        #expect(WatchRideRules.endsWarmup(started: t0, phoneWants: true, lastContact: t0.addingTimeInterval(10), now: t0.addingTimeInterval(45)))
+        // Never longer than 15 minutes, even with the iPhone in front.
+        #expect(WatchRideRules.endsWarmup(started: t0, phoneWants: true, lastContact: t0.addingTimeInterval(901), now: t0.addingTimeInterval(902)))
+    }
+
+    /// Just launched by the iPhone: no message yet, but that's not "silence".
+    @Test func freshWarmupIsNotSilence() {
+        #expect(!WatchRideRules.endsWarmup(started: t0, phoneWants: nil, lastContact: .distantPast, now: t0.addingTimeInterval(5)))
+    }
+
+    @Test func openingTheWatchAppWarmsUpOnlyOnRequest() {
+        #expect(WatchRideRules.startsWarmupOnOpen(phoneWants: true, lastContact: t0, now: t0.addingTimeInterval(3)))
+        #expect(!WatchRideRules.startsWarmupOnOpen(phoneWants: false, lastContact: t0, now: t0.addingTimeInterval(3)))
+        #expect(!WatchRideRules.startsWarmupOnOpen(phoneWants: nil, lastContact: t0, now: t0.addingTimeInterval(3)))
+        #expect(!WatchRideRules.startsWarmupOnOpen(phoneWants: true, lastContact: t0, now: t0.addingTimeInterval(60)))
+    }
+}

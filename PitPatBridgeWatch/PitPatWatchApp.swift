@@ -20,11 +20,9 @@ final class AppDelegate: NSObject, WKApplicationDelegate {
         workout.recoverActiveWorkout()
     }
 
-    /// Back in front (opened by hand, wrist raised after a failed start): make sure heart
-    /// rate is being measured - sessions can only be started while the app is active.
+    /// Back in front (opened by hand, wrist raised): measure only if the iPhone wants it.
     func applicationDidBecomeActive() {
-        // Looking at the summary after a ride isn't a wish for a new measurement.
-        if workout.summary == nil { workout.prepare() }
+        workout.appBecameActive()
     }
 }
 
@@ -68,7 +66,7 @@ struct RootView: View {
     var body: some View {
         Group {
             if let summary = workout.summary {
-                SummaryView(summary: summary) { workout.summary = nil }
+                SummaryView(summary: summary) { workout.closeSummary() }
             } else if workout.isActive {
                 WorkoutPager(workout: workout)
             } else {
@@ -98,7 +96,7 @@ struct ReadyView: View {
                     Image(systemName: "heart.slash.fill")
                         .font(.system(size: 40, weight: .bold))
                         .foregroundStyle(WTheme.heart)
-                        .frame(width: 96, height: 96)
+                        .frame(width: 76, height: 76)
                         .background(WTheme.heart.opacity(0.15), in: Circle())
                 }
                 .buttonStyle(.plain)
@@ -107,6 +105,19 @@ struct ReadyView: View {
                 Text("Puls in Health auf dem iPhone erlauben")
                     .font(.footnote)
                     .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .foregroundStyle(.secondary)
+            } else if workout.phase == .idle {
+                // Resting between rides: no session, nothing measured.
+                Image(systemName: "figure.indoor.cycle")
+                    .font(.system(size: 40, weight: .bold))
+                    .foregroundStyle(WTheme.accent)
+                    .frame(width: 76, height: 76)
+                    .background(WTheme.accent.opacity(0.15), in: Circle())
+                Text("Starte deine Fahrt auf dem iPhone")
+                    .font(.footnote)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
                     .foregroundStyle(.secondary)
             } else {
                 BeatingHeart(bpm: workout.heartRate, size: 30)

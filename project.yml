@@ -2,7 +2,7 @@ name: PitPatBridge
 settings:
   base:
     MARKETING_VERSION: "1.0"
-    CURRENT_PROJECT_VERSION: "12"
+    CURRENT_PROJECT_VERSION: "13"
     # Localization: German source, String Catalogs (Localizable/InfoPlist.xcstrings per target).
     SWIFT_EMIT_LOC_STRINGS: YES
     LOCALIZATION_PREFERS_STRING_CATALOGS: YES

@@ -29,4 +29,26 @@ enum WatchRideRules {
         guard let rideStart, date > rideStart, now.timeIntervalSince(date) > 30 else { return nil }
         return date
     }
+
+    // MARK: - Warm-up and summary: the watch follows the iPhone
+
+    /// Warm-up = a hidden session only for live heart rate on the iPhone's start screen.
+    /// watchOS shows it as a running workout, so it never outlives its purpose.
+    static let warmupMax: TimeInterval = 15 * 60
+    /// iPhone silent this long (app closed, out of range) → no one needs the warm-up.
+    static let warmupPhoneSilence: TimeInterval = 30
+    /// The watch's ride summary closes by itself after this long.
+    static let summaryMax: TimeInterval = 120
+
+    /// `phoneWants`: the iPhone's latest wish (nil = never said, e.g. watch opened by hand).
+    static func endsWarmup(started: Date, phoneWants: Bool?, lastContact: Date, now: Date) -> Bool {
+        if now.timeIntervalSince(started) > warmupMax { return true }
+        if phoneWants == false { return true }
+        return now.timeIntervalSince(max(lastContact, started)) > warmupPhoneSilence
+    }
+
+    /// Opening the watch app by hand starts a warm-up only while the iPhone asks for one.
+    static func startsWarmupOnOpen(phoneWants: Bool?, lastContact: Date, now: Date) -> Bool {
+        phoneWants == true && now.timeIntervalSince(lastContact) < 10
+    }
 }

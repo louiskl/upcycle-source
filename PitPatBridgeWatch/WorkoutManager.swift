@@ -77,6 +77,11 @@ final class WorkoutManager: NSObject, ObservableObject {
     private var warnedBikeLost = false
     private var hrCount = 0
     private var warmupStart = Date()
+    /// The iPhone's latest warm-up wish (true while its app is open on the start screen).
+    private var phoneWantsWarmup: Bool?
+    private var summaryShownAt: Date?
+    /// The iPhone closed its summary before ours appeared: don't show ours at all.
+    private var phoneClosedSummary = false
     /// beginCollection failed (no Health access yet) - restart once access is there.
     private var collectFailed = false
     private var restartWarmup = false
@@ -134,9 +139,30 @@ final class WorkoutManager: NSObject, ObservableObject {
 
     // MARK: - Controls
 
-    /// App opened (by the iPhone or by hand): start the warm-up so heart rate flows at once.
+    /// The iPhone opened the app (its start screen wants live heart rate): start the warm-up.
     func prepare(with config: HKWorkoutConfiguration? = nil) {
         if phase == .idle, !healthDenied { startSession(ride: false) } else { reportState() }
+    }
+
+    /// Opened by hand or wrist raised: warm up only if the iPhone is on its start screen.
+    /// After a ride the watch rests until the iPhone app comes to the front again.
+    func appBecameActive() {
+        guard summary == nil else { return }
+        if WatchRideRules.startsWarmupOnOpen(phoneWants: phoneWantsWarmup, lastContact: lastPhoneMessage, now: Date()) {
+            prepare()
+        } else {
+            reportState()
+        }
+    }
+
+    /// The iPhone closed its ride summary: close ours too.
+    func closeSummary() {
+        if summary != nil {
+            summary = nil
+            summaryShownAt = nil
+        } else if phase == .idle {
+            phoneClosedSummary = true
+        }
     }
 
     /// "Training starten": the running warm-up session *becomes* the ride. Starting a new
@@ -150,6 +176,7 @@ final class WorkoutManager: NSObject, ObservableObject {
             let now = Date()
             phase = .ride
             rideStart = now
+            phoneClosedSummary = false
             resetStats()
             kcalBaseline = kcalTotal
             builder.addWorkoutEvents([
@@ -227,7 +254,7 @@ final class WorkoutManager: NSObject, ObservableObject {
             self.builder = builder
             phase = ride ? .ride : .warmup
             rideStart = ride ? Date() : nil
-            if !ride { warmupStart = Date() }
+            if !ride { warmupStart = Date() } else { phoneClosedSummary = false }
             if ride { resetStats() }
             kcalTotal = 0; kcalBaseline = 0
             let now = Date()
@@ -266,11 +293,18 @@ final class WorkoutManager: NSObject, ObservableObject {
         if collectFailed || healthDenied { checkAuthorization() }
         // Diagnostics for the iPhone's Diagnose sheet.
         send(["diag": "phase=\(phase) state=\(state.rawValue) hr=\(heartRate) n=\(hrCount) denied=\(healthDenied) \(lastError)"])
-        // Warm-up is only for live heart rate on the start screen: no ride within 5 min → stop,
+        // Warm-up is only for live heart rate on the iPhone's start screen: when the iPhone no
+        // longer wants it (ride over, app in the background or closed) or after 15 min, stop -
         // so the watch doesn't show a workout (and keep the app in front) that isn't one.
-        // "Training starten" on the iPhone opens it again.
-        if phase == .warmup, Date().timeIntervalSince(warmupStart) > 300 {
+        if phase == .warmup, !ending,
+           WatchRideRules.endsWarmup(started: warmupStart, phoneWants: phoneWantsWarmup,
+                                     lastContact: lastPhoneMessage, now: Date()) {
+            ending = true
             session?.end()
+        }
+        if let shown = summaryShownAt, Date().timeIntervalSince(shown) > WatchRideRules.summaryMax {
+            summary = nil
+            summaryShownAt = nil
         }
         if phase == .ride, WatchRideRules.isAbandoned(lastContact: lastPhoneMessage, rideStart: rideStart, now: Date()) {
             lastError = "ended: iPhone silent"
@@ -437,6 +471,11 @@ extension WorkoutManager: HKWorkoutSessionDelegate {
     }
 
     private func finish(_ workout: HKWorkout?) {
+        if phoneClosedSummary {
+            phoneClosedSummary = false
+            return
+        }
+        summaryShownAt = Date()
         summary = Summary(
             duration: workout?.duration ?? 0,
             kcal: activeKcal,
@@ -512,6 +551,8 @@ extension WorkoutManager: WCSessionDelegate {
             self.phoneAlive = true
             if let connected = message["bikeConnected"] as? Bool { self.bikeConnected = connected }
             HeartZones.adopt(message)
+            if let wants = message["warmup"] as? Bool { self.phoneWantsWarmup = wants }
+            if message["closeSummary"] != nil { self.closeSummary() }
             // The iPhone decides (its setting or region), so watch and iPhone always agree.
             if let units = message["units"] as? String, units != Units.defaults.string(forKey: Units.key) {
                 Units.defaults.set(units, forKey: Units.key)

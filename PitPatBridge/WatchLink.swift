@@ -64,7 +64,23 @@ final class WatchLink: NSObject, ObservableObject {
             openWatchApp()
         }
         // Heartbeat: lets the watch know the iPhone (and bike) are alive even when idle.
-        send(["bikeConnected": isBikeConnected(), "desired": desired.rawValue])
+        sendHeartbeat()
+    }
+
+    private func sendHeartbeat() {
+        send(["bikeConnected": isBikeConnected(), "desired": desired.rawValue, "warmup": wantsWarmup])
+    }
+
+    /// True while the app is in front on its start screen: only then does the watch warm up
+    /// (live heart rate before the ride). False after a ride and in the background, so the
+    /// watch rests instead of showing a workout that isn't one.
+    var wantsWarmup = false {
+        didSet { if wantsWarmup != oldValue { sendHeartbeat() } }
+    }
+
+    /// The rider closed the ride summary: the watch closes its summary too.
+    func closeSummary() {
+        send(["closeSummary": true])
     }
 
     /// Opens the watch app in a prepared workout. Only works while the watch is worn and

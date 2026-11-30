@@ -22,7 +22,7 @@ struct PitPatTests {
 
     @Test func parsesTelemetry() {
         let r = PitPatDriver.parse(packet())
-        #expect(r == BikeReading(cadence: 85, watts: nil, speedKmh: 23.4, level: 12, distanceKm: 1.23))
+        #expect(r == BikeReading(cadence: 85, watts: nil, speedKmh: 23.4, level: 12, distanceKm: nil))
     }
 
     @Test func ignoresAcksAndShortPackets() {
