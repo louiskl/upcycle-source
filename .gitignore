@@ -21,3 +21,4 @@ node_modules/
 
 # Internal agent instructions (never publish)
 CLAUDE.md
+AGENTS.md
