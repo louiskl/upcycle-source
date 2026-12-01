@@ -9,7 +9,7 @@ import Foundation
 /// Spec: docs/protocols/schwinn.md (layout verified against the console by ha-schwinn-bike, MIT).
 final class Schwinn170Driver: SerialBikeDriver, BikeDriver {
     static let displayName = "Schwinn 170/270"
-    static let isBeta = true
+    static let isBeta = false   // confirmed by a tester on a Schwinn 170 (30.11.2026)
 
     // 1717B3C0 is the control characteristic; 5EC4E520 is a running counter, only a fallback.
     override class var gatt: GATT {

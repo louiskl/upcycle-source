@@ -40,6 +40,9 @@ final class WatchLink: NSObject, ObservableObject {
     /// The watch ran its workout during this ride, so it saves the ride to Health itself.
     private var watchRecordedRide = false
     private var desired = Desired.idle
+    /// When `desired` was last set. Never at launch: a ride started on the watch alone must
+    /// not be ended just because the iPhone app opens.
+    private var desiredAt = Date.distantPast
     private var lastReading = Date.distantPast
     private var lastStartAttempt = Date.distantPast
     private var timer: Timer?
@@ -68,7 +71,8 @@ final class WatchLink: NSObject, ObservableObject {
     }
 
     private func sendHeartbeat() {
-        send(["bikeConnected": isBikeConnected(), "desired": desired.rawValue, "warmup": wantsWarmup])
+        send(WatchRideRules.heartbeat(desired: desired.rawValue, desiredAt: desiredAt,
+                                      bikeConnected: isBikeConnected(), warmup: wantsWarmup))
     }
 
     /// True while the app is in front on its start screen: only then does the watch warm up
@@ -109,10 +113,16 @@ final class WatchLink: NSObject, ObservableObject {
 
     private func setDesired(_ value: Desired) {
         desired = value
-        let payload: [String: Any] = ["desired": value.rawValue, "at": Date().timeIntervalSince1970]
+        desiredAt = Date()
+        let payload: [String: Any] = ["desired": value.rawValue, "at": desiredAt.timeIntervalSince1970]
             .merging(HeartZones.message) { a, _ in a }
         try? WCSession.default.updateApplicationContext(payload)
         send(payload)
+        // "Ride over" also goes into the queued transfer: watchOS delivers it even when the
+        // watch app is in the background and the context update is held back.
+        if value == .idle, WCSession.default.activationState == .activated, WCSession.default.isPaired {
+            WCSession.default.transferUserInfo(payload)
+        }
     }
 
     /// Needed once for startWatchApp (the watch app asks for its own HR/workout access).

@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.0-beta-source.9 — 2026-12-01
+
+Source for TestFlight build 15.
+
+- Apple Watch ends with the iPhone: the iPhone's heartbeat (every 2 s) now repeats "ride over" with the time it was
+  said, and the end is also queued with `transferUserInfo`. Before, the heartbeat carried no time and the watch
+  ignored it, so a lost end message left the watch riding (tester report on a Schwinn 170).
+- Only heartbeats from an iPhone that is in a ride keep the watch workout alive: after the iPhone app was closed and
+  reopened mid-ride, the watch ends the workout after 10 minutes.
+- Schwinn 170/270 no longer marked beta (confirmed by a tester). The cycling-app hint says the bridge may show up as
+  "Upcycle Bike" or under the iPhone's name. 112 unit tests.
+
 ## 1.0.0-beta-source.8 — 2026-11-30
 
 Source for TestFlight build 14.

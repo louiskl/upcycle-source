@@ -88,7 +88,7 @@ struct BridgeInfoView: View {
     private let steps: [LocalizedStringKey] = [
         "Upcycle offen lassen, Bike verbunden.",
         "Rad-App öffnen, z. B. auf iPad, Mac oder Apple TV.",
-        "In der App nach einem Smart-Trainer suchen und „Upcycle Bike“ wählen – für Leistung, Trittfrequenz, Steuerung und Puls.",
+        "In der App nach einem Smart-Trainer suchen und Upcycle wählen – je nach App als „Upcycle Bike“ oder unter dem Namen deines iPhones. Für Leistung, Trittfrequenz, Steuerung und Puls.",
         "Losfahren. Die App regelt jetzt den Widerstand, z. B. am Berg.",
     ]
 
@@ -104,7 +104,7 @@ struct BridgeInfoView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(ftms.subscriberCount > 0 ? "Rad-App verbunden" : "Wartet auf eine Rad-App")
                             .font(.system(size: 17, weight: .semibold))
-                        Text("Sichtbar als „Upcycle Bike“").font(.caption).foregroundStyle(Theme.dim)
+                        Text("Sichtbar als „Upcycle Bike“ oder unter dem Namen deines iPhones").font(.caption).foregroundStyle(Theme.dim)
                     }
                 }
             } footer: {

@@ -127,6 +127,36 @@ struct WatchRideRulesTests {
 struct WatchWarmupRulesTests {
     private let t0 = Date(timeIntervalSince1970: 1_000_000)
 
+    /// Tester report 30.11.: ride ended on the iPhone, watch kept riding. The heartbeat now
+    /// repeats "ride over" with its time, so the watch ends at the next contact.
+    @Test func heartbeatRepeatsTheEndWithItsTime() {
+        let end = t0.addingTimeInterval(1_500)
+        let beat = WatchRideRules.heartbeat(desired: "idle", desiredAt: end, bikeConnected: true, warmup: false)
+        #expect(beat["desired"] as? String == "idle")
+        let at = Date(timeIntervalSince1970: beat["at"] as! TimeInterval)
+        #expect(WatchRideRules.acceptsEnd(sentAt: at, rideStart: t0))
+        // Arriving 90 s late: the stretch since the end is a pause, not riding.
+        #expect(WatchRideRules.idleSince(at, rideStart: t0, now: end.addingTimeInterval(90)) == end)
+        // Never-said end (app just launched) doesn't end a ride started on the watch.
+        let fresh = WatchRideRules.heartbeat(desired: "idle", desiredAt: .distantPast, bikeConnected: false, warmup: false)
+        #expect(!WatchRideRules.acceptsEnd(sentAt: Date(timeIntervalSince1970: fresh["at"] as! TimeInterval), rideStart: t0))
+        // "running"/"paused" are not repeated: they'd undo a pause made on the watch.
+        #expect(WatchRideRules.heartbeat(desired: "running", desiredAt: end, bikeConnected: true, warmup: false)["desired"] == nil)
+        #expect(WatchRideRules.heartbeat(desired: "paused", desiredAt: end, bikeConnected: true, warmup: false)["at"] == nil)
+    }
+
+    /// iPhone app closed mid-ride and reopened: it talks again but isn't riding, so it must
+    /// not keep the watch workout alive. Bike data alone (sent outside rides too) doesn't count.
+    @Test func onlyAnIPhoneInARideKeepsTheWatchRiding() {
+        let riding = WatchRideRules.heartbeat(desired: "running", desiredAt: t0, bikeConnected: true, warmup: false)
+        let paused = WatchRideRules.heartbeat(desired: "paused", desiredAt: t0, bikeConnected: true, warmup: false)
+        let reopened = WatchRideRules.heartbeat(desired: "idle", desiredAt: .distantPast, bikeConnected: true, warmup: true)
+        #expect(WatchRideRules.isRideContact(riding))
+        #expect(WatchRideRules.isRideContact(paused))
+        #expect(!WatchRideRules.isRideContact(reopened))
+        #expect(!WatchRideRules.isRideContact(["watts": 150, "cadence": 80, "bikeConnected": true]))
+    }
+
     @Test func warmupFollowsTheIPhone() {
         // iPhone on its start screen, talking: keep warming up.
         #expect(!WatchRideRules.endsWarmup(started: t0, phoneWants: true, lastContact: t0.addingTimeInterval(58), now: t0.addingTimeInterval(60)))

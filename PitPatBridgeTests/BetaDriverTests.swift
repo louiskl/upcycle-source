@@ -403,8 +403,10 @@ struct DriverRegistryTests {
         // FTMS after every specific protocol; only bare power meters and cadence sensors follow.
         #expect(BikeDrivers.all.suffix(3).map { $0.displayName } ==
                 [FTMSDriver.displayName, CyclingPowerDriver.displayName, CadenceSensorDriver.displayName])
-        // Everything except the hardware-verified PitPat and standard FTMS drivers is beta.
-        #expect(BikeDrivers.all.filter { !$0.isBeta }.map { $0.displayName } == [PitPatDriver.displayName, FTMSDriver.displayName])
+        // Everything except the hardware-verified drivers (PitPat, standard FTMS, Schwinn 170/270
+        // confirmed by a tester on 30.11.2026) is beta.
+        #expect(Set(BikeDrivers.all.filter { !$0.isBeta }.map { $0.displayName }) ==
+                [PitPatDriver.displayName, FTMSDriver.displayName, Schwinn170Driver.displayName])
     }
 
     @Test func unknownFitnessDevices() {

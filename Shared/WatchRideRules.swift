@@ -30,6 +30,27 @@ enum WatchRideRules {
         return date
     }
 
+    /// The iPhone's heartbeat (every 2 s). It repeats the last "ride over" together with the
+    /// time it was said: the one-off end message can be late or lost while the watch app is in
+    /// the background, and without a time the watch ignores it - so the watch kept riding while
+    /// the heartbeat kept it from ever counting the iPhone as gone (tester report 30.11.2026).
+    /// Only "idle" is repeated: an old "running" must not undo a pause made on the watch.
+    static func heartbeat(desired: String, desiredAt: Date, bikeConnected: Bool, warmup: Bool) -> [String: Any] {
+        var m: [String: Any] = ["bikeConnected": bikeConnected, "warmup": warmup]
+        if desired == "idle" {
+            m["desired"] = desired
+            m["at"] = desiredAt.timeIntervalSince1970
+        }
+        return m
+    }
+
+    /// A heartbeat from an iPhone that is in a ride (running or paused). Only these keep a
+    /// ride alive: after the iPhone app was closed and reopened mid-ride, its heartbeat says
+    /// "idle" and the watch ends the ride after `abandonAfter` instead of running for hours.
+    static func isRideContact(_ message: [String: Any]) -> Bool {
+        message["warmup"] != nil && message["desired"] as? String != "idle"
+    }
+
     // MARK: - Warm-up and summary: the watch follows the iPhone
 
     /// Warm-up = a hidden session only for live heart rate on the iPhone's start screen.

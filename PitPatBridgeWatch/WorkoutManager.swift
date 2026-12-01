@@ -70,6 +70,9 @@ final class WorkoutManager: NSObject, ObservableObject {
     private var lastZone = 0
     private var lastStepName: String?
     private var lastPhoneMessage = Date.distantPast
+    /// Last sign that the iPhone is still in a ride. An iPhone app that was closed mid-ride and
+    /// reopened talks again but isn't riding - that must not keep this workout alive forever.
+    private var lastRideContact = Date.distantPast
     /// When this ride (not the warm-up) began: decides which "ride over" wishes count.
     private var rideStart: Date?
     /// end() was asked for and is on its way (the pause event is written first).
@@ -212,6 +215,7 @@ final class WorkoutManager: NSObject, ObservableObject {
                 self.phase = isRide ? .ride : .warmup
                 self.rideStart = isRide ? (builder.startDate ?? Date()) : nil
                 self.lastPhoneMessage = Date()   // give the iPhone a fresh 10 minutes
+                self.lastRideContact = Date()
                 if isRide { self.reportState() } else { recovered.end() }
             }
         }
@@ -306,9 +310,9 @@ final class WorkoutManager: NSObject, ObservableObject {
             summary = nil
             summaryShownAt = nil
         }
-        if phase == .ride, WatchRideRules.isAbandoned(lastContact: lastPhoneMessage, rideStart: rideStart, now: Date()) {
+        if phase == .ride, WatchRideRules.isAbandoned(lastContact: lastRideContact, rideStart: rideStart, now: Date()) {
             lastError = "ended: iPhone silent"
-            end(idleSince: lastPhoneMessage)
+            end(idleSince: lastRideContact)
             return
         }
         guard isActive, state == .running else { return }
@@ -545,9 +549,15 @@ extension WorkoutManager: WCSessionDelegate {
         }
     }
 
+    /// Queued "ride over" from the iPhone (arrives even while this app is in the background).
+    func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any]) {
+        DispatchQueue.main.async { self.applyDesired(userInfo) }
+    }
+
     func session(_ session: WCSession, didReceiveMessage message: [String: Any]) {
         DispatchQueue.main.async {
             self.lastPhoneMessage = Date()
+            if WatchRideRules.isRideContact(message) { self.lastRideContact = Date() }
             self.phoneAlive = true
             if let connected = message["bikeConnected"] as? Bool { self.bikeConnected = connected }
             HeartZones.adopt(message)

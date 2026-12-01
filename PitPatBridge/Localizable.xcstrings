@@ -7949,42 +7949,42 @@
         }
       }
     },
-    "In der App nach einem Smart-Trainer suchen und „Upcycle Bike“ wählen – für Leistung, Trittfrequenz, Steuerung und Puls." : {
+    "In der App nach einem Smart-Trainer suchen und Upcycle wählen – je nach App als „Upcycle Bike“ oder unter dem Namen deines iPhones. Für Leistung, Trittfrequenz, Steuerung und Puls." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Search for a smart trainer in the app and pick “Upcycle Bike” – for power, cadence, control and heart rate."
+            "value" : "Search for a smart trainer in the app and pick Upcycle – shown as “Upcycle Bike” or as your iPhone’s name, depending on the app. For power, cadence, control and heart rate."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Busca un rodillo inteligente en la app y elige «Upcycle Bike» para potencia, cadencia, control y pulso."
+            "value" : "Busca un rodillo inteligente en la app y elige Upcycle: aparece como «Upcycle Bike» o con el nombre de tu iPhone, según la app. Para potencia, cadencia, control y pulso."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cherchez un home trainer connecté dans l’app et choisissez « Upcycle Bike » – pour puissance, cadence, contrôle et fréquence cardiaque."
+            "value" : "Cherchez un home trainer connecté dans l’app et choisissez Upcycle – affiché « Upcycle Bike » ou sous le nom de votre iPhone, selon l’app. Pour puissance, cadence, contrôle et fréquence cardiaque."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cerca un rullo smart nell’app e scegli «Upcycle Bike» per potenza, cadenza, controllo e battito."
+            "value" : "Cerca un rullo smart nell’app e scegli Upcycle: appare come «Upcycle Bike» o con il nome del tuo iPhone, a seconda dell’app. Per potenza, cadenza, controllo e battito."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zoek in de app naar een smart trainer en kies ‘Upcycle Bike’ – voor vermogen, cadans, besturing en hartslag."
+            "value" : "Zoek in de app naar een smart trainer en kies Upcycle – te zien als ‘Upcycle Bike’ of met de naam van je iPhone, afhankelijk van de app. Voor vermogen, cadans, besturing en hartslag."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wyszukaj w aplikacji trenażer smart i wybierz „Upcycle Bike” – dla mocy, kadencji, sterowania i tętna."
+            "value" : "Wyszukaj w aplikacji trenażer smart i wybierz Upcycle – widoczny jako „Upcycle Bike” lub pod nazwą Twojego iPhone’a, zależnie od aplikacji. Dla mocy, kadencji, sterowania i tętna."
           }
         }
       }
@@ -12181,42 +12181,42 @@
         }
       }
     },
-    "Sichtbar als „Upcycle Bike“" : {
+    "Sichtbar als „Upcycle Bike“ oder unter dem Namen deines iPhones" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shows up as “Upcycle Bike”"
+            "value" : "Shows up as “Upcycle Bike” or as your iPhone’s name"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aparece como «Upcycle Bike»"
+            "value" : "Aparece como «Upcycle Bike» o con el nombre de tu iPhone"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Visible sous « Upcycle Bike »"
+            "value" : "Visible sous « Upcycle Bike » ou sous le nom de votre iPhone"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Visibile come «Upcycle Bike»"
+            "value" : "Visibile come «Upcycle Bike» o con il nome del tuo iPhone"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zichtbaar als ‘Upcycle Bike’"
+            "value" : "Zichtbaar als ‘Upcycle Bike’ of met de naam van je iPhone"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Widoczny jako „Upcycle Bike”"
+            "value" : "Widoczny jako „Upcycle Bike” lub pod nazwą Twojego iPhone’a"
           }
         }
       }
