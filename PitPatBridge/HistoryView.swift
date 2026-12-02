@@ -155,10 +155,10 @@ private struct RideRow: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
             HStack(spacing: 12) {
-                Label(ProgramRunner.format(ride.duration), systemImage: "clock")
-                Label { Text(verbatim: "\(Units.distanceText(ride.distanceKm, digits: 1)) \(Units.distanceUnit)") } icon: { Image(systemName: "map") }
-                Label("\(ride.avgWatts) W", systemImage: "bolt.fill")
-                if ride.avgHeartRate > 0 { Label("\(ride.avgHeartRate)", systemImage: "heart.fill") }
+                Label { Text(ProgramRunner.format(ride.duration)) } icon: { Glyph("clock", size: 13) }
+                Label { Text(verbatim: "\(Units.distanceText(ride.distanceKm, digits: 1)) \(Units.distanceUnit)") } icon: { Glyph("map", size: 13) }
+                Label("\(ride.avgWatts) W", glyph: "bolt.fill", size: 13)
+                if ride.avgHeartRate > 0 { Label("\(ride.avgHeartRate)", glyph: "heart.fill", size: 13) }
             }
             .labelStyle(TightLabel())
             .font(.caption)
@@ -295,7 +295,7 @@ private struct MetricChart: View {
             }
         }
         .padding(14)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: UC.Radius.md, style: .continuous))
     }
 }
 
@@ -352,7 +352,7 @@ struct StravaButton: View {
     }
 
     private func label(_ text: Text, _ icon: String) -> some View {
-        Label { text } icon: { Image(systemName: icon) }
+        Label { text } icon: { Glyph(icon, size: 18) }
             .font(Theme.label(16)).foregroundStyle(.white)
             .frame(maxWidth: .infinity).padding(.vertical, 16)
             .background(Self.orange, in: Capsule())

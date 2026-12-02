@@ -190,6 +190,11 @@ final class WatchLink: NSObject, ObservableObject {
         send(message)
     }
 
+    /// A milestone / split banner for the watch (it shows it and taps the wrist).
+    func sendBanner(_ b: RideMilestones.Banner) {
+        send(["banner": ["title": b.title, "subtitle": b.subtitle, "trailing": b.trailing, "badge": b.badge ?? ""]])
+    }
+
     private func send(_ message: [String: Any]) {
         guard WCSession.default.activationState == .activated, WCSession.default.isReachable else { return }
         WCSession.default.sendMessage(message, replyHandler: nil, errorHandler: nil)
@@ -200,8 +205,12 @@ final class WatchLink: NSObject, ObservableObject {
     private func handleWatchState(_ payload: [String: Any], canAct: Bool) {
         guard let raw = payload["state"] as? String, let state = WatchState(rawValue: raw) else { return }
         let at = payload["at"] as? TimeInterval ?? Date().timeIntervalSince1970
+        // An "ended" older than the iPhone's latest wish belongs to an earlier ride (e.g. the
+        // watch gave up on a ride that was then picked up again on the iPhone).
         let fresh = Date().timeIntervalSince1970 - at < 30
+            && !(state == .ended && desired != .idle && at < desiredAt.timeIntervalSince1970)
         let changed = state != watchState
+        if changed { EventLog.add("Watch: \(raw)") }
         watchState = state
         if state == .running, desired == .running { watchRecordedRide = true }
         if changed, canAct, fresh { onWatchStateChange?(state) }
@@ -238,6 +247,11 @@ extension WatchLink: WCSessionDelegate {
 
     func session(_ session: WCSession, didReceiveApplicationContext context: [String: Any]) {
         DispatchQueue.main.async { self.handleWatchState(context, canAct: true) }
+    }
+
+    /// Watch settings changed on the watch (see `WatchSettings`).
+    func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any]) {
+        DispatchQueue.main.async { WatchSettings.adopt(userInfo) }
     }
 
     func session(_ session: WCSession, didReceiveMessage message: [String: Any]) {

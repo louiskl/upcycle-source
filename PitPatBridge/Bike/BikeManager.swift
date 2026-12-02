@@ -62,6 +62,8 @@ final class BikeManager: NSObject, ObservableObject {
     private var timer: Timer?
     private var lastTargetChange = Date.distantPast
     private var distanceBase = 0.0
+    private var distanceCarry = 0.0
+    private var baseOnFirstOdometer = false
     private var lastRawDistance = 0.0
     private var readings = 0
     /// False until the bike sends its own distance; until then distance is integrated from speed.
@@ -78,10 +80,14 @@ final class BikeManager: NSObject, ObservableObject {
     // MARK: - Ride / resistance API
 
     /// "Training starten": ride time and distance count from zero from here on.
-    func startSession() {
+    /// `carryKm`: distance already ridden (a ride picked up after iOS closed the app).
+    func startSession(carryKm: Double = 0) {
         elapsedSeconds = 0
         distanceBase = lastRawDistance
-        distanceKm = 0
+        distanceCarry = carryKm
+        distanceKm = carryKm
+        // Not connected yet (resume right at launch): the odometer counts from its first reading.
+        baseOnFirstOdometer = !isConnected
     }
 
     /// Sets the TARGET immediately. Target and reported level are kept apart on purpose: a
@@ -158,13 +164,14 @@ final class BikeManager: NSObject, ObservableObject {
         if let raw = r.distanceKm {
             bikeHasOdometer = true
             lastRawDistance = raw
+            if baseOnFirstOdometer { distanceBase = raw; baseOnFirstOdometer = false }
             // Odometers run since power-on; a drop means the bike was reset.
             if raw < distanceBase { distanceBase = 0 }
-            distanceKm = raw - distanceBase
+            distanceKm = distanceCarry + raw - distanceBase
         } else if !bikeHasOdometer {
             // Many bikes send speed but no distance: integrate it (gaps capped, so a stall adds nothing).
             lastRawDistance += Self.distanceStep(speedKmh: speedKmh, since: lastReadingAt, now: now)
-            distanceKm = max(0, lastRawDistance - distanceBase)
+            distanceKm = distanceCarry + max(0, lastRawDistance - distanceBase)
         }
         lastReadingAt = now
         if let reported = r.level {
@@ -382,12 +389,14 @@ extension BikeManager: CBCentralManagerDelegate {
 
     func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {
         print("[Bike] verbunden mit \(peripheral.name ?? "?"), suche Dienste")
+        EventLog.add("Bike verbunden: \(peripheral.name ?? "?")")
         statusText = String(localized: "Suche Dienste…")
         driver?.start()
     }
 
     func centralManager(_ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral, error: Error?) {
         print("[Bike] getrennt: \(peripheral.name ?? "?") \(error?.localizedDescription ?? "")")
+        EventLog.add("Bike getrennt: \(error?.localizedDescription ?? "ohne Fehler")")
         reset()
         statusText = String(localized: "Verbindung verloren, suche erneut…")
         startScan()

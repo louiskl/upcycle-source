@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.0.0-beta-source.10 — 2026-12-02
+
+Source for TestFlight build 16 (version 1.0.1 work).
+
+- Medals: 29 achievements computed from the saved rides (also retroactive), an Awards tab, the medal shown in the
+  ride summary. Weekly goal and streak on the start tab; Winter Challenge (20 rides, 14 Dec 2026 – 6 Jan 2027) with
+  its own page, deep link `upcycle://challenge` and a time-limited Pro price as reward (second non-consumable).
+- During a ride: split per km/mile with trend, milestones every 5 km and every 10 min, km-medal hints – on iPhone
+  and Apple Watch, can be switched off.
+- Apple Watch settings (haptics, crown, first page), synced with the iPhone.
+- A ride iOS closed mid-way is backed up every 30 s and can be continued at launch; event log for problem reports.
+- New look: brand tokens (Barlow Condensed numbers, OFL), own icon set instead of SF Symbols on the main screens,
+  calmer ride screen, gamified onboarding (goal + level questions, weekly goal, setup progress).
+- Deployment target iOS 17 / watchOS 10. 133 unit tests.
+
 ## 1.0.0-beta-source.9 — 2026-12-01
 
 Source for TestFlight build 15.

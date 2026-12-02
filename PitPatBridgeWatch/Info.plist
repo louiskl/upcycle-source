@@ -26,6 +26,12 @@
 	<string>Dein Puls wird live gemessen und an Upcycle auf dem iPhone gesendet.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Die Fahrt wird als Indoor-Radtraining in Health gespeichert.</string>
+	<key>UIAppFonts</key>
+	<array>
+		<string>BarlowCondensed-SemiBold.ttf</string>
+		<string>BarlowCondensed-Bold.ttf</string>
+		<string>BarlowCondensed-ExtraBold.ttf</string>
+	</array>
 	<key>WKApplication</key>
 	<true/>
 	<key>WKBackgroundModes</key>

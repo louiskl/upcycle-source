@@ -34,6 +34,7 @@ struct DiagnosticsReport {
     var lastPacket: String
     var bridge: String
     var watch: String
+    var events: String
 
     var text: String {
         var lines = [
@@ -50,6 +51,9 @@ struct DiagnosticsReport {
             "Letzte Bike-Pakete:\n  \(lastPacket)",
             "Brücke (Rad-App): \(bridge)",
             "Apple Watch: \(watch)",
+            "",
+            "Ablauf:",
+            events.isEmpty ? "  –" : events,
         ]
         return lines.joined(separator: "\n")
     }
@@ -70,6 +74,7 @@ struct DiagnosticsReport {
             // Several packets, not one: beta bikes mix packet types (Schwinn 170: 14/17/20 B).
             lastPacket: bike.packetHistory.isEmpty ? bike.lastRawPacket : bike.packetHistory.suffix(8).joined(separator: "\n  "),
             bridge: ftms.subscriberCount > 0 ? "verbunden (\(ftms.subscribedChannels.joined(separator: ", ")))" : "nicht verbunden",
-            watch: "\(watch.watchState?.rawValue ?? "–"), \(watch.isReachable ? "erreichbar" : "nicht erreichbar")")
+            watch: "\(watch.watchState?.rawValue ?? "–"), \(watch.isReachable ? "erreichbar" : "nicht erreichbar")",
+            events: EventLog.text)
     }
 }

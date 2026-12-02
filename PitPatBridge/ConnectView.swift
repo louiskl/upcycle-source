@@ -74,7 +74,7 @@ struct ConnectView: View {
 
             if isWide {
                 HStack(alignment: .top, spacing: 28) {
-                    ScrollView { VStack(spacing: 18) { header; orbs; startButton } }
+                    ScrollView { VStack(spacing: 18) { header; ProgressStrip(store: store); orbs; startButton } }
                         .frame(maxWidth: 460)
                     ScrollView { trainingPicker.padding(.top, horizontalSizeClass == .regular ? 24 : 0) }
                         .frame(maxWidth: 620)
@@ -84,7 +84,7 @@ struct ConnectView: View {
             } else {
                 ScrollView {
                     VStack(spacing: 24) {
-                        VStack(spacing: 24) { header; orbs; trainingPicker }
+                        VStack(spacing: 24) { header; ProgressStrip(store: store); orbs; trainingPicker }
                             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { mainHeight = $0 }
                         if !startPinned { startButton }
                     }
@@ -273,12 +273,12 @@ struct ConnectView: View {
             DurationScrubber(values: [0, 10, 15, 20, 30, 45, 60, 75, 90, 120], value: $freeMinutes)
             Label(freeMinutes == 0 ? "Ohne Zeitlimit – fahr, so lange du willst, und beende selbst."
                                    : "Endet nach \(freeMinutes) Minuten. Ganz links = ohne Zeitlimit.",
-                  systemImage: freeMinutes == 0 ? "infinity" : "timer")
+                  glyph: freeMinutes == 0 ? "infinity" : "timer", size: 18)
                 .font(.subheadline).foregroundStyle(Theme.dim)
                 .contentTransition(.opacity)
         }
         .padding(18)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: UC.Radius.lg, style: .continuous))
     }
 
     /// iPhone landscape: little height, but a wide column.
@@ -344,8 +344,7 @@ struct ConnectView: View {
     private var newWorkoutTile: some View {
         Menu { newWorkoutMenu } label: {
             VStack(spacing: 10) {
-                Image(systemName: "plus")
-                    .font(.system(size: 24, weight: .bold))
+                Glyph("plus", size: 26)
                     .foregroundStyle(.black)
                     .frame(width: 50, height: 50)
                     .background(Theme.accent, in: Circle())
@@ -354,8 +353,8 @@ struct ConnectView: View {
             }
             .padding(10)
             .frame(maxWidth: .infinity).frame(height: cardHeight)
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous)
+            .background(Theme.card, in: RoundedRectangle(cornerRadius: UC.Radius.lg, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: UC.Radius.lg, style: .continuous)
                 .strokeBorder(Theme.accent.opacity(0.4), style: StrokeStyle(lineWidth: 1.5, dash: [6, 5])))
         }
         .accessibilityLabel("Eigenes Training erstellen oder importieren")
@@ -364,8 +363,7 @@ struct ConnectView: View {
     private var newWorkoutRow: some View {
         Menu { newWorkoutMenu } label: {
             HStack(spacing: 14) {
-                Image(systemName: "plus")
-                    .font(.system(size: 18, weight: .bold))
+                Glyph("plus", size: 20)
                     .foregroundStyle(.black)
                     .frame(width: 40, height: 40)
                     .background(Theme.accent, in: Circle())
@@ -378,8 +376,8 @@ struct ConnectView: View {
                 Image(systemName: "chevron.right").font(.footnote.bold()).foregroundStyle(Theme.dim)
             }
             .padding(14)
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous)
+            .background(Theme.card, in: RoundedRectangle(cornerRadius: UC.Radius.lg, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: UC.Radius.lg, style: .continuous)
                 .strokeBorder(Theme.accent.opacity(0.35), style: StrokeStyle(lineWidth: 1.5, dash: [6, 5])))
             .contentShape(Rectangle())
         }
@@ -407,8 +405,7 @@ struct ConnectView: View {
     private var randomOptions: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 16) {
-                Image(systemName: "dice.fill")
-                    .font(.system(size: 46))
+                Glyph("dice.fill", size: 50)
                     .foregroundStyle(Theme.accent)
                     .rotationEffect(.degrees(diceSpin))
                     .shadow(color: Theme.accent.opacity(0.5), radius: 10)
@@ -436,7 +433,7 @@ struct ConnectView: View {
             }
         }
         .padding(18)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: UC.Radius.lg, style: .continuous))
     }
 
     private func reroll() {
@@ -477,7 +474,7 @@ struct ConnectView: View {
 
     private var startPill: some View {
         Button(action: startTapped) {
-            Label(bike.isConnected ? "START" : "Bike wählen", systemImage: bike.isConnected ? "play.fill" : "figure.indoor.cycle")
+            Label(bike.isConnected ? "START" : "Bike wählen", glyph: bike.isConnected ? "play.fill" : "figure.indoor.cycle", size: 18)
                 .font(Theme.label(17)).tracking(1.5)
                 .foregroundStyle(.black)
                 .frame(maxWidth: .infinity).frame(height: 56)
@@ -496,7 +493,7 @@ struct ConnectView: View {
                     Circle().fill(Theme.accent).frame(width: 118, height: 118)
                         .shadow(color: Theme.accent.opacity(0.6), radius: 24)
                     VStack(spacing: 0) {
-                        Image(systemName: "play.fill").font(.system(size: 30, weight: .bold))
+                        Glyph("play.fill", size: 32)
                         Text("START").font(Theme.label(14)).tracking(2)
                     }
                     .foregroundStyle(.black)
@@ -640,11 +637,11 @@ struct ProgramCard: View {
         .background(
             LinearGradient(colors: [Color(red: 0.14, green: 0.17, blue: 0.2), Color(red: 0.06, green: 0.07, blue: 0.09)],
                            startPoint: .topLeading, endPoint: .bottomTrailing),
-            in: RoundedRectangle(cornerRadius: 26, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous)
+            in: RoundedRectangle(cornerRadius: UC.Radius.lg, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: UC.Radius.lg, style: .continuous)
             .stroke(selected ? Theme.accent : .white.opacity(0.08), lineWidth: selected ? 2.5 : 1))
         .shadow(color: selected ? Theme.accent.opacity(0.3) : .clear, radius: 16)
-        .contentShape(RoundedRectangle(cornerRadius: 26))
+        .contentShape(RoundedRectangle(cornerRadius: UC.Radius.lg))
     }
 }
 

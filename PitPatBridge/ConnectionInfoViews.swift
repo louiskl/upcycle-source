@@ -61,8 +61,7 @@ private struct SourceRow: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            Image(systemName: icon)
-                .font(.system(size: 18, weight: .bold))
+            Glyph(icon, size: 24)
                 .foregroundStyle(active ? .black : Theme.heart)
                 .frame(width: 42, height: 42)
                 .background(active ? Theme.heart : Theme.heart.opacity(0.15), in: Circle())
@@ -96,8 +95,7 @@ struct BridgeInfoView: View {
         List {
             Section {
                 HStack(spacing: 14) {
-                    Image(systemName: "antenna.radiowaves.left.and.right")
-                        .font(.system(size: 18, weight: .bold))
+                    Glyph("antenna.radiowaves.left.and.right", size: 24)
                         .foregroundStyle(ftms.subscriberCount > 0 ? .black : Theme.accent)
                         .frame(width: 42, height: 42)
                         .background(ftms.subscriberCount > 0 ? Theme.accent : Theme.accent.opacity(0.15), in: Circle())

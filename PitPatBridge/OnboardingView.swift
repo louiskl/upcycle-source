@@ -14,32 +14,74 @@ struct OnboardingView: View {
     @State private var page = 0
     @State private var healthAsked = false
     @State private var healthState = HealthAccess.State.notAsked
-    private let pages = 4
+    @State private var goalSet = false
+    @AppStorage("weeklyGoal") private var goal = 3
+    /// Two quick questions, kept on this iPhone: what the rider wants, and how fit they are now.
+    @AppStorage("riderAim") private var aim = ""
+    @AppStorage("riderLevel") private var level = ""
+    private let pages = 7
+    private let healthPage = 5
+
+    private var healthOK: Bool { healthState == .complete }
+    /// Setup as a game: every step done fills the "Startklar" bar (with a tap on the hand). Health only
+    /// counts when it's really on – "later" leaves the bar short of 100 %, and the last page says what's missing.
+    private var steps: [Bool] { [page > 0, !aim.isEmpty && !level.isEmpty, bike.isConnected || bike.isDemo, page > 3, goalSet, healthOK] }
+    private var progress: Double { Double(steps.filter { $0 }.count) / Double(steps.count) }
 
     var body: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
-            RadialGradient(colors: [Theme.accent.opacity(0.25), .clear], center: .top, startRadius: 0, endRadius: 520)
+            UC.ground.ignoresSafeArea()
+            RadialGradient(colors: [Theme.accent.opacity(0.22), .clear], center: .top, startRadius: 0, endRadius: 520)
                 .ignoresSafeArea()
-                .hueRotation(.degrees(Double(page) * 25))
+                .hueRotation(.degrees(Double(page) * 20))
                 .animation(.easeInOut(duration: 0.8), value: page)
 
             VStack(spacing: 0) {
+                startBar.padding(.horizontal, 28).padding(.top, 12)
                 TabView(selection: $page) {
                     welcome.tag(0)
-                    connect.tag(1)
-                    gestures.tag(2)
-                    health.tag(3)
+                    aimPage.tag(1)
+                    connect.tag(2)
+                    gestures.tag(3)
+                    goalPage.tag(4)
+                    health.tag(healthPage)
+                    ready.tag(6)
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
 
-                pageDots.padding(.bottom, 18)
                 nextButton.padding(.horizontal, 24).padding(.bottom, 20)
             }
             .frame(maxWidth: 640)
+            if page == pages - 1 && progress >= 1 { ConfettiView().transition(.opacity) }
         }
         .preferredColorScheme(.dark)
         .sensoryFeedback(.selection, trigger: page)
+        .sensoryFeedback(.success, trigger: steps.filter { $0 }.count)
+        .onAppear { healthState = HealthAccess.state(HKHealthStore()) }
+    }
+
+    /// "Startklar 60 %": a lime bar that fills with every step done.
+    private var startBar: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text("Startklar").font(UC.caption.weight(.semibold)).foregroundStyle(UC.inkMuted)
+                Spacer()
+                Text("\(Int((progress * 100).rounded())) %").font(UC.display(17, .bold)).monospacedDigit()
+                    .foregroundStyle(progress >= 1 ? UC.lime : UC.ink)
+                    .contentTransition(.numericText())
+            }
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(UC.surfaceRaised)
+                    Capsule().fill(LinearGradient(colors: [UC.limeDeep, UC.lime], startPoint: .leading, endPoint: .trailing))
+                        .frame(width: max(8, geo.size.width * progress))
+                        .shadow(color: UC.lime.opacity(0.5), radius: 8)
+                }
+            }
+            .frame(height: 8)
+        }
+        .animation(.spring(duration: 0.6), value: progress)
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: - Pages
@@ -47,6 +89,80 @@ struct OnboardingView: View {
     private var welcome: some View {
         OnboardingPage(title: "Dein Bike.\nSmart.", text: "Upcycle macht dein Spinning-Bike zum Smart-Trainer – mit Trainings, Puls, Verlauf und Brücke zu deiner Rad-App.") {
             AnimatedBikeHero()
+        }
+    }
+
+    enum Aim: String, CaseIterable { case lose, fit, race, fun }
+    enum Level: String, CaseIterable { case new, regular, sporty }
+
+    private func aimTitle(_ a: Aim) -> LocalizedStringKey {
+        switch a { case .lose: "Abnehmen"; case .fit: "Fitter werden"; case .race: "Für einen Wettkampf"; case .fun: "Spaß & Gewohnheit" }
+    }
+    private func aimIcon(_ a: Aim) -> String {
+        switch a { case .lose: "flame.fill"; case .fit: "heart.fill"; case .race: "trophy.fill"; case .fun: "sparkles" }
+    }
+    private func levelTitle(_ l: Level) -> LocalizedStringKey {
+        switch l { case .new: "Einsteiger"; case .regular: "Regelmäßig"; case .sporty: "Sportlich" }
+    }
+
+    /// The first program that fits the answers (beginners always start easy).
+    static func startProgram(aim: String, level: String) -> TrainingProgram {
+        let id = level == Level.new.rawValue || aim == Aim.fun.rawValue || aim.isEmpty ? "first-ride"
+            : aim == Aim.lose.rawValue ? "endurance" : aim == Aim.race.rawValue ? "ftp-test" : "intervals"
+        return TrainingProgram.presets.first { $0.id == id } ?? TrainingProgram.presets[0]
+    }
+
+    private var aimPage: some View {
+        OnboardingPage(title: "Was ist\ndein Ziel?", text: "Zwei kurze Fragen, damit Upcycle zu dir passt. Deine Antworten bleiben auf deinem iPhone.") {
+            VStack(alignment: .leading, spacing: UC.Space.s4) {
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+                    ForEach(Aim.allCases, id: \.self) { a in
+                        let on = aim == a.rawValue
+                        Button { withAnimation(.snappy) { aim = a.rawValue } } label: {
+                            VStack(alignment: .leading, spacing: 10) {
+                                Glyph(aimIcon(a), size: 26).foregroundStyle(UC.lime)
+                                Text(aimTitle(a)).font(.subheadline.weight(.semibold)).foregroundStyle(UC.ink)
+                                    .multilineTextAlignment(.leading).lineLimit(2).minimumScaleFactor(0.8)
+                            }
+                            .frame(maxWidth: .infinity, minHeight: 84, alignment: .topLeading)
+                            .padding(12)
+                            // Chosen: a lime edge, a faint lime glow and a check – not a lime slab.
+                            .background(on ? UC.limeSoft : UC.surface, in: RoundedRectangle(cornerRadius: UC.Radius.md, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: UC.Radius.md, style: .continuous)
+                                .strokeBorder(on ? UC.lime : UC.line, lineWidth: on ? 2 : 1))
+                            .overlay(alignment: .topTrailing) {
+                                if on {
+                                    UCIcon(name: "check", size: 14).foregroundStyle(Color.black)
+                                        .frame(width: 24, height: 24).background(UC.lime, in: Circle())
+                                        .padding(10).transition(.scale.combined(with: .opacity))
+                                }
+                            }
+                        }
+                        .buttonStyle(PressScaleStyle())
+                    }
+                }
+                Text("Wie fit bist du gerade?").font(UC.caption).foregroundStyle(UC.inkMuted)
+                HStack(spacing: 6) {
+                    ForEach(Level.allCases, id: \.self) { l in
+                        let on = level == l.rawValue
+                        Button {
+                            withAnimation(.snappy) {
+                                level = l.rawValue
+                                // Suggest a weekly goal that fits – the goal page lets the rider change it.
+                                if !goalSet { goal = l == .new ? 2 : l == .regular ? 3 : 4 }
+                            }
+                        } label: {
+                            Text(levelTitle(l)).font(.subheadline.weight(.semibold))
+                                .foregroundStyle(on ? UC.lime : UC.ink)
+                                .frame(maxWidth: .infinity).padding(.vertical, 12)
+                                .background(on ? UC.limeSoft : UC.surface, in: Capsule())
+                                .overlay(Capsule().strokeBorder(on ? UC.lime : UC.line, lineWidth: on ? 2 : 1))
+                        }
+                        .buttonStyle(PressScaleStyle())
+                    }
+                }
+            }
+            .sensoryFeedback(.selection, trigger: aim + level)
         }
     }
 
@@ -58,35 +174,71 @@ struct OnboardingView: View {
                     SearchingRow()
                         .padding(14)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Theme.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        .background(Theme.card, in: RoundedRectangle(cornerRadius: UC.Radius.md, style: .continuous))
                 }
                 ForEach(bike.candidates.prefix(4)) { c in
                     Button { bike.connect(to: c.id) } label: {
                         BikeCandidateRow(candidate: c, bike: bike)
                             .padding(12)
-                            .background(Theme.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                            .background(Theme.card, in: RoundedRectangle(cornerRadius: UC.Radius.md, style: .continuous))
                     }
                     .buttonStyle(.plain)
                 }
                 DemoRow(bike: bike)
                     .padding(12)
-                    .background(Theme.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .background(Theme.card, in: RoundedRectangle(cornerRadius: UC.Radius.md, style: .continuous))
             }
             .animation(.snappy, value: bike.candidates)
-            .sensoryFeedback(.success, trigger: bike.isConnected) { _, connected in connected }
         }
     }
 
     private var gestures: some View {
         OnboardingPage(title: "Fahren ohne\nKnöpfe-Suchen", text: "Große Flächen statt kleiner Buttons – auch mitten im Sprint.") {
             VStack(alignment: .leading, spacing: 14) {
-                GestureHint(icon: "hand.draw.fill", title: "Ring ziehen", text: "Widerstand hoch und runter", color: Theme.resistance)
-                GestureHint(icon: "hand.tap.fill", title: "Doppeltippen", text: "Pause und weiter", color: Theme.time)
-                GestureHint(icon: "hand.point.up.left.fill", title: "Lange drücken", text: "Intervall überspringen", color: Theme.accent)
-                GestureHint(icon: "digitalcrown.horizontal.arrow.clockwise.fill", title: "Krone drehen", text: "Widerstand an der Watch", color: Theme.speed)
+                GestureHint(icon: "dial.high.fill", title: "Ring ziehen", text: "Widerstand hoch und runter")
+                GestureHint(icon: "pause.fill", title: "Doppeltippen", text: "Pause und weiter")
+                GestureHint(icon: "list.bullet.rectangle.fill", title: "Lange drücken", text: "Intervall überspringen")
+                GestureHint(icon: "applewatch", title: "Krone drehen", text: "Widerstand an der Watch")
             }
             .padding(.horizontal, 8)
         }
+    }
+
+    /// A promise to yourself: the weekly goal, and the first medals it leads to.
+    private var goalPage: some View {
+        OnboardingPage(title: "Dein\nWochenziel", text: "Wie oft willst du pro Woche fahren? Schaffst du das Woche für Woche, wächst deine Serie – und die Medaillen kommen.") {
+            VStack(spacing: UC.Space.s6) {
+                HStack(spacing: UC.Space.s6) {
+                    goalButton("minus", -1)
+                    VStack(spacing: 0) {
+                        Text("\(goal)").font(UC.display(96)).monospacedDigit().foregroundStyle(UC.lime)
+                            .contentTransition(.numericText())
+                        Text("Fahrten pro Woche").font(UC.caption).foregroundStyle(UC.inkMuted)
+                    }
+                    .frame(minWidth: 150)
+                    goalButton("plus", 1)
+                }
+                HStack(spacing: UC.Space.s4) {
+                    ForEach(["first-ride", "streak-2", "streak-4"], id: \.self) { id in
+                        Image("Badges/badge-\(id)").resizable().frame(width: 64, height: 64)
+                            .saturation(0).brightness(-0.25).opacity(0.8)
+                    }
+                }
+            }
+            .animation(.snappy, value: goal)
+            .onAppear { goalSet = true }
+        }
+    }
+
+    private func goalButton(_ icon: String, _ step: Int) -> some View {
+        Button { goal = min(7, max(1, goal + step)) } label: {
+            Glyph(icon, size: 26).foregroundStyle(UC.ink)
+                .frame(width: 56, height: 56)
+                .background(UC.surfaceRaised, in: Circle())
+        }
+        .buttonStyle(PressScaleStyle())
+        .disabled(step < 0 ? goal <= 1 : goal >= 7)
+        .accessibilityLabel(step < 0 ? Text("Weniger") : Text("Mehr"))
     }
 
     private var health: some View {
@@ -94,13 +246,15 @@ struct OnboardingView: View {
             VStack(spacing: 22) {
                 ZStack {
                     Circle().fill(Theme.heart.opacity(0.15)).frame(width: 170)
-                    Image(systemName: !healthAsked ? "heart.fill"
-                          : healthState == .complete ? "checkmark.circle.fill" : "exclamationmark.circle.fill")
-                        .font(.system(size: 86))
-                        .foregroundStyle(!healthAsked ? Theme.heart : healthState == .complete ? Theme.accent : .orange)
-                        .symbolEffect(.pulse, isActive: !healthAsked)
-                        .contentTransition(.symbolEffect(.replace))
-                        .shadow(color: Theme.heart.opacity(0.6), radius: 24)
+                    if healthAsked {
+                        Image(systemName: healthState == .complete ? "checkmark.circle.fill" : "exclamationmark.circle.fill")
+                            .font(.system(size: 86))
+                            .foregroundStyle(healthState == .complete ? Theme.accent : .orange)
+                            .transition(.scale.combined(with: .opacity))
+                    } else {
+                        Glyph("heart", size: 96).foregroundStyle(Theme.heart)
+                            .shadow(color: Theme.heart.opacity(0.6), radius: 24)
+                    }
                 }
                 if !healthAsked {
                     // Apple's sheet starts with every switch off; most people miss "Turn On All".
@@ -112,45 +266,70 @@ struct OnboardingView: View {
         }
     }
 
-    // MARK: - Navigation
-
-    private var pageDots: some View {
-        HStack(spacing: 6) {
-            ForEach(0..<pages, id: \.self) { i in
-                Capsule().fill(i == page ? Theme.accent : .white.opacity(0.25))
-                    .frame(width: i == page ? 24 : 8, height: 8)
+    /// The finish line: the first medal waiting, the program to start with, and what's still missing.
+    private var ready: some View {
+        let start = Self.startProgram(aim: aim, level: level)
+        return OnboardingPage(title: progress >= 1 ? "Startklar!" : "Fast startklar", text: "Deine erste Medaille wartet schon. Starte deine erste Fahrt und hol sie dir.") {
+            VStack(spacing: UC.Space.s4) {
+                Image("Badges/badge-first-ride").resizable().frame(width: 140, height: 140)
+                    .saturation(0.15).brightness(-0.1)
+                    .shadow(color: UC.lime.opacity(0.35), radius: 26)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Dein Start-Training").font(UC.caption).foregroundStyle(UC.inkMuted)
+                    Text(start.name).font(UC.headline).foregroundStyle(UC.ink)
+                    Text(start.detail).font(UC.caption).foregroundStyle(UC.inkMuted).lineLimit(2)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .ucCard(UC.Radius.md)
+                if !healthOK {
+                    HStack(spacing: UC.Space.s3) {
+                        Glyph("heart", size: 22).foregroundStyle(Theme.heart)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Noch offen: Health").font(.subheadline.weight(.semibold)).foregroundStyle(UC.ink)
+                            Text("Für Puls von der Watch und Kalorien in Fitness.").font(UC.caption).foregroundStyle(UC.inkMuted)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        Spacer(minLength: 0)
+                        Button("Erlauben") { askHealth() }
+                            .font(.subheadline.weight(.bold)).foregroundStyle(Color.black)
+                            .padding(.horizontal, 14).padding(.vertical, 8)
+                            .background(UC.lime, in: Capsule())
+                    }
+                    .ucCard(UC.Radius.md)
+                }
             }
         }
-        .animation(.spring, value: page)
     }
+
+    private func askHealth() {
+        requestHealth {
+            withAnimation(.spring) {
+                healthState = HealthAccess.state(HKHealthStore())
+                healthAsked = true
+            }
+        }
+    }
+
+    // MARK: - Navigation
 
     private var nextButton: some View {
         Button {
-            if page < pages - 1 {
+            if page == healthPage, !healthAsked {
+                askHealth()
+            } else if page < pages - 1 {
                 withAnimation(.spring) { page += 1 }
-            } else if !healthAsked {
-                requestHealth {
-                    withAnimation(.spring) {
-                        healthState = HealthAccess.state(HKHealthStore())
-                        healthAsked = true
-                    }
-                }
             } else {
                 onFinish()
             }
         } label: {
-            Text(page < pages - 1 ? "Weiter" : (healthAsked ? "Los geht's" : "Health erlauben"))
-                .font(Theme.label(18))
-                .foregroundStyle(.black)
+            Text(page == pages - 1 ? "Los geht's" : (page == healthPage && !healthAsked ? "Health erlauben" : "Weiter"))
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 18)
-                .background(Theme.accent, in: Capsule())
                 .contentTransition(.interpolate)
         }
-        .buttonStyle(PressScaleStyle())
+        .buttonStyle(UCPrimaryButtonStyle())
         .overlay(alignment: .bottom) {
-            if page == pages - 1 && !healthAsked {
-                Button("Später") { onFinish() }
+            if page == healthPage && !healthAsked {
+                Button("Später") { withAnimation(.spring) { healthAsked = true; page += 1 } }
                     .font(.footnote).foregroundStyle(Theme.dim)
                     .offset(y: 28)
             }
@@ -159,29 +338,34 @@ struct OnboardingView: View {
 }
 
 private struct OnboardingPage<Hero: View>: View {
-    let title: LocalizedStringKey
+    let title: String.LocalizationValue
     let text: LocalizedStringKey
     @ViewBuilder let hero: Hero
     @State private var shown = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            Spacer()
-            hero
-                .frame(maxWidth: .infinity)
-                .scaleEffect(shown ? 1 : 0.8)
-                .opacity(shown ? 1 : 0)
-            Spacer()
-            Text(title)
-                .font(.system(size: 42, weight: .bold))
+        // Question first, then the answer: title and text on top, the page's content below.
+        VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: -10) {
+                ForEach(String(localized: title).components(separatedBy: "\n"), id: \.self) { Text($0) }
+            }
+                .font(UC.display(46))
                 .offset(y: shown ? 0 : 20)
                 .opacity(shown ? 1 : 0)
             Text(text)
                 .font(.system(size: 17, weight: .medium))
-                .foregroundStyle(.white.opacity(0.7))
+                .foregroundStyle(UC.inkMuted)
+                .fixedSize(horizontal: false, vertical: true)
                 .offset(y: shown ? 0 : 20)
                 .opacity(shown ? 1 : 0)
+            Spacer(minLength: 16)
+            hero
+                .frame(maxWidth: .infinity)
+                .scaleEffect(shown ? 1 : 0.9)
+                .opacity(shown ? 1 : 0)
+            Spacer(minLength: 16)
         }
+        .padding(.top, 24)
         .padding(.horizontal, 28)
         .padding(.bottom, 24)
         .onAppear { withAnimation(.spring(duration: 0.7).delay(0.1)) { shown = true } }
@@ -193,17 +377,15 @@ private struct GestureHint: View {
     let icon: String
     let title: LocalizedStringKey
     let text: LocalizedStringKey
-    let color: Color
     @State private var wiggle = false
 
     var body: some View {
         HStack(spacing: 14) {
-            Image(systemName: icon)
-                .font(.system(size: 24, weight: .bold))
-                .foregroundStyle(color)
+            Glyph(icon, size: 28)
+                .foregroundStyle(Theme.accent)
                 .frame(width: 52, height: 52)
-                .background(color.opacity(0.15), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                .symbolEffect(.wiggle, options: .repeat(.periodic(delay: 2)), value: wiggle)
+                .background(UC.limeSoft, in: RoundedRectangle(cornerRadius: UC.Radius.md, style: .continuous))
+                .periodicWiggle(value: wiggle)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(Theme.label(17))
                 Text(text).font(.subheadline).foregroundStyle(Theme.dim)
@@ -248,9 +430,11 @@ struct ConfettiView: View {
               delay: .random(in: 0...0.6))
     }
     @State private var start = Date()
+    /// Every piece has fallen out after ~4 s: then stop redrawing (it ran forever and cost battery).
+    @State private var running = true
 
     var body: some View {
-        TimelineView(.animation) { context in
+        TimelineView(.animation(paused: !running)) { context in
             let t = context.date.timeIntervalSince(start)
             Canvas { ctx, size in
                 for p in pieces {
@@ -269,6 +453,10 @@ struct ConfettiView: View {
         }
         .allowsHitTesting(false)
         .ignoresSafeArea()
+        .task {
+            try? await Task.sleep(for: .seconds(4))
+            running = false
+        }
     }
 }
 
@@ -297,7 +485,7 @@ private struct HealthSheetHint: View {
             }
         }
         .padding(14)
-        .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: UC.Radius.md, style: .continuous))
     }
 }
 
@@ -313,6 +501,17 @@ struct HealthFixHint: View {
             Button("Health öffnen") { if let url = URL(string: "x-apple-health://") { openURL(url) } }
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(Theme.accent)
+        }
+    }
+}
+
+private extension View {
+    /// Repeating wiggle on iOS 18+, a single bounce on iOS 17.
+    @ViewBuilder func periodicWiggle(value: Bool) -> some View {
+        if #available(iOS 18.0, *) {
+            symbolEffect(.wiggle, options: .repeat(.periodic(delay: 2)), value: value)
+        } else {
+            symbolEffect(.bounce, value: value)
         }
     }
 }

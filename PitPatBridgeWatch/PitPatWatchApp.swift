@@ -47,16 +47,16 @@ struct PitPatWatchApp: App {
 // MARK: - Design (same language as the iPhone app)
 
 enum WTheme {
-    static let accent = Color(red: 0.72, green: 1.0, blue: 0.20)
-    static let heart = Color(red: 1.0, green: 0.35, blue: 0.42)
-    static let resistance = Color(red: 1.0, green: 0.62, blue: 0.18)
-    static let speed = Color(red: 0.35, green: 0.85, blue: 1.0)
-    static let cadence = Color(red: 0.72, green: 0.55, blue: 1.0)
-    static let time = Color(red: 1.0, green: 0.85, blue: 0.2)
-    static let card = Color.white.opacity(0.1)
-    static let zones: [Color] = [.gray, Color(red: 0.4, green: 0.7, blue: 1.0), .green, .yellow, .orange, .red]
+    static let accent = UC.lime
+    static let heart = UC.Metric.heart
+    static let resistance = UC.Metric.resistance
+    static let speed = UC.Metric.speed
+    static let cadence = UC.Metric.cadence
+    static let time = UC.Metric.time
+    static let card = UC.surfaceRaised
+    static let zones: [Color] = UC.zones
 
-    static func number(_ size: CGFloat) -> Font { .system(size: size, weight: .bold).width(.condensed) }
+    static func number(_ size: CGFloat) -> Font { UC.display(size, .bold) }
     static func label(_ size: CGFloat) -> Font { .system(size: size, weight: .semibold) }
 }
 
@@ -70,7 +70,7 @@ struct RootView: View {
             } else if workout.isActive {
                 WorkoutPager(workout: workout)
             } else {
-                ReadyView(workout: workout)
+                NavigationStack { ReadyView(workout: workout) }
             }
         }
         .animation(.smooth, value: workout.isActive)
@@ -88,6 +88,12 @@ struct ReadyView: View {
             HStack(spacing: 14) {
                 LinkIcon(icon: "iphone", ok: workout.phoneAlive)
                 LinkIcon(icon: "figure.indoor.cycle", ok: workout.bikeConnected)
+                NavigationLink { WatchSettingsView() } label: {
+                    Image(systemName: "gearshape.fill").font(.system(size: 12, weight: .bold)).foregroundStyle(.gray)
+                        .frame(width: 26, height: 26).background(Color.gray.opacity(0.18), in: Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Einstellungen")
             }
             Spacer(minLength: 0)
             if workout.healthDenied {
@@ -153,11 +159,14 @@ struct LinkIcon: View {
 // MARK: - Workout pages
 
 struct WorkoutPager: View {
-    enum Page { case controls, overview, heart, bike, music }
+    enum Page: String { case controls, overview, heart, bike, music, settings }
 
     @ObservedObject var workout: WorkoutManager
-    /// Store screenshots: `-shot heart|bike` opens that page.
-    @State private var page = ["heart": Page.heart, "bike": .bike][UserDefaults.standard.string(forKey: "shot") ?? ""] ?? .overview
+    /// Store screenshots: `-shot heart|bike|settings` opens that page.
+    @State private var page = ["heart": Page.heart, "bike": .bike, "settings": .settings][UserDefaults.standard.string(forKey: "shot") ?? ""] ?? WorkoutPager.startPage
+    @AppStorage(WatchSettings.crown) private var crownOn = true
+    /// The page chosen in the settings (overview, heart rate or bike values).
+    static var startPage: Page { Page(rawValue: WatchSettings.start) ?? .overview }
     @State private var crown = 0.0
     @State private var crownApplied = 0
     @Environment(\.isLuminanceReduced) private var isLuminanceReduced
@@ -169,26 +178,39 @@ struct WorkoutPager: View {
             HeartView(workout: workout).tag(Page.heart)
             BikeView(workout: workout).tag(Page.bike)
             NowPlayingView().tag(Page.music)
+            NavigationStack { WatchSettingsView() }.tag(Page.settings)
         }
         .tabViewStyle(.page(indexDisplayMode: isLuminanceReduced ? .never : .automatic))
         // Digital Crown = resistance, one level per detent, on every page.
-        .focusable()
+        .focusable(crownOn)
         .digitalCrownRotation($crown, from: -1000, through: 1000, by: 1, sensitivity: .low,
                               isContinuous: true, isHapticFeedbackEnabled: true)
         .onChange(of: crown) { _, value in
             let level = Int(value.rounded())
-            if level != crownApplied {
+            if level != crownApplied, crownOn {
                 workout.changeResistance(by: level - crownApplied)
                 crownApplied = level
             }
         }
+        .overlay(alignment: .top) {
+            if let b = workout.banner, !isLuminanceReduced {
+                WatchBanner(banner: b)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+                    .task(id: b) {
+                        try? await Task.sleep(for: .seconds(3.5))
+                        withAnimation { workout.banner = nil }
+                    }
+                    .onTapGesture { withAnimation { workout.banner = nil } }
+            }
+        }
+        .animation(.spring(duration: 0.45, bounce: 0.2), value: workout.banner)
         // Always-On: back to the main numbers when the wrist drops.
         .onChange(of: isLuminanceReduced) { _, reduced in
-            if reduced { page = .overview }
+            if reduced { page = Self.startPage }
         }
         // Pausing (here or on the iPhone) brings up the controls.
         .onChange(of: workout.state) { _, state in
-            withAnimation { page = state == .paused ? .controls : .overview }
+            withAnimation { page = state == .paused ? .controls : Self.startPage }
         }
     }
 }
@@ -379,7 +401,7 @@ struct ControlsView: View {
             }
             .buttonStyle(.plain)
             // Double tap (finger pinch) pauses/resumes without touching the screen.
-            .handGestureShortcut(.primaryAction)
+            .primaryHandGesture()
             .accessibilityLabel(paused ? Text("Fortsetzen") : Text("Pause"))
 
             HoldToEnd { workout.end() }
@@ -452,5 +474,43 @@ struct SummaryView: View {
                 .buttonStyle(.plain)
             }
         }
+    }
+}
+
+extension View {
+    /// Double tap (watchOS 11+); older watches simply don't get the shortcut.
+    @ViewBuilder func primaryHandGesture() -> some View {
+        if #available(watchOS 11.0, *) { handGestureShortcut(.primaryAction) } else { self }
+    }
+}
+
+/// Milestone / split card from the iPhone (texts already localized there).
+struct WatchBanner: View {
+    let banner: [String: String]
+
+    var body: some View {
+        HStack(spacing: 8) {
+            if let badge = banner["badge"], !badge.isEmpty {
+                Text(badge).font(UC.display(22)).foregroundStyle(UC.Metric.time)
+                    .frame(width: 34, height: 34).background(UC.surface, in: RoundedRectangle(cornerRadius: 10))
+            }
+            VStack(alignment: .leading, spacing: 1) {
+                HStack {
+                    Text(banner["title"] ?? "").font(.system(size: 15, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
+                    Spacer(minLength: 0)
+                    Text(banner["trailing"] ?? "").font(.system(size: 13, weight: .semibold)).monospacedDigit()
+                        .foregroundStyle(UC.lime)
+                }
+                if let sub = banner["subtitle"], !sub.isEmpty {
+                    Text(sub).font(.system(size: 12)).foregroundStyle(UC.inkMuted).lineLimit(2).minimumScaleFactor(0.7)
+                }
+            }
+        }
+        .foregroundStyle(UC.ink)
+        .padding(8)
+        .background(UC.surfaceRaised, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(UC.lime.opacity(0.35)))
+        .padding(.horizontal, 4)
+        .accessibilityElement(children: .combine)
     }
 }

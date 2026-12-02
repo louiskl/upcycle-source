@@ -90,8 +90,10 @@ struct DiagnosticsReportTests {
                                   bikeStatus: "verbunden", driver: "PitPat / DeerRun, Watt geschätzt",
                                   candidates: ["Mindtree-HID → PitPat / DeerRun RSSI -48"],
                                   unknownDevices: [], lastPacket: "[30B] 01 02",
-                                  bridge: "nicht verbunden", watch: "ready, erreichbar")
+                                  bridge: "nicht verbunden", watch: "ready, erreichbar",
+                                  events: "01.12. 18:03:28 App: background\n01.12. 18:14:02 App gestartet 1.0 (16)")
         #expect(r.text.contains("Mindtree-HID"))
+        #expect(r.text.contains("App: background"))
         #expect(r.text.contains("Upcycle 1.0 (1)"))
         #expect(!r.text.lowercased().contains("bpm"))
         #expect(!r.text.lowercased().contains("puls"))

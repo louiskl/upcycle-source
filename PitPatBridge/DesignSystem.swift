@@ -3,28 +3,26 @@
 
 import SwiftUI
 
-// Look and feel: Apple Fitness-style black canvas with huge rounded numbers and colored units,
-// Strava-style workout graph, PitPat lime as the one accent. Large touch areas and gestures
-// instead of many small buttons.
+// Look and feel: the Upcycle brand (Shared/UCBrand.swift) – near-black ground, lime as the one
+// accent, Barlow Condensed numbers, one card surface. `Theme` is the older name the screens use;
+// it now points at the brand tokens so every screen speaks the same language.
 
 enum Theme {
-    static let background = LinearGradient(
-        colors: [Color(red: 0.05, green: 0.06, blue: 0.09), Color.black],
-        startPoint: .top, endPoint: .bottom)
-    static let card = Color.white.opacity(0.07)
-    static let accent = Color(red: 0.72, green: 1.0, blue: 0.20)
-    static let heart = Color(red: 1.0, green: 0.35, blue: 0.42)
-    static let resistance = Color(red: 1.0, green: 0.62, blue: 0.18)
-    static let speed = Color(red: 0.35, green: 0.85, blue: 1.0)
-    static let cadence = Color(red: 0.72, green: 0.55, blue: 1.0)
-    static let time = Color(red: 1.0, green: 0.85, blue: 0.2)
-    static let dim = Color.white.opacity(0.45)
+    static let background = LinearGradient(colors: [UC.surface, UC.ground], startPoint: .top, endPoint: .bottom)
+    static let card = UC.surface
+    static let accent = UC.lime
+    static let heart = UC.Metric.heart
+    static let resistance = UC.Metric.resistance
+    static let speed = UC.Metric.speed
+    static let cadence = UC.Metric.cadence
+    static let time = UC.Metric.time
+    static let dim = UC.inkMuted
 
-    /// Heart rate zone colors 1...5 (0 = no reading), as in Apple Fitness.
-    static let zones: [Color] = [.gray, Color(red: 0.4, green: 0.7, blue: 1.0), .green, .yellow, .orange, .red]
+    /// Heart rate zone colors 1...5 (0 = no reading).
+    static let zones: [Color] = UC.zones
 
-    /// Numbers: SF Pro condensed, like a bike computer - tall, tight, easy to read mid-effort.
-    static func number(_ size: CGFloat) -> Font { .system(size: size, weight: .bold).width(.condensed) }
+    /// Numbers: Barlow Condensed, like a bike computer – tall, tight, easy to read mid-effort.
+    static func number(_ size: CGFloat) -> Font { UC.display(size, .bold) }
     static func label(_ size: CGFloat = 11) -> Font { .system(size: size, weight: .semibold) }
 }
 
@@ -76,7 +74,7 @@ struct PowerRing: View {
                 // Resistance ticks.
                 ForEach(0..<maxResistance, id: \.self) { i in
                     Capsule()
-                        .fill(i < resistance ? Theme.resistance : Color.white.opacity(0.12))
+                        .fill(i < resistance ? UC.ink.opacity(0.85) : Color.white.opacity(0.12))
                         .frame(width: size * 0.012, height: size * (i < resistance ? 0.05 : 0.035))
                         .offset(y: -size / 2 + size * 0.025)
                         .rotationEffect(.degrees(-135 + 270 * Double(i) / Double(maxResistance - 1)))
@@ -97,7 +95,7 @@ struct PowerRing: View {
                     .animation(.spring(duration: 0.6), value: watts)
                 Circle()
                     .trim(from: 0, to: 0.75 * min(Double(watts) / maxWatts, 1))
-                    .stroke(AngularGradient(colors: [Theme.accent.opacity(0.6), Theme.accent, .yellow],
+                    .stroke(AngularGradient(colors: [UC.limeDeep, Theme.accent, Theme.accent],
                                             center: .center, startAngle: .degrees(0), endAngle: .degrees(270)),
                             style: StrokeStyle(lineWidth: line, lineCap: .round))
                     .rotationEffect(.degrees(135))
@@ -113,15 +111,15 @@ struct PowerRing: View {
                     Text(estimated ? "≈ WATT" : "WATT").font(Theme.label(size * 0.05)).tracking(3).foregroundStyle(Theme.accent)
                     HStack(spacing: 4) {
                         if let ergTarget {
-                            Image(systemName: "scope")
+                            Glyph("scope", size: size * 0.06)
                             Text("ERG \(ergTarget) W").contentTransition(.numericText())
                         } else {
-                            Image(systemName: "dial.high.fill")
+                            Glyph("dial.high.fill", size: size * 0.06)
                             Text("Stufe \(resistance)").contentTransition(.numericText())
                         }
                     }
                     .font(Theme.label(size * 0.05))
-                    .foregroundStyle(ergTarget == nil ? Theme.resistance : Theme.accent)
+                    .foregroundStyle(ergTarget == nil ? UC.inkMuted : Theme.accent)
                     .padding(.top, size * 0.04)
                     .animation(.snappy, value: ergTarget)
                 }
@@ -212,7 +210,7 @@ struct SlideToConfirm: View {
                     .foregroundStyle(.white.opacity(0.8 - offset / maxOffset * 0.8))
                     .frame(maxWidth: .infinity)
                 Circle().fill(tint)
-                    .overlay(Image(systemName: icon).font(.system(size: 18, weight: .bold)).foregroundStyle(.white))
+                    .overlay(Glyph(icon, size: 22).foregroundStyle(.white))
                     .frame(width: knob, height: knob)
                     .padding(4)
                     .offset(x: offset)
@@ -273,8 +271,7 @@ struct ConnectionOrb: View {
                         .contentTransition(.numericText())
                         .animation(.snappy, value: value)
                 } else {
-                    Image(systemName: icon)
-                        .font(.system(size: 24, weight: .bold))
+                    Glyph(icon, size: 30)
                         .foregroundStyle(color)
                         .symbolEffect(.bounce, value: state == .good)
                 }
@@ -360,8 +357,7 @@ struct BeatingHeart: View {
     @State private var beats = 0
 
     var body: some View {
-        Image(systemName: bpm > 0 ? "heart.fill" : "heart")
-            .font(.system(size: 30, weight: .bold))
+        Glyph("heart", size: 34)
             .foregroundStyle(Theme.heart)
             .keyframeAnimator(initialValue: 1.0, trigger: beats) { heart, scale in
                 heart.scaleEffect(scale)
@@ -435,3 +431,42 @@ enum AppPreview {
     static let homeSeconds = 4.0
 }
 #endif
+
+// MARK: - Icons
+
+/// Our own icon (medal style, `Assets/Icons`) for an SF Symbol name when we have one, else the symbol –
+/// so screens keep their familiar names and still speak the brand language.
+struct Glyph: View {
+    let name: String
+    var size: CGFloat
+
+    init(_ name: String, size: CGFloat = 20) {
+        self.name = name
+        self.size = size
+    }
+
+    static let ours: [String: String] = [
+        "figure.indoor.cycle": "spinbike", "heart": "heart", "heart.fill": "heart", "applewatch": "watch",
+        "antenna.radiowaves.left.and.right": "bridge", "bolt.fill": "watts", "clock": "time", "timer": "time",
+        "map": "distance", "chart.xyaxis.line": "history", "gearshape": "settings", "trophy.fill": "trophy",
+        "play.fill": "start", "pause.fill": "pause", "scope": "target", "dial.high.fill": "resistance",
+        "dice.fill": "dice", "infinity": "infinity", "plus": "plus", "lock.fill": "lock",
+        "list.bullet.rectangle.fill": "programs", "square.and.pencil": "edit", "sparkles": "sparkle",
+        "square.and.arrow.up": "share", "square.and.arrow.down": "import", "iphone": "iphone",
+        "flag.checkered": "flag", "minus": "minus", "calendar": "calendar", "flame.fill": "kcal", "speedometer": "speed",
+    ]
+
+    var body: some View {
+        if let own = Self.ours[name] {
+            UCIcon(name: own, size: size)
+        } else {
+            Image(systemName: name).font(.system(size: size * 0.8, weight: .bold)).frame(width: size, height: size)
+        }
+    }
+}
+
+extension Label where Title == Text, Icon == Glyph {
+    init(_ title: LocalizedStringKey, glyph: String, size: CGFloat = 16) {
+        self.init { Text(title) } icon: { Glyph(glyph, size: size) }
+    }
+}

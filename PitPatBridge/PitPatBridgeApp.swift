@@ -21,14 +21,19 @@ struct PitPatBridgeApp: App {
     /// starts with "Training starten" - on the iPhone or on the watch.
     @State private var program: TrainingProgram?
     @State private var lastRide: Ride?
+    /// A ride iOS closed a moment ago: offered to continue.
+    @State private var unfinished: Ride?
     @AppStorage("didOnboard") private var didOnboard = false
+    @State private var showWhatsNew = false
+    @State private var showChallenge = false
     /// Offer Pro once, right after onboarding - only if a real bike connected, so the rider
     /// has just seen that it works with their bike.
     /// Paywall the app opens by itself: welcome after onboarding, or once when the trial ends.
     @State private var appPaywall: PaywallView.Reason? = UserDefaults.standard.string(forKey: "shot") == "paywall" ? .welcome : nil
     /// Store screenshots: `-shot history|detail` opens the history tab.
     @State private var tab = ["history", "detail"].contains(UserDefaults.standard.string(forKey: "shot")) ? 1
-        : (UserDefaults.standard.string(forKey: "shot") == "settings" ? 2 : 0)
+        : UserDefaults.standard.string(forKey: "shot") == "settings" ? 2
+        : UserDefaults.standard.string(forKey: "shot") == "awards" ? 3 : 0
 
     private var heartRate: Int { heart.isConnected ? heart.bpm : watch.bpm }
 
@@ -39,6 +44,7 @@ struct PitPatBridgeApp: App {
                     OnboardingView(bike: bike, requestHealth: { done in watch.requestHealthAccess(then: done) },
                                    onFinish: {
                                        if bike.isConnected && !bike.isDemo && !store.isPro { appPaywall = .welcome }
+                                       UserDefaults.standard.set(WhatsNewView.version, forKey: WhatsNewView.key)   // new users skip it
                                        withAnimation(.smooth(duration: 0.6)) { didOnboard = true }
                                    })
                         .transition(.opacity.combined(with: .scale(scale: 1.05)))
@@ -49,18 +55,30 @@ struct PitPatBridgeApp: App {
                     TabView(selection: $tab) {
                         ConnectView(bike: bike, ftms: ftms, heart: heart, watch: watch, store: store, custom: custom,
                                     program: $program, onStart: startTraining)
-                            .tabItem { Label("Fahren", systemImage: "figure.indoor.cycle") }
+                            .tabItem { Label { Text("Fahren") } icon: { Image("Tabs/spinbike") } }
                             .tag(0)
                         HistoryView(store: store)
-                            .tabItem { Label("Verlauf", systemImage: "chart.xyaxis.line") }
+                            .tabItem { Label { Text("Verlauf") } icon: { Image("Tabs/history") } }
                             .tag(1)
+                        TrophyCaseView()
+                            .tabItem { Label { Text("Erfolge") } icon: { Image("Tabs/trophy") } }
+                            .tag(3)
                         SettingsView(bike: bike, ftms: ftms, heart: heart, watch: watch, store: store)
-                            .tabItem { Label("Einstellungen", systemImage: "gearshape") }
+                            .tabItem { Label { Text("Einstellungen") } icon: { Image("Tabs/settings") } }
                             .tag(2)
                     }
                     .tint(Theme.accent)
                     .transition(.opacity)
                     .fullScreenCover(item: $appPaywall) { PaywallView(store: store, reason: $0) }
+                    .sheet(isPresented: $showWhatsNew) { WhatsNewView() }
+                    .sheet(isPresented: $showChallenge) { ChallengeSheet(store: store) }
+                    .task {
+                        // One sheet per launch: the paywall wins, then the update news, then the challenge start.
+                        guard WhatsNewView.isDue || ChallengeSheet.introDue else { return }
+                        try? await Task.sleep(for: .seconds(0.6))
+                        guard appPaywall == nil else { return }
+                        if WhatsNewView.isDue { showWhatsNew = true } else { showChallenge = true }
+                    }
                     // Trial just ran out (or had run out since the last launch): say so once.
                     .onChange(of: store.trialUsed && !store.isPro, initial: true) { _, over in
                         guard over, !UserDefaults.standard.bool(forKey: "trialEndShown") else { return }
@@ -71,6 +89,24 @@ struct PitPatBridgeApp: App {
             }
             .preferredColorScheme(.dark)
             .animation(.snappy, value: session.isActive)
+            // App Store event "Winter-Challenge" opens upcycle://challenge → the start tab with its card.
+            .onOpenURL { url in
+                guard url.host == "challenge", !session.isActive, didOnboard else { return }
+                tab = 0
+                showChallenge = true
+            }
+            .alert("Fahrt fortsetzen?", isPresented: Binding(get: { unfinished != nil }, set: { if !$0 { unfinished = nil } }),
+                   presenting: unfinished) { ride in
+                Button("Fortsetzen") { resumeTraining(ride) }
+                Button("Beenden", role: .cancel) {
+                    EventLog.add("Fahrt nicht fortgesetzt")
+                    let ride = RideStore.recoverUnfinished()
+                    // A cover opened while the alert is still closing is dropped by SwiftUI.
+                    Task { try? await Task.sleep(for: .milliseconds(400)); lastRide = ride }
+                }
+            } message: { _ in
+                Text("Upcycle wurde während deiner Fahrt geschlossen. Deine Fahrt ist gesichert.")
+            }
             .fullScreenCover(item: $lastRide) { ride in
                 RideSummaryView(ride: ride, store: store) {
                     lastRide = nil
@@ -81,6 +117,7 @@ struct PitPatBridgeApp: App {
             // The watch warms up (live heart rate) only while the app is in front and no ride
             // or summary is showing; coming back to the front opens the watch app again.
             .onChange(of: scenePhase, initial: true) { _, phase in
+                EventLog.add("App: \(phase)")
                 switch phase {
                 case .active where !session.isActive && lastRide == nil && didOnboard:
                     watch.wantsWarmup = true
@@ -99,9 +136,20 @@ struct PitPatBridgeApp: App {
         guard !session.isActive else { return }
         bike.startSession()
         runner.start(program)
-        session.start(name: program?.name ?? String(localized: "Freies Fahren"))
+        session.start(name: program?.name ?? String(localized: "Freies Fahren"), programId: program?.id, backup: !bike.isDemo)
         // Demo rides don't start a watch workout (it would land in Health).
         if !bike.isDemo { watch.startWorkout() }
+        EventLog.add("Fahrt gestartet")
+    }
+
+    private func resumeTraining(_ ride: Ride) {
+        unfinished = nil
+        guard !session.isActive else { return }
+        bike.startSession(carryKm: ride.distanceKm)
+        session.resume(ride)
+        // Still running on the watch (closed < 10 min ago): it just carries on; otherwise a new one.
+        watch.startWorkout()
+        EventLog.add("Fahrt fortgesetzt")
     }
 
     init() {
@@ -113,10 +161,12 @@ struct PitPatBridgeApp: App {
     private func endTraining() {
         erg.set(nil)
         guard session.isActive else { return }
+        let finished = runner.isFinished
         runner.stop()
         watch.endWorkout()
         watch.wantsWarmup = false
-        lastRide = session.end(save: !bike.isDemo)
+        lastRide = session.end(save: !bike.isDemo, completedProgram: finished)
+        EventLog.add("Fahrt beendet")
         if !bike.isDemo, let lastRide { watch.saveToHealth(lastRide) }
         WidgetCenter.shared.reloadAllTimelines()
     }
@@ -132,6 +182,24 @@ struct PitPatBridgeApp: App {
         // would suspend the app and tear down both Bluetooth links mid-workout.
         UIApplication.shared.isIdleTimerDisabled = true
         RideSession.endStaleActivities()
+        // Rides from 1.0 lack the non-stop time that medals need: fill it in once, off the main thread.
+        Task.detached(priority: .utility) { RideStore.backfillDerivedFields() }
+        session.bridgeActive = { ftms.subscriberCount > 0 }
+        session.heartFromWatch = { !heart.isConnected && watch.bpm > 0 }
+        session.onBanner = { watch.sendBanner($0) }
+        EventLog.add("App gestartet \(AppLinks.version)")
+        // iOS closed the app mid-ride: continue if it was just now,
+        // otherwise the ride goes into the history and its summary shows.
+        let screenshotRun = ["-storeShots", "-appPreview"].contains(where: ProcessInfo.processInfo.arguments.contains)
+        if !session.isActive, !screenshotRun, let (ride, savedAt) = RideStore.unfinished() {
+            let ago = Date().timeIntervalSince(savedAt)
+            EventLog.add("Fahrt war nicht beendet, zuletzt gesichert vor \(Int(ago)) s")
+            if ago < RideStore.resumeWindow { unfinished = ride } else { lastRide = RideStore.recoverUnfinished() }
+        }
+        for (note, event) in [(UIApplication.didReceiveMemoryWarningNotification, "Speicherwarnung"),
+                              (UIApplication.willTerminateNotification, "App wird beendet")] {
+            NotificationCenter.default.addObserver(forName: note, object: nil, queue: .main) { _ in EventLog.add(event) }
+        }
 
         if didOnboard, !["-storeShots", "-appPreview"].contains(where: ProcessInfo.processInfo.arguments.contains) { watch.requestHealthAccess() }
 
@@ -164,7 +232,9 @@ struct PitPatBridgeApp: App {
         // Started, paused or ended on the watch → the iPhone follows.
         watch.onWatchStateChange = { state in
             switch state {
-            case .running: session.isActive ? setPaused(false) : startTraining()
+            case .running:
+                // Watch still on the ride iOS closed on the iPhone: pick that one up.
+                if session.isActive { setPaused(false) } else if let ride = unfinished { resumeTraining(ride) } else { startTraining() }
             case .paused: setPaused(true)
             case .ended: endTraining()
             case .ready: break

@@ -33,6 +33,20 @@ struct Ride: Codable, Identifiable, Hashable {
     /// Empty in the index; loaded per ride for the detail view.
     var samples: [Sample]
 
+    // 1.0.1 – optional, so rides saved by 1.0 still decode (missing keys = nil = unknown).
+    /// `TrainingProgram.id` of the program ridden (nil = free ride or unknown).
+    var programId: String? = nil
+    /// The program ran to its end.
+    var completedProgram: Bool? = nil
+    /// Moving seconds while a cycling app was connected to the bridge.
+    var bridgeSeconds: Int? = nil
+    /// Heart rate came from the Apple Watch.
+    var watchHeartRate: Bool? = nil
+    /// Longest stretch of pedalling without a break, in seconds.
+    var longestNonstop: Int? = nil
+    /// Medal ids first earned with this ride (see `Achievements`).
+    var badges: [String]? = nil
+
     init(id: UUID = UUID(), date: Date, name: String, distanceKm: Double, samples: [Sample]) {
         self.id = id
         self.date = date
@@ -52,6 +66,21 @@ struct Ride: Codable, Identifiable, Hashable {
         avgCadence = avg(moving.map(\.cadence))
         avgSpeed = moving.isEmpty ? 0 : moving.reduce(0) { $0 + $1.speed } / Double(moving.count)
         avgResistance = moving.isEmpty ? 0 : Double(moving.reduce(0) { $0 + $1.resistance }) / Double(moving.count)
+        if !samples.isEmpty { longestNonstop = Ride.longestNonstop(samples) }
+    }
+
+    /// Longest run of seconds with cadence > 0. Gaps of up to 3 s in `t` (background catch-up) don't break it.
+    static func longestNonstop(_ samples: [Sample]) -> Int {
+        var best = 0, start: Int?, last = 0
+        for s in samples {
+            if s.cadence > 0 {
+                if let st = start, s.t - last <= 3 { best = max(best, s.t - st + 1) } else { start = s.t; best = max(best, 1) }
+                last = s.t
+            } else {
+                start = nil
+            }
+        }
+        return best
     }
 
     var summary: Ride { var r = self; r.samples = []; return r }
@@ -92,8 +121,56 @@ enum RideStore {
         writeIndex(all().filter { $0.id != id })
     }
 
+    // MARK: - Ride in progress
+
+    /// The running ride, rewritten every 30 s. If iOS closes the app mid-ride (in the
+    /// background, memory pressure, crash), the ride is kept as far as it got.
+    private static var unfinishedURL: URL { folder.appendingPathComponent("unfinished.json") }
+
+    static func saveUnfinished(_ ride: Ride) {
+        try? JSONEncoder().encode(ride).write(to: unfinishedURL, options: .atomic)
+    }
+
+    static func clearUnfinished() {
+        try? FileManager.default.removeItem(at: unfinishedURL)
+    }
+
+    /// A backup this fresh is offered to continue; older ones go straight into the history.
+    static let resumeWindow: TimeInterval = 15 * 60
+
+    /// The backup of a ride the app didn't get to end, and when it was last written.
+    static func unfinished() -> (ride: Ride, savedAt: Date)? {
+        guard let data = try? Data(contentsOf: unfinishedURL),
+              let ride = try? JSONDecoder().decode(Ride.self, from: data) else { return nil }
+        let savedAt = (try? FileManager.default.attributesOfItem(atPath: unfinishedURL.path)[.modificationDate]) as? Date
+        return (ride, savedAt ?? .distantPast)
+    }
+
+    /// The unfinished ride goes into the history (if it lasted a minute); the backup is removed.
+    static func recoverUnfinished() -> Ride? {
+        let ride = unfinished()?.ride
+        clearUnfinished()
+        guard let ride, ride.duration >= 60 else { return nil }
+        save(ride)
+        return ride
+    }
+
     private static func writeIndex(_ rides: [Ride]) {
         try? JSONEncoder().encode(rides).write(to: indexURL, options: .atomic)
+    }
+
+    /// Rides saved before 1.0.1 have no `longestNonstop` in the index: compute it once from their samples.
+    static func backfillDerivedFields() {
+        var index = all()
+        var changed = false
+        for (i, r) in index.enumerated() where r.longestNonstop == nil {
+            guard var full = load(r.id) else { continue }
+            full.longestNonstop = Ride.longestNonstop(full.samples)
+            try? JSONEncoder().encode(full).write(to: folder.appendingPathComponent("\(full.id).json"), options: .atomic)
+            index[i] = full.summary
+            changed = true
+        }
+        if changed { writeIndex(index) }
     }
 
     /// Totals for the rides since `date` (widgets, history header).

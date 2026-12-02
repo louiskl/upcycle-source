@@ -48,6 +48,8 @@ final class WorkoutManager: NSObject, ObservableObject {
     @Published var avgWatts = 0
     @Published var maxWatts = 0
     @Published var programStep: String?
+    /// Milestone / split from the iPhone, shown for a few seconds over the workout pages.
+    @Published var banner: [String: String]?
 
     @Published var phoneAlive = false
     @Published var bikeConnected = false
@@ -389,7 +391,7 @@ final class WorkoutManager: NSObject, ObservableObject {
 
     private func updateProgramStep(_ step: String?, name: String?) {
         programStep = step
-        if isActive, let name, name != lastStepName, lastStepName != nil {
+        if isActive, let name, name != lastStepName, lastStepName != nil, WatchSettings.on(WatchSettings.steps) {
             WKInterfaceDevice.current().play(.start)
         }
         lastStepName = name
@@ -398,7 +400,7 @@ final class WorkoutManager: NSObject, ObservableObject {
     private func updateZoneHaptic() {
         guard isActive else { return }
         let zone = heartRateZone
-        if lastZone > 0, zone != lastZone {
+        if lastZone > 0, zone != lastZone, WatchSettings.on(WatchSettings.zones) {
             WKInterfaceDevice.current().play(zone > lastZone ? .directionUp : .directionDown)
         }
         lastZone = zone
@@ -551,7 +553,10 @@ extension WorkoutManager: WCSessionDelegate {
 
     /// Queued "ride over" from the iPhone (arrives even while this app is in the background).
     func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any]) {
-        DispatchQueue.main.async { self.applyDesired(userInfo) }
+        DispatchQueue.main.async {
+            WatchSettings.adopt(userInfo)
+            self.applyDesired(userInfo)
+        }
     }
 
     func session(_ session: WCSession, didReceiveMessage message: [String: Any]) {
@@ -563,6 +568,12 @@ extension WorkoutManager: WCSessionDelegate {
             HeartZones.adopt(message)
             if let wants = message["warmup"] as? Bool { self.phoneWantsWarmup = wants }
             if message["closeSummary"] != nil { self.closeSummary() }
+            if let b = message["banner"] as? [String: String], self.phase == .ride {
+                self.banner = b
+                if WatchSettings.on(WatchSettings.milestones) {
+                    WKInterfaceDevice.current().play(.notification)
+                }
+            }
             // The iPhone decides (its setting or region), so watch and iPhone always agree.
             if let units = message["units"] as? String, units != Units.defaults.string(forKey: Units.key) {
                 Units.defaults.set(units, forKey: Units.key)

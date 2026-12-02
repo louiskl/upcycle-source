@@ -27,35 +27,38 @@ struct RideSummaryView: View {
                     .ignoresSafeArea()
                 ScrollView {
                     VStack(spacing: 22) {
-                        Image(systemName: "trophy.fill")
-                            .font(.system(size: 64))
-                            .foregroundStyle(Theme.time)
-                            .shadow(color: Theme.time.opacity(0.6), radius: 20)
-                            .symbolEffect(.bounce, value: revealed)
-                            .padding(.top, 24)
+                        if let badges = ride.badges, !badges.isEmpty {
+                            MedalRevealView(ids: badges)
+                        } else {
+                            Glyph("trophy.fill", size: 72)
+                                .foregroundStyle(Theme.accent)
+                                .shadow(color: Theme.accent.opacity(0.5), radius: 20)
+                                .symbolEffect(.bounce, value: revealed)
+                                .padding(.top, 24)
+                        }
                         VStack(spacing: 4) {
-                            Text("Stark gefahren!").font(.system(size: 34, weight: .bold))
+                            Text("Stark gefahren!").font(UC.display(44))
                             Text(ride.name).font(.subheadline).foregroundStyle(Theme.dim)
                         }
                         if let best = previousBest, ride.maxWatts > best, revealed {
-                            Label("Neuer Rekord: \(ride.maxWatts) W", systemImage: "bolt.fill")
+                            Label("Neuer Rekord: \(ride.maxWatts) W", glyph: "bolt.fill")
                                 .font(Theme.label(15)).foregroundStyle(.black)
                                 .padding(.horizontal, 16).frame(height: 36)
-                                .background(Theme.time, in: Capsule())
+                                .background(Theme.accent, in: Capsule())
                                 .transition(.scale.combined(with: .opacity))
                         }
                         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 18) {
-                            stat(revealed ? ProgramRunner.format(ride.duration) : "0:00", "Fahrzeit", Theme.time)
-                            stat(Units.distanceText(revealed ? ride.distanceKm : 0), LocalizedStringKey(Units.distanceUnit), Theme.speed)
-                            stat("\(revealed ? Int(ride.kcal) : 0)", "kcal", Theme.heart)
-                            stat("\(revealed ? ride.avgWatts : 0)", "Ø Watt", Theme.accent)
+                            stat(revealed ? ProgramRunner.format(ride.duration) : "0:00", "Fahrzeit", UC.inkMuted)
+                            stat(Units.distanceText(revealed ? ride.distanceKm : 0), LocalizedStringKey(Units.distanceUnit), UC.inkMuted)
+                            stat("\(revealed ? Int(ride.kcal) : 0)", "kcal", UC.inkMuted)
+                            stat("\(revealed ? ride.avgWatts : 0)", "Ø Watt", UC.inkMuted)
                             if ride.avgHeartRate > 0 {
-                                stat("\(revealed ? ride.avgHeartRate : 0)", "Ø Puls", Theme.heart)
+                                stat("\(revealed ? ride.avgHeartRate : 0)", "Ø Puls", UC.inkMuted)
                             }
-                            stat("\(revealed ? ride.maxWatts : 0)", "Max Watt", Theme.resistance)
+                            stat("\(revealed ? ride.maxWatts : 0)", "Max Watt", UC.inkMuted)
                         }
                         .padding(18)
-                        .background(Theme.card, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                        .background(Theme.card, in: RoundedRectangle(cornerRadius: UC.Radius.lg, style: .continuous))
 
                         if !ride.samples.isEmpty {
                             Chart(Array(RideDetailView.downsample(ride.samples).enumerated()), id: \.offset) { item in
@@ -77,7 +80,7 @@ struct RideSummaryView: View {
                         NavigationLink {
                             RideDetailView(summary: ride)
                         } label: {
-                            Label("Alle Details", systemImage: "chart.xyaxis.line")
+                            Label("Alle Details", glyph: "chart.xyaxis.line", size: 18)
                                 .font(Theme.label(16)).foregroundStyle(.white)
                                 .frame(maxWidth: .infinity).padding(.vertical, 16)
                                 .background(Theme.card, in: Capsule())
@@ -91,11 +94,9 @@ struct RideSummaryView: View {
                                 requestReview()
                             }
                         } label: {
-                            Text("Fertig").font(Theme.label(18)).foregroundStyle(.black)
-                                .frame(maxWidth: .infinity).padding(.vertical, 18)
-                                .background(Theme.accent, in: Capsule())
+                            Text("Fertig").frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(PressScaleStyle())
+                        .buttonStyle(UCPrimaryButtonStyle())
                     }
                     .padding(.horizontal, 22)
                     .padding(.bottom, 24)
@@ -125,9 +126,9 @@ struct RideSummaryView: View {
             }
             Text("Das war stark. Mit Pro geht noch mehr.").font(.system(size: 20, weight: .bold))
             VStack(alignment: .leading, spacing: 8) {
-                Label("Alle Trainings & eigene Workouts", systemImage: "list.bullet.rectangle.fill")
-                Label("Rad-Apps ohne Zeitlimit", systemImage: "antenna.radiowaves.left.and.right")
-                Label("Jede Fahrt im Verlauf", systemImage: "chart.xyaxis.line")
+                Label("Alle Trainings & eigene Workouts", glyph: "list.bullet.rectangle.fill")
+                Label("Rad-Apps ohne Zeitlimit", glyph: "antenna.radiowaves.left.and.right")
+                Label("Jede Fahrt im Verlauf", glyph: "chart.xyaxis.line")
             }
             .font(.system(size: 15, weight: .medium))
             .foregroundStyle(.white.opacity(0.9))
@@ -139,8 +140,8 @@ struct RideSummaryView: View {
             .buttonStyle(PressScaleStyle())
         }
         .padding(18)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Theme.accent.opacity(0.35), lineWidth: 1))
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: UC.Radius.lg, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: UC.Radius.lg, style: .continuous).strokeBorder(Theme.accent.opacity(0.35), lineWidth: 1))
     }
 
     private func stat(_ value: String, _ label: LocalizedStringKey, _ color: Color) -> some View {

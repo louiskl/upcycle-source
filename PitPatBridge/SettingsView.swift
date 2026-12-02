@@ -17,6 +17,7 @@ struct SettingsView: View {
     @AppStorage(Units.key, store: Units.defaults) private var units = Units.Choice.auto
 
     @AppStorage(Strava.autoUploadKey) private var stravaAutoUpload = false
+    @AppStorage(RideMilestones.enabledKey) private var rideBanners = true
     @Environment(\.dismiss) private var dismiss
     @Environment(\.isPresented) private var isPresented
     @Environment(\.webAuthenticationSession) private var webAuth
@@ -63,6 +64,7 @@ struct SettingsView: View {
                         }
                     }
                     .id(manualMax)
+                    Toggle(isOn: $rideBanners) { Label("Meilensteine und Zwischenzeiten", systemImage: "flag.checkered") }
                 }
 
                 Section("Verbindungen") {
@@ -130,6 +132,14 @@ struct SettingsView: View {
                     }
                 }
 
+                if watch.isPaired {
+                    Section("Apple Watch") {
+                        NavigationLink { PhoneWatchSettingsView() } label: {
+                            Label("Vibration, Krone, Startseite", systemImage: "applewatch")
+                        }
+                    }
+                }
+
                 Section("App") {
                     NavigationLink { HelpView(bike: bike, ftms: ftms, watch: watch) } label: {
                         Label("Hilfe & Problem melden", systemImage: "questionmark.circle")
@@ -177,9 +187,15 @@ struct SettingsView: View {
 
     private func connectStrava() async {
         do {
-            let url = try await webAuth.authenticate(using: Strava.shared.authorizeURL,
+            let url: URL
+            if #available(iOS 17.4, *) {
+                url = try await webAuth.authenticate(using: Strava.shared.authorizeURL,
                                                      callback: .customScheme(Strava.callbackScheme),
                                                      additionalHeaderFields: [:])
+            } else {
+                url = try await webAuth.authenticate(using: Strava.shared.authorizeURL,
+                                                     callbackURLScheme: Strava.callbackScheme)
+            }
             try await Strava.shared.connect(callback: url)
             stravaError = nil
         } catch ASWebAuthenticationSessionError.canceledLogin {
@@ -265,5 +281,36 @@ struct BikeTuningView: View {
             Int((powerFactor * Double(level) * Double(cadence)).rounded())
         }
         return String(localized: "Dein Bike misst keine Leistung – es meldet nur seine Geschwindigkeit. Die Watt werden deshalb aus Widerstand × Kadenz berechnet.\n\nAktuell: flach bei 85 rpm → \(watts(flatResistance, 85)) W, Anstieg (Stufe 22) bei 70 rpm → \(watts(22, 70)) W, Abfahrt (Stufe \(minResistance)) bei 100 rpm → \(watts(minResistance, 100)) W.\n\nZum Justieren: Fahr 20 Minuten so hart, wie du es eine Stunde durchhalten könntest. Der Schnitt sollte dann etwa deiner Schwellenleistung entsprechen – für trainierte Freizeitfahrer meist 2,5–3,5 W/kg.")
+    }
+}
+
+/// The watch's settings, changeable here too (synced, see `WatchSettings`).
+struct PhoneWatchSettingsView: View {
+    @AppStorage(WatchSettings.milestones) private var milestones = true
+    @AppStorage(WatchSettings.zones) private var zones = true
+    @AppStorage(WatchSettings.steps) private var steps = true
+    @AppStorage(WatchSettings.crown) private var crown = true
+    @AppStorage(WatchSettings.startPage) private var startPage = "overview"
+
+    var body: some View {
+        Form {
+            Section("Vibration") {
+                Toggle("Meilensteine", isOn: $milestones)
+                Toggle("Puls-Zonen", isOn: $zones)
+                Toggle("Programm-Schritte", isOn: $steps)
+            }
+            Section {
+                Toggle("Krone = Widerstand", isOn: $crown)
+                Picker("Startseite", selection: $startPage) {
+                    Text("Übersicht").tag("overview")
+                    Text("Puls").tag("heart")
+                    Text("Bike").tag("bike")
+                }
+            } header: { Text("Fahrt") } footer: { Text("Gilt für die Apple Watch und lässt sich dort genauso ändern.") }
+        }
+        .navigationTitle("Apple Watch")
+        .tint(Theme.accent)
+        .onChange(of: [milestones, zones, steps, crown]) { WatchSettings.push() }
+        .onChange(of: startPage) { WatchSettings.push() }
     }
 }

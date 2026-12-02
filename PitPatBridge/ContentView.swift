@@ -19,6 +19,7 @@ struct ContentView: View {
     let onEnd: () -> Void
 
     @State private var dragSteps = 0
+    @State private var bannerItem: UCBannerItem?
     @State private var isDragging = false
     @State private var showDiagnostics = false
     @State private var showSettings = false
@@ -56,7 +57,7 @@ struct ContentView: View {
                 HStack(spacing: 28) {
                     // Time and status sit above the ring: the right column needs every point of
                     // height for program, heart rate, values and pause (iPhone landscape).
-                    VStack(spacing: 8) { topBar; ring }.frame(maxWidth: 620)
+                    VStack(spacing: 8) { bannerTop; ring }.frame(maxWidth: 620)
                     VStack(spacing: 12) { bridgeBanner; programSection; heartRow; metricTiles; pausePill }
                         .frame(maxWidth: 520)
                 }
@@ -65,7 +66,7 @@ struct ContentView: View {
                 .padding(.vertical, 12)
             } else {
                 VStack(spacing: 14) {
-                    topBar
+                    bannerTop
                     bridgeBanner
                     programSection
                     ring.frame(maxHeight: horizontalSizeClass == .regular ? 460 : 290)
@@ -95,12 +96,30 @@ struct ContentView: View {
             try? await Task.sleep(for: .seconds(4))
             for _ in 0..<6 { bike.adjustResistance(by: 1); try? await Task.sleep(for: .milliseconds(180)) }
         }
+        // Simulator look at the milestone banner (`-bannerDemo YES`): a split, kept up for screenshots.
+        .task {
+            guard UserDefaults.standard.bool(forKey: "bannerDemo") else { return }
+            for i in 0..<30 {
+                bannerItem = i % 2 == 0
+                    ? UCBannerItem(badge: "3", title: String(localized: "Kilometer \(3)"), subtitle: "Ø 31,4 km/h · ≈162 W · ♥ 148", trailing: "1:55 ▲")
+                    : UCBannerItem(icon: "trophy", title: String(localized: "Neue Medaille: \(NSLocalizedString("medal.km-100.name", comment: ""))"),
+                                   subtitle: String(localized: "Insgesamt \(100) km gefahren."))
+                try? await Task.sleep(for: .seconds(2))
+            }
+        }
         #endif
         .sensoryFeedback(.selection, trigger: erg.targetWatts)
         .sensoryFeedback(.selection, trigger: bike.targetResistance)
         .sensoryFeedback(.impact(weight: .medium), trigger: session.isPaused)
         .sensoryFeedback(.success, trigger: runner.stepIndex)
+        .onChange(of: session.banner) { _, b in
+            guard let b else { return }
+            bannerItem = UCBannerItem(icon: b.icon, badge: b.badge, title: b.title, subtitle: b.subtitle, trailing: b.trailing)
+        }
     }
+
+    /// Milestones and splits slide in over the top bar (time + status), never over the numbers.
+    private var bannerTop: some View { topBar.ucBanner($bannerItem).zIndex(1) }
 
     // MARK: - Top bar
 
@@ -110,12 +129,12 @@ struct ContentView: View {
                 Text(String(format: "%d:%02d:%02d", session.elapsed / 3600, session.elapsed % 3600 / 60, session.elapsed % 60))
                     .font(Theme.number(40))
                     .monospacedDigit()
-                    .foregroundStyle(Theme.time)
+                    .foregroundStyle(UC.ink)
                 if bike.showsDemoLook {
                     Text("DEMO").font(Theme.label(12)).tracking(2)
-                        .foregroundStyle(.black)
+                        .foregroundStyle(Theme.accent)
                         .padding(.horizontal, 10).padding(.vertical, 4)
-                        .background(Theme.time, in: Capsule())
+                        .background(UC.limeSoft, in: Capsule())
                         .accessibilityLabel("Demo-Modus, nichts wird gespeichert")
                 }
             }
@@ -157,8 +176,7 @@ struct ContentView: View {
     }
 
     private func connectionDot(_ icon: String, _ ok: Bool) -> some View {
-        Image(systemName: icon)
-            .font(.system(size: 12, weight: .bold))
+        Glyph(icon, size: 15)
             .foregroundStyle(ok ? Theme.accent : Theme.dim)
             .frame(width: 28, height: 28)
             .background((ok ? Theme.accent : Color.white).opacity(0.1), in: Circle())
@@ -171,7 +189,7 @@ struct ContentView: View {
             VStack(alignment: .leading, spacing: 8) {
                 if runner.isFinished {
                     HStack {
-                        Image(systemName: "trophy.fill").foregroundStyle(Theme.time)
+                        Glyph("trophy.fill", size: 20).foregroundStyle(Theme.accent)
                         Text("\(program.name) geschafft!").font(Theme.label(18))
                         Spacer()
                         if let ftp = runner.ftpResult {
@@ -193,7 +211,7 @@ struct ContentView: View {
                 }
             }
             .padding(14)
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .background(Theme.card, in: RoundedRectangle(cornerRadius: UC.Radius.lg, style: .continuous))
             .contentShape(Rectangle())
             .onLongPressGesture { runner.skipStep() }
         }
@@ -253,7 +271,7 @@ struct ContentView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
-        .background(Theme.zones[zone].opacity(0.12), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background(Theme.zones[zone].opacity(0.12), in: RoundedRectangle(cornerRadius: UC.Radius.lg, style: .continuous))
         .animation(.easeInOut(duration: 0.8), value: zone)
     }
 
@@ -262,10 +280,11 @@ struct ContentView: View {
     private var metricTiles: some View {
         let columns = tileAreaHeight >= 190 ? 2 : 4
         let tiles: [(String, LocalizedStringKey, Color)] = [
-            ("\(bike.cadence)", "rpm", Theme.cadence),
-            (Units.speedText(bike.speedKmh), LocalizedStringKey(Units.speedUnit), Theme.speed),
-            (Units.distanceText(bike.distanceKm), LocalizedStringKey(Units.distanceUnit), .white),
-            ("\(Int(session.kcal))", "kcal", Theme.heart),
+            // One calm language: white numbers, grey units – colour is kept for what means something (heart, zones).
+            ("\(bike.cadence)", "rpm", UC.inkMuted),
+            (Units.speedText(bike.speedKmh), LocalizedStringKey(Units.speedUnit), UC.inkMuted),
+            (Units.distanceText(bike.distanceKm), LocalizedStringKey(Units.distanceUnit), UC.inkMuted),
+            ("\(Int(session.kcal))", "kcal", UC.inkMuted),
         ]
         return Grid(horizontalSpacing: 10, verticalSpacing: 10) {
             ForEach(0..<(tiles.count / columns), id: \.self) { row in
@@ -294,7 +313,7 @@ struct ContentView: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: UC.Radius.md, style: .continuous))
     }
 
     private var zoneBar: some View {
@@ -312,12 +331,12 @@ struct ContentView: View {
 
     private var pausePill: some View {
         Button(action: togglePause) {
-            Image(systemName: "pause.fill")
-                .font(.system(size: 22, weight: .bold))
-                .foregroundStyle(.black)
+            Glyph("pause.fill", size: 30)
+                .foregroundStyle(Theme.accent)
                 .frame(maxWidth: .infinity)
                 .frame(height: 60)
-                .background(Theme.time, in: Capsule())
+                .background(UC.surfaceRaised, in: Capsule())
+                .overlay(Capsule().strokeBorder(Theme.accent.opacity(0.35), lineWidth: 1.5))
         }
         .buttonStyle(PressScaleStyle())
         .accessibilityLabel("Pause")
@@ -328,8 +347,7 @@ struct ContentView: View {
     private var pauseOverlay: some View {
         VStack(spacing: 14) {
             Spacer()
-            Image(systemName: "pause.fill").font(.system(size: 30, weight: .bold)).foregroundStyle(Theme.time)
-                .symbolEffect(.pulse)
+            Glyph("pause.fill", size: 34).foregroundStyle(Theme.accent)
             Text(String(format: "%d:%02d:%02d", session.elapsed / 3600, session.elapsed % 3600 / 60, session.elapsed % 60))
                 .font(Theme.number(72)).monospacedDigit()
             HStack(spacing: 22) {
@@ -340,7 +358,7 @@ struct ContentView: View {
             .font(Theme.label(15)).foregroundStyle(Theme.dim)
             Spacer()
             Button(action: togglePause) {
-                Label("Fortsetzen", systemImage: "play.fill")
+                Label("Fortsetzen", glyph: "play.fill", size: 20)
                     .font(.system(size: 19, weight: .bold))
                     .foregroundStyle(.black)
                     .frame(maxWidth: .infinity)
@@ -383,8 +401,7 @@ struct ContentView: View {
         let left = ProStore.FreeLimit.bridgeMinutes * 60 - store.bridgeSeconds
         if !store.isPro, store.bridgeLocked || (ftms.subscriberCount > 0 && left <= 120) {
             HStack(spacing: 12) {
-                Image(systemName: store.bridgeLocked ? "pause.circle.fill" : "timer")
-                    .font(.system(size: 22, weight: .semibold))
+                Glyph(store.bridgeLocked ? "pause.fill" : "timer", size: 24)
                     .foregroundStyle(store.bridgeLocked ? Theme.resistance : Theme.time)
                 VStack(alignment: .leading, spacing: 1) {
                     if store.bridgeLocked {
@@ -405,8 +422,8 @@ struct ContentView: View {
                 .buttonStyle(PressScaleStyle())
             }
             .padding(.horizontal, 14).padding(.vertical, 10)
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
+            .background(Theme.card, in: RoundedRectangle(cornerRadius: UC.Radius.md, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: UC.Radius.md, style: .continuous)
                 .strokeBorder((store.bridgeLocked ? Theme.resistance : Theme.time).opacity(0.5), lineWidth: 1))
             .transition(.move(edge: .top).combined(with: .opacity))
         }

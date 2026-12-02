@@ -13,6 +13,8 @@ import StoreKit
 final class ProStore: ObservableObject {
     static let productID = "com.louisklinke.upcycle.pro"
     static let trialProductID = "com.louisklinke.upcycle.trial7"
+    /// Same Pro, half price: only offered for 7 days to riders who finished the Winter-Challenge.
+    static let winterProductID = "com.louisklinke.upcycle.pro.winter"
     nonisolated static let trialDays = 7
 
     /// What the free version can do - one place, so the gates stay consistent.
@@ -28,6 +30,20 @@ final class ProStore: ObservableObject {
     @Published private(set) var isPro = false
     @Published private(set) var product: Product?
     @Published private(set) var trialProduct: Product?
+    @Published private(set) var winterProduct: Product?
+    /// Winter-Challenge reward runs until then (see `Achievements.winterOfferEnd`).
+    @Published private(set) var winterOfferEnds: Date?
+
+    /// Bought (either Pro product), not just on trial.
+    @Published private(set) var ownsPro = false
+    var winterOfferActive: Bool {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-winterOffer") { return true }   // simulator: no StoreKit products
+        #endif
+        return !ownsPro && winterProduct != nil && (winterOfferEnds ?? .distantPast) > Date()
+    }
+    /// What the buy button sells right now.
+    var offerProduct: Product? { winterOfferActive ? winterProduct : product }
     /// Set while the trial runs (and Pro isn't bought): when it ends.
     @Published private(set) var trialEnds: Date?
     /// The trial was taken once - it can't be started again.
@@ -87,7 +103,8 @@ final class ProStore: ObservableObject {
     deinit { updates?.cancel() }
 
     func load() async {
-        let products = (try? await Product.products(for: [Self.productID, Self.trialProductID])) ?? []
+        let products = (try? await Product.products(for: [Self.productID, Self.trialProductID, Self.winterProductID])) ?? []
+        winterProduct = products.first { $0.id == Self.winterProductID }
         product = products.first { $0.id == Self.productID }
         trialProduct = products.first { $0.id == Self.trialProductID }
         await refresh()
@@ -98,7 +115,7 @@ final class ProStore: ObservableObject {
         var trialStart: Date?
         for await result in Transaction.currentEntitlements {
             guard case .verified(let t) = result, t.revocationDate == nil else { continue }
-            if t.productID == Self.productID { owned = true }
+            if t.productID == Self.productID || t.productID == Self.winterProductID { owned = true }
             if t.productID == Self.trialProductID { trialStart = t.originalPurchaseDate }
         }
         #if DEBUG
@@ -109,6 +126,7 @@ final class ProStore: ObservableObject {
             trialStart = Date().addingTimeInterval(Double(left - Self.trialDays) * 86_400 - 3600)
         }
         #endif
+        ownsPro = owned
         trialUsed = trialStart != nil
         trialEnds = Self.trialEnd(start: trialStart, owned: owned, now: Date())
         isPro = owned || trialEnds != nil
@@ -129,7 +147,15 @@ final class ProStore: ObservableObject {
         return end
     }
 
-    func purchase() async { await buy(product) }
+    func purchase() async { await buy(offerProduct) }
+
+    /// Did the rider earn the Winter-Challenge price? Computed from the history (start tab calls it).
+    func refreshWinterOffer() async {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-winterOffer") { winterOfferEnds = Date().addingTimeInterval(5 * 86_400); return }
+        #endif
+        winterOfferEnds = await Task.detached(priority: .utility) { Achievements.winterOfferEnd(Achievements.evaluate(RideStore.all())) }.value
+    }
 
     /// Starts the free trial (a free "purchase"; Apple asks to confirm, nothing is charged).
     func startTrial() async { await buy(trialProduct) }

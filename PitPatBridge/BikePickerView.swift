@@ -78,11 +78,10 @@ struct DemoRow: View {
             bike.isDemo ? bike.stopDemo() : bike.startDemo()
         } label: {
             HStack(spacing: 14) {
-                Image(systemName: bike.isDemo ? "xmark" : "sparkles")
-                    .font(.system(size: 17, weight: .bold))
-                    .foregroundStyle(Theme.time)
+                Glyph(bike.isDemo ? "xmark" : "sparkles", size: 22)
+                    .foregroundStyle(Theme.accent)
                     .frame(width: 42, height: 42)
-                    .background(Theme.time.opacity(0.15), in: Circle())
+                    .background(UC.limeSoft, in: Circle())
                 VStack(alignment: .leading, spacing: 2) {
                     Text(bike.isDemo ? "Demo beenden" : "Ohne Bike ausprobieren")
                         .font(.system(size: 17, weight: .semibold))
@@ -92,7 +91,7 @@ struct DemoRow: View {
                 }
                 Spacer()
                 if bike.isDemo {
-                    Label("Aktiv", systemImage: "checkmark.circle.fill").font(.caption.bold()).foregroundStyle(Theme.time)
+                    Label("Aktiv", systemImage: "checkmark.circle.fill").font(.caption.bold()).foregroundStyle(Theme.accent)
                 }
             }
             .contentShape(Rectangle())
@@ -109,8 +108,7 @@ struct BikeCandidateRow: View {
         let c = candidate
         let connected = bike.connectedID == c.id
         HStack(spacing: 14) {
-            Image(systemName: "figure.indoor.cycle")
-                .font(.system(size: 18, weight: .bold))
+            Glyph("figure.indoor.cycle", size: 24)
                 .foregroundStyle(connected ? .black : Theme.accent)
                 .frame(width: 42, height: 42)
                 .background(connected ? Theme.accent : Theme.accent.opacity(0.15), in: Circle())
