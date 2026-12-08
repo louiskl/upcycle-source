@@ -4,7 +4,10 @@ An iPhone and Apple Watch app for riding with a compatible exercise bike.
 Connect over Bluetooth, follow a workout, see your heart rate and ride history,
 or bridge supported bike data to a compatible cycling app.
 
-**Pre-release software.** Device support varies. Watts are estimates on bikes
+**[Download on the App Store](https://apps.apple.com/app/id6839647573)** · Website: [getupcycle.de](https://getupcycle.de/) ·
+[Supported bikes](https://getupcycle.de/bikes.html)
+
+Device support varies. Watts are estimates on bikes
 without a power meter; Upcycle does not turn an estimated value into a measurement.
 
 ## What is included
