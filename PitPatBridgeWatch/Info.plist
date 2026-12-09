@@ -25,7 +25,7 @@
 	<key>NSHealthShareUsageDescription</key>
 	<string>Dein Puls wird live gemessen und an Upcycle auf dem iPhone gesendet.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>Die Fahrt wird als Indoor-Radtraining in Health gespeichert.</string>
+	<string>Die Watch startet ein Training, damit sie deinen Puls live misst. Gespeichert wird es vom iPhone in Health.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>BarlowCondensed-SemiBold.ttf</string>

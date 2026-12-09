@@ -48,7 +48,7 @@ struct RideMilestones {
             if total >= Double(t), medalsDone.insert(t).inserted {
                 nudgesDone.insert(t)
                 return Banner(icon: "trophy", title: String(localized: "Neue Medaille: \(name)"),
-                              subtitle: String(localized: "Insgesamt \(t) km gefahren."))
+                              subtitle: String(localized: "Insgesamt \(t) km geschafft."))
             }
             let left = Double(t) - total
             if km > 0, left <= 2, left > 0, nudgesDone.insert(t).inserted {

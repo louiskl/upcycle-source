@@ -46,6 +46,10 @@ struct Ride: Codable, Identifiable, Hashable {
     var longestNonstop: Int? = nil
     /// Medal ids first earned with this ride (see `Achievements`).
     var badges: [String]? = nil
+    /// `Equipment` raw value; nil = bike (rides from before treadmills and rowers).
+    var equipment: String? = nil
+
+    var kind: Equipment { equipment.flatMap(Equipment.init(rawValue:)) ?? .bike }
 
     init(id: UUID = UUID(), date: Date, name: String, distanceKm: Double, samples: [Sample]) {
         self.id = id

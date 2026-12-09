@@ -12,19 +12,20 @@ struct BikePickerView: View {
     @ObservedObject var heart: HeartRateManager
     @ObservedObject var watch: WatchLink
     @Environment(\.dismiss) private var dismiss
+    @AppStorage("homeEquipment") private var homeKind: Equipment = .bike
 
     var body: some View {
         NavigationStack {
             List {
                 Section {
-                    if bike.candidates.isEmpty, !bike.isDemo { SearchingRow() }
+                    if bike.candidates.isEmpty, !bike.isDemo { SearchingRow(kind: homeKind) }
                     ForEach(bike.candidates) { c in
                         Button { bike.connect(to: c.id) } label: { BikeCandidateRow(candidate: c, bike: bike) }
                             .buttonStyle(.plain)
                     }
                 } footer: {
                     if bike.candidates.contains(where: \.isBeta) {
-                        Text("Beta: Protokoll umgesetzt, aber noch nicht an einem echten Bike bestätigt.")
+                        Text("Beta: Protokoll umgesetzt, aber noch nicht an einem echten Gerät bestätigt.")
                     }
                 }
 
@@ -42,10 +43,10 @@ struct BikePickerView: View {
                     ReportButton(bike: bike, ftms: ftms, watch: watch)
                     NavigationLink("Diagnose") { DiagnosticsView(bike: bike, ftms: ftms, heart: heart, watch: watch) }
                 } footer: {
-                    Text("Bike fehlt oder spinnt? Schick uns einen Bericht, dann bauen wir es ein.")
+                    Text("Gerät fehlt oder spinnt? Schick uns einen Bericht, dann bauen wir es ein.")
                 }
             }
-            .navigationTitle("Bike wählen")
+            .navigationTitle("Gerät wählen")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Fertig") { dismiss() } }
@@ -60,22 +61,27 @@ struct BikePickerView: View {
 }
 
 struct SearchingRow: View {
+    var kind = Equipment.bike
+
     var body: some View {
         HStack(spacing: 12) {
             ProgressView()
-            Text("Suche … kurz in die Pedale treten, dann wacht das Bike auf.")
+            Text(kind.wakeHint)
                 .foregroundStyle(Theme.dim)
         }
     }
 }
 
-/// "Ohne Bike ausprobieren" / "Demo beenden".
+/// "Ohne Gerät ausprobieren" (as the machine picked at home) / "Demo beenden".
 struct DemoRow: View {
     @ObservedObject var bike: BikeManager
+    @AppStorage("homeEquipment") private var homeKind: Equipment = .bike
+    /// Chips to demo another machine (off in the onboarding, which has its own machine tiles).
+    var showOthers = true
 
     var body: some View {
         Button {
-            bike.isDemo ? bike.stopDemo() : bike.startDemo()
+            bike.isDemo ? bike.stopDemo() : bike.startDemo(homeKind)
         } label: {
             HStack(spacing: 14) {
                 Glyph(bike.isDemo ? "xmark" : "sparkles", size: 22)
@@ -83,10 +89,10 @@ struct DemoRow: View {
                     .frame(width: 42, height: 42)
                     .background(UC.limeSoft, in: Circle())
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(bike.isDemo ? "Demo beenden" : "Ohne Bike ausprobieren")
+                    Text(bike.isDemo ? "Demo beenden" : "Ohne Gerät ausprobieren")
                         .font(.system(size: 17, weight: .semibold))
                     if !bike.isDemo {
-                        Text("Simuliertes Bike, nichts wird gespeichert").font(.caption).foregroundStyle(Theme.dim)
+                        Text("Simuliertes Gerät, nichts wird gespeichert").font(.caption).foregroundStyle(Theme.dim)
                     }
                 }
                 Spacer()
@@ -97,6 +103,23 @@ struct DemoRow: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        if !bike.isDemo, showOthers {
+            // Try a treadmill or rower without one.
+            HStack(spacing: 8) {
+                Text("Anderes Gerät:").font(.footnote).foregroundStyle(Theme.dim)
+                ForEach([Equipment.bike, .treadmill, .rower].filter { $0 != homeKind }, id: \.self) { kind in
+                    Button { bike.startDemo(kind) } label: {
+                        HStack(spacing: 6) {
+                            UCIcon(name: kind.icon, size: 16).foregroundStyle(Theme.accent)
+                            Text(kind.title).font(.footnote.weight(.semibold))
+                        }
+                        .padding(.horizontal, 12).padding(.vertical, 8)
+                        .background(UC.surfaceRaised, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
     }
 }
 
@@ -108,7 +131,7 @@ struct BikeCandidateRow: View {
         let c = candidate
         let connected = bike.connectedID == c.id
         HStack(spacing: 14) {
-            Glyph("figure.indoor.cycle", size: 24)
+            Glyph(c.equipment.icon, size: 24)
                 .foregroundStyle(connected ? .black : Theme.accent)
                 .frame(width: 42, height: 42)
                 .background(connected ? Theme.accent : Theme.accent.opacity(0.15), in: Circle())

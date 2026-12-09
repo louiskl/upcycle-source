@@ -15,8 +15,10 @@ struct SettingsView: View {
     @ObservedObject var store: ProStore
     @AppStorage(SettingsKey.ftp) private var ftp = 150
     @AppStorage(Units.key, store: Units.defaults) private var units = Units.Choice.auto
+    @AppStorage(SettingsKey.weightKg) private var weightKg = 75.0
 
     @AppStorage(Strava.autoUploadKey) private var stravaAutoUpload = false
+    @AppStorage(GhostRace.enabledKey) private var ghostRace = true
     @AppStorage(RideMilestones.enabledKey) private var rideBanners = true
     @Environment(\.dismiss) private var dismiss
     @Environment(\.isPresented) private var isPresented
@@ -45,7 +47,7 @@ struct SettingsView: View {
                     }
                     Button { showPower = true } label: {
                         LabeledContent { Text("\(ftp) W") } label: {
-                            Label("Leistung & FTP", systemImage: "bolt.fill")
+                            Label("Deine Leistung", systemImage: "bolt.fill")
                         }
                     }
                     Picker(selection: $units) {
@@ -56,6 +58,14 @@ struct SettingsView: View {
                         Label("Einheiten", systemImage: "ruler")
                     }
                     .onChange(of: units) { WidgetCenter.shared.reloadAllTimelines() }
+                    // Treadmill watts and calories come from body weight.
+                    Picker(selection: $weightKg) {
+                        ForEach(Array(stride(from: 40, through: 160, by: 5)), id: \.self) { kg in
+                            Text(verbatim: Units.imperial ? "\(Int((Double(kg) * 2.20462).rounded())) lb" : "\(kg) kg").tag(Double(kg))
+                        }
+                    } label: {
+                        Label("Körpergewicht", systemImage: "scalemass")
+                    }
                     NavigationLink { HeartZonesView() } label: {
                         LabeledContent {
                             Text(verbatim: "max \(HeartZones.maxHR)").monospacedDigit()
@@ -64,6 +74,20 @@ struct SettingsView: View {
                         }
                     }
                     .id(manualMax)
+                    NavigationLink { AppIconPicker(store: store) } label: {
+                        LabeledContent { Text(AppIconChoice.current.title) } label: {
+                            Label("App-Icon", systemImage: "app.badge")
+                        }
+                    }
+                    NavigationLink { RideScreenSettingsView(store: store, kind: bike.equipment) } label: {
+                        Label("Trainings-Bildschirm", systemImage: "square.grid.2x2")
+                    }
+                    Toggle(isOn: Binding(get: { store.isPro && ghostRace }, set: { if store.isPro { ghostRace = $0 } else { showPaywall = true } })) {
+                        HStack {
+                            Label { Text("Gegen deinen Ghost antreten") } icon: { UCIcon(name: "ghost", size: 22).foregroundStyle(Theme.accent) }
+                            if !store.isPro { Text(verbatim: "PRO").font(.caption2.weight(.heavy)).foregroundStyle(UC.lime) }
+                        }
+                    }
                     Toggle(isOn: $rideBanners) { Label("Meilensteine und Zwischenzeiten", systemImage: "flag.checkered") }
                 }
 
@@ -72,7 +96,9 @@ struct SettingsView: View {
                         LabeledContent {
                             Text(bike.isConnected ? bike.driverName : String(localized: "Nicht verbunden"))
                         } label: {
-                            Label("Bike", systemImage: "figure.indoor.cycle")
+                            Label { Text(bike.equipment == .bike ? String(localized: "Bike") : bike.equipment.title) } icon: {
+                                UCIcon(name: bike.equipment.icon, size: 22)
+                            }
                         }
                     }
                     NavigationLink { PulseView(heart: heart, watch: watch) } label: {
@@ -83,11 +109,11 @@ struct SettingsView: View {
                             Label("Puls", systemImage: "heart.fill")
                         }
                     }
-                    NavigationLink { BridgeInfoView(ftms: ftms, store: store) } label: {
+                    NavigationLink { BridgeInfoView(ftms: ftms, store: store, kind: bike.equipment) } label: {
                         LabeledContent {
                             Text(ftms.subscriberCount > 0 ? String(localized: "Verbunden") : String(localized: "Optional"))
                         } label: {
-                            Label("Rad-Apps", systemImage: "antenna.radiowaves.left.and.right")
+                            Label(bike.equipment.appTitle, systemImage: "antenna.radiowaves.left.and.right")
                         }
                     }
                 }
@@ -115,7 +141,7 @@ struct SettingsView: View {
                     Text("Health & Apps")
                 } footer: {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("Jede Fahrt landet in Apple Health, mit Apple Watch inklusive Puls. Von dort holen Strava & Co. sie automatisch.")
+                        Text("Jedes Training landet in Apple Health, mit Apple Watch inklusive Puls. Von dort holen Strava & Co. sie automatisch.")
                         if let stravaError { Text(stravaError) }
                         if Strava.isConfigured {
                             Text("Powered by Strava").font(.caption).accessibilityLabel("Powered by Strava")
@@ -123,9 +149,12 @@ struct SettingsView: View {
                     }
                 }
 
-                Section("Bike") {
-                    NavigationLink { BikeTuningView() } label: {
-                        Label("Fahrgefühl & Widerstand", systemImage: "dial.medium")
+                Section(bike.equipment.title) {
+                    // Resistance curve and power estimate: only machines with a brake you pedal against.
+                    if bike.equipment == .bike || bike.equipment == .elliptical {
+                        NavigationLink { BikeTuningView() } label: {
+                            Label("Fahrgefühl & Widerstand", systemImage: "dial.medium")
+                        }
                     }
                     NavigationLink { DiagnosticsView(bike: bike, ftms: ftms, heart: heart, watch: watch) } label: {
                         Label("Diagnose", systemImage: "stethoscope")
@@ -306,7 +335,7 @@ struct PhoneWatchSettingsView: View {
                     Text("Puls").tag("heart")
                     Text("Bike").tag("bike")
                 }
-            } header: { Text("Fahrt") } footer: { Text("Gilt für die Apple Watch und lässt sich dort genauso ändern.") }
+            } header: { Text("Im Training") } footer: { Text("Gilt für die Apple Watch und lässt sich dort genauso ändern.") }
         }
         .navigationTitle("Apple Watch")
         .tint(Theme.accent)

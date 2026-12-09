@@ -3,6 +3,7 @@
 
 import Foundation
 import CoreBluetooth
+import UpcycleCore
 
 /// Acts as a standard Bluetooth smart trainer so MyWhoosh (or Zwift, or any other
 /// FTMS-compatible app) can connect to it directly, while we translate everything to/from
@@ -35,7 +36,16 @@ final class FTMSPeripheralManager: NSObject, ObservableObject {
     private static let heartRateServiceUUID = CBUUID(string: "180D")
     private static let heartRateMeasurementUUID = CBUUID(string: "2A37")
 
-    private static let expectedServiceCount = 3
+    // Treadmill: also a running sensor (Running Speed and Cadence) for running apps.
+    private static let runningServiceUUID = CBUUID(string: "1814")
+    private static let rscMeasurementUUID = CBUUID(string: "2A53")
+    private static let rscFeatureUUID = CBUUID(string: "2A54")
+    // Treadmill and rower data in the FTMS service (as QZ): running/rowing modes of apps pick what they understand.
+    private static let treadmillDataUUID = CBUUID(string: "2ACD")
+    private static let rowerDataUUID = CBUUID(string: "2AD1")
+    private static let inclinationRangeUUID = CBUUID(string: "2AD5")
+
+    private static let expectedServiceCount = 4
 
     /// Real trainers stream at a steady 1-4 Hz. We notify on our own clock rather than only
     /// when a bike packet happens to arrive, so a hiccup on the bike side can never stall the
@@ -60,6 +70,8 @@ final class FTMSPeripheralManager: NSObject, ObservableObject {
     /// Zwift/MyWhoosh ERG: hold this power. Set → the app regulates continuously; unset →
     /// one-off level estimate below.
     var onTargetPowerRequested: ((Int) -> Void)?
+    /// A running app set the hill (treadmill only; the belt speed is never taken from an app).
+    var onInclineRequested: ((Double) -> Void)?
 
     private var peripheralManager: CBPeripheralManager!
     private var indoorBikeDataChar: CBMutableCharacteristic?
@@ -67,8 +79,31 @@ final class FTMSPeripheralManager: NSObject, ObservableObject {
     private var cyclingPowerMeasurementChar: CBMutableCharacteristic?
     private var trainingStatusChar: CBMutableCharacteristic?
     private var heartRateMeasurementChar: CBMutableCharacteristic?
+    private var rscMeasurementChar: CBMutableCharacteristic?
+    private var treadmillDataChar: CBMutableCharacteristic?
+    private var rowerDataChar: CBMutableCharacteristic?
+    /// The connected machine. A treadmill also sends Treadmill Data and the running sensor, which is only then
+    /// advertised (so a bike's advertisement stays exactly as before); a rower sends Rower Data.
+    var equipment = Equipment.bike {
+        didSet {
+            guard equipment != oldValue, peripheralManager.isAdvertising else { return }
+            peripheralManager.stopAdvertising()
+            beginAdvertising()
+        }
+    }
+    private var treadmill: Bool { equipment == .treadmill }
+    var incline = 0.0
+    var inclineMax = 15.0
 
-    private var featureValue = Data()
+    private var coreKind: UpcycleCore.Equipment {
+        switch equipment {
+        case .bike: .bike
+        case .treadmill: .treadmill
+        case .rower: .rower
+        case .elliptical: .elliptical
+        }
+    }
+
     private var servicesAdded = 0
     private var notifyTimer: Timer?
 
@@ -132,6 +167,21 @@ final class FTMSPeripheralManager: NSObject, ObservableObject {
         sendHeartRateMeasurement()
         sendIndoorBikeData()
         sendCyclingPowerMeasurement()
+        if treadmill, let rscMeasurementChar {
+            let payload = FtmsBridge.shared.runningSpeedCadence(speedKmh: latestSpeedKmh, cadence: Int32(latestCadence),
+                                                                distanceKm: latestDistanceKm).data
+            _ = send(payload, on: rscMeasurementChar)
+            if let treadmillDataChar {
+                send(FtmsBridge.shared.treadmillData(speedKmh: latestSpeedKmh, distanceKm: latestDistanceKm,
+                                                     inclinePercent: incline, heartRate: Int32(latestHeartRate)).data, on: treadmillDataChar)
+            }
+        }
+        if equipment == .rower, let rowerDataChar {
+            // Stroke count from the stroke rate (the crank counter counts the same way).
+            send(FtmsBridge.shared.rowerData(strokeRate: Int32(latestCadence), strokes: Int32(cumulativeCrankRevs),
+                                             distanceKm: latestDistanceKm, speedKmh: latestSpeedKmh, watts: Int32(latestWatts),
+                                             heartRate: Int32(latestHeartRate)).data, on: rowerDataChar)
+        }
     }
 
     private func sendHeartRateMeasurement() {
@@ -270,20 +320,18 @@ final class FTMSPeripheralManager: NSObject, ObservableObject {
             properties: [.read, .notify], value: nil, permissions: [.readable])
         trainingStatusChar = trainingStatus
 
-        // Fitness Machine Features (4 bytes) + Target Setting Features (4 bytes), little endian.
-        // Supported: average speed(0), cadence(1), total distance(2), resistance level(7),
-        // power measurement(14). Settable: resistance target(2), power target(3),
-        // indoor bike simulation parameters(13).
-        let fitnessFeatures: UInt32 = (1 << 0) | (1 << 1) | (1 << 2) | (1 << 7) | (1 << 14)
-        let targetFeatures: UInt32 = (1 << 2) | (1 << 3) | (1 << 13)
-        var featureData = Data()
-        featureData.append(uint32: fitnessFeatures)
-        featureData.append(uint32: targetFeatures)
-        featureValue = featureData
+        // Fitness Machine Features: answered on read from the core (`FtmsBridge.features`), per connected machine.
+
+        let treadmillData = CBMutableCharacteristic(type: Self.treadmillDataUUID, properties: [.notify], value: nil, permissions: [])
+        treadmillDataChar = treadmillData
+        let rowerData = CBMutableCharacteristic(type: Self.rowerDataUUID, properties: [.notify], value: nil, permissions: [])
+        rowerDataChar = rowerData
+        let inclinationRange = CBMutableCharacteristic(type: Self.inclinationRangeUUID, properties: [.read], value: nil, permissions: [.readable])
 
         let ftmsService = CBMutableService(type: Self.fitnessMachineServiceUUID, primary: true)
         ftmsService.characteristics = [feature, indoorBikeData, controlPoint,
-                                       supportedResistance, supportedPower, trainingStatus]
+                                       supportedResistance, supportedPower, trainingStatus,
+                                       treadmillData, rowerData, inclinationRange]
 
         // ---- Cycling Power Service (0x1818) ----
         // Feature bit 3 = Crank Revolution Data Supported (matches what qdomyos-zwift reports).
@@ -317,10 +365,20 @@ final class FTMSPeripheralManager: NSObject, ObservableObject {
         let hrService = CBMutableService(type: Self.heartRateServiceUUID, primary: true)
         hrService.characteristics = [heartRateMeasurement]
 
-        log("adding FTMS + Cycling Power + Heart Rate services")
+        // ---- Running Speed and Cadence (0x1814) ----
+        let rscMeasurement = CBMutableCharacteristic(
+            type: Self.rscMeasurementUUID, properties: [.notify], value: nil, permissions: [])
+        rscMeasurementChar = rscMeasurement
+        let rscFeature = CBMutableCharacteristic(
+            type: Self.rscFeatureUUID, properties: [.read], value: FtmsBridge.shared.rscFeature.data, permissions: [.readable])
+        let rscService = CBMutableService(type: Self.runningServiceUUID, primary: true)
+        rscService.characteristics = [rscMeasurement, rscFeature]
+
+        log("adding FTMS + Cycling Power + Heart Rate + Running services")
         peripheralManager.add(ftmsService)
         peripheralManager.add(cpsService)
         peripheralManager.add(hrService)
+        peripheralManager.add(rscService)
     }
 
     private func beginAdvertising() {
@@ -330,12 +388,12 @@ final class FTMSPeripheralManager: NSObject, ObservableObject {
                 Self.fitnessMachineServiceUUID,
                 Self.cyclingPowerServiceUUID,
                 Self.heartRateServiceUUID
-            ],
+            ] + (treadmill ? [Self.runningServiceUUID] : []),
             // Kept deliberately short: a BLE advertisement is only 31 bytes, and with three
             // 16-bit service UUIDs in there a long name pushes data into the scan response
             // (or out entirely), which can stop a central from matching the heart rate
             // service. No third-party trainer brands in the name (App Store review).
-            CBAdvertisementDataLocalNameKey: "Upcycle Bike"
+            CBAdvertisementDataLocalNameKey: equipment == .treadmill ? "Upcycle Run" : equipment == .rower ? "Upcycle Row" : "Upcycle Bike"
         ])
     }
 
@@ -347,6 +405,18 @@ final class FTMSPeripheralManager: NSObject, ObservableObject {
 
     private func handleControlPointWrite(_ data: Data) {
         guard !data.isEmpty, let controlPointChar else { return }
+        // Treadmill: the app sets the hill only (MyWhoosh/Zwift send a grade); speed is refused for belt safety.
+        if treadmill, let r = FtmsBridge.shared.treadmillControlPoint(data: data.kotlin) {
+            let incline = r.incline?.doubleValue
+            let description = incline.map { String(format: "Steigung %.1f %%", $0) } ?? String(format: "op 0x%02x", data[data.startIndex])
+            log("control point (treadmill): \(description)")
+            DispatchQueue.main.async {
+                self.lastControlPointCommand = description
+                if let incline { self.onInclineRequested?(incline) }
+            }
+            peripheralManager.updateValue(r.response.data, for: controlPointChar, onSubscribedCentrals: nil)
+            return
+        }
         let bytes = [UInt8](data)
         let opCode = bytes[0]
         var resultCode: UInt8 = 0x01 // Success
@@ -453,7 +523,10 @@ extension FTMSPeripheralManager: CBPeripheralManagerDelegate {
         log("didReceiveRead \(request.characteristic.uuid)")
         switch request.characteristic.uuid {
         case Self.fitnessMachineFeatureUUID:
-            request.value = featureValue
+            request.value = FtmsBridge.shared.features(kind: coreKind).data
+            peripheral.respond(to: request, withResult: .success)
+        case Self.inclinationRangeUUID:
+            request.value = FtmsBridge.shared.inclinationRange(min: 0, max: inclineMax).data
             peripheral.respond(to: request, withResult: .success)
         case Self.trainingStatusUUID:
             request.value = Data([0x00, 0x01]) // flags 0, status "idle"
@@ -495,6 +568,9 @@ extension FTMSPeripheralManager: CBPeripheralManagerDelegate {
         case indoorBikeDataUUID: return "Bike-Daten"
         case cyclingPowerMeasurementUUID: return "Leistung"
         case heartRateMeasurementUUID: return "Puls"
+        case rscMeasurementUUID: return "Laufsensor"
+        case treadmillDataUUID: return "Laufband"
+        case rowerDataUUID: return "Rudergerät"
         case controlPointUUID: return "Steuerung"
         case trainingStatusUUID: return "Status"
         default: return uuid.uuidString
@@ -514,7 +590,8 @@ extension FTMSPeripheralManager: CBPeripheralManagerDelegate {
     /// CoreBluetooth's transmit queue drained - resend anything updateValue previously refused.
     func peripheralManagerIsReady(toUpdateSubscribers peripheral: CBPeripheralManager) {
         let characteristics: [CBMutableCharacteristic?] = [
-            heartRateMeasurementChar, indoorBikeDataChar, cyclingPowerMeasurementChar
+            heartRateMeasurementChar, indoorBikeDataChar, cyclingPowerMeasurementChar, rscMeasurementChar,
+            treadmillDataChar, rowerDataChar
         ]
         for case let characteristic? in characteristics {
             guard let payload = pendingPayloads[characteristic.uuid] else { continue }

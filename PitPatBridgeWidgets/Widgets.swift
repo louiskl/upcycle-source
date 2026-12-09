@@ -41,7 +41,7 @@ enum StatsPeriod: String, AppEnum {
 
 struct StatsIntent: WidgetConfigurationIntent {
     static var title: LocalizedStringResource = "Statistik"
-    static var description = IntentDescription("Deine Fahrten im gewählten Zeitraum.")
+    static var description = IntentDescription("Deine Trainings im gewählten Zeitraum.")
     @Parameter(title: "Zeitraum", default: .week) var period: StatsPeriod
 }
 
@@ -72,7 +72,7 @@ struct StatsWidget: Widget {
             StatsWidgetView(entry: entry).containerBackground(widgetBackground, for: .widget)
         }
         .configurationDisplayName("Upcycle Statistik")
-        .description("Fahrten, Zeit, Distanz und Kalorien – Zeitraum wählbar.")
+        .description("Trainings, Zeit, Distanz und Kalorien – Zeitraum wählbar.")
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryCircular])
     }
 }
@@ -98,7 +98,7 @@ struct StatsWidgetView: View {
             VStack(alignment: .leading, spacing: 1) {
                 Label("Upcycle · \(periodName)", systemImage: "figure.indoor.cycle").font(.caption.bold())
                 Text(verbatim: "\(Units.distanceText(entry.km, digits: 1)) \(Units.distanceUnit) · \(hours)").font(.caption)
-                Text("\(entry.rides) Fahrten · \(Int(entry.kcal)) kcal").font(.caption2)
+                Text("\(entry.rides) Trainings · \(Int(entry.kcal)) kcal").font(.caption2)
             }
         case .systemMedium:
             HStack {
@@ -110,7 +110,7 @@ struct StatsWidgetView: View {
                 }
                 Spacer()
                 VStack(alignment: .leading, spacing: 8) {
-                    stat("\(entry.rides)", "Fahrten")
+                    stat("\(entry.rides)", "Trainings")
                     stat(hours, "Zeit")
                     stat("\(Int(entry.kcal))", "kcal")
                 }
@@ -121,7 +121,7 @@ struct StatsWidgetView: View {
                 Spacer()
                 Text(Units.distanceText(entry.km, digits: 1))
                     .font(.system(size: 38, weight: .bold)).foregroundStyle(.white)
-                Text(String(localized: "km · \(entry.rides) Fahrten").replacingOccurrences(of: "km", with: Units.distanceUnit)).font(.caption2).foregroundStyle(.secondary)
+                Text(String(localized: "km · \(entry.rides) Trainings").replacingOccurrences(of: "km", with: Units.distanceUnit)).font(.caption2).foregroundStyle(.secondary)
                 Text(hours).font(.caption.bold()).foregroundStyle(.white)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -156,8 +156,8 @@ enum RideCurve: String, AppEnum {
 }
 
 struct LastRideIntent: WidgetConfigurationIntent {
-    static var title: LocalizedStringResource = "Letzte Fahrt"
-    static var description = IntentDescription("Deine letzte Fahrt mit Verlaufskurve.")
+    static var title: LocalizedStringResource = "Letztes Training"
+    static var description = IntentDescription("Dein letztes Training mit Verlaufskurve.")
     @Parameter(title: "Kurve", default: .power) var curve: RideCurve
 }
 
@@ -193,8 +193,8 @@ struct LastRideWidget: Widget {
         AppIntentConfiguration(kind: "PitPatLastRide", intent: LastRideIntent.self, provider: LastRideProvider()) { entry in
             LastRideView(entry: entry).containerBackground(widgetBackground, for: .widget)
         }
-        .configurationDisplayName("Letzte Fahrt")
-        .description("Zusammenfassung und Kurve deiner letzten Fahrt – Kurve wählbar.")
+        .configurationDisplayName("Letztes Training")
+        .description("Zusammenfassung und Kurve deines letzten Trainings – Kurve wählbar.")
         .supportedFamilies([.systemMedium, .systemLarge])
     }
 }
@@ -230,7 +230,7 @@ struct LastRideView: View {
         } else {
             VStack(spacing: 6) {
                 Image(systemName: "figure.indoor.cycle").font(.largeTitle).foregroundStyle(lime)
-                Text("Noch keine Fahrt").font(.headline).foregroundStyle(.white)
+                Text("Noch kein Training").font(.headline).foregroundStyle(.white)
             }
         }
     }
@@ -256,8 +256,8 @@ struct RideLiveActivity: Widget {
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
                     VStack(alignment: .leading, spacing: 0) {
-                        Text("\(s.watts)").font(.system(size: 32, weight: .bold)).foregroundStyle(lime)
-                        Text("WATT").font(.caption2.bold()).foregroundStyle(.secondary)
+                        Text(s.mainValue).font(.system(size: 32, weight: .bold)).foregroundStyle(lime)
+                        Text(verbatim: s.kind == .treadmill ? s.mainUnit.uppercased() : "WATT").font(.caption2.bold()).foregroundStyle(.secondary)
                     }
                 }
                 DynamicIslandExpandedRegion(.trailing) {
@@ -272,9 +272,9 @@ struct RideLiveActivity: Widget {
                         // Fixed width: a running timer otherwise takes all the space it can get.
                         RideClock(state: s).foregroundStyle(.yellow).frame(width: 62, alignment: .leading)
                         Spacer()
-                        Label("\(s.cadence) rpm", systemImage: "arrow.triangle.2.circlepath")
+                        Label { Text(verbatim: "\(s.cadence) \(s.kind.cadenceUnit)") } icon: { Image(systemName: "arrow.triangle.2.circlepath") }
                         Spacer()
-                        Label("Stufe \(s.resistance)", systemImage: "dial.high")
+                        Label { Text(verbatim: s.levelText) } icon: { Image(systemName: s.kind == .treadmill ? "arrow.up.right" : "dial.high") }
                         Spacer()
                         if let step = s.stepName, let ends = s.stepEnds, !s.isPaused {
                             Text("\(step) ") + Text(timerInterval: Date()...max(ends, Date()), countsDown: true)
@@ -286,13 +286,13 @@ struct RideLiveActivity: Widget {
                     .monospacedDigit()
                 }
             } compactLeading: {
-                Label { Text("\(s.watts)") } icon: { Image(systemName: "bolt.fill") }
+                Label { Text(s.mainValue) } icon: { Image(systemName: s.kind == .treadmill ? "figure.run" : "bolt.fill") }
                     .font(.caption.bold()).foregroundStyle(lime)
             } compactTrailing: {
                 Text(s.heartRate > 0 ? "\(s.heartRate)♥" : "\(s.cadence)").font(.caption.bold())
                     .foregroundStyle(s.heartRate > 0 ? heartPink : .white)
             } minimal: {
-                Text("\(s.watts)").font(.caption2.bold()).foregroundStyle(lime)
+                Text(s.mainValue).font(.caption2.bold()).foregroundStyle(lime)
             }
             .keylineTint(lime)
         }
@@ -317,23 +317,29 @@ struct LockScreenView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Label(name, systemImage: "figure.indoor.cycle").font(.caption.bold()).foregroundStyle(lime).lineLimit(1)
+                Label(name, systemImage: state.kind.symbol).font(.caption.bold()).foregroundStyle(lime).lineLimit(1)
                 Spacer()
                 RideClock(state: state).font(.system(.headline)).foregroundStyle(.yellow)
                     .frame(width: 70, alignment: .trailing)
             }
             // The two numbers a rider glances at; everything else is secondary.
             HStack(alignment: .firstTextBaseline) {
-                big("\(state.watts)", "W", lime)
+                big(state.mainValue, LocalizedStringKey(state.mainUnit), lime)
                 Spacer()
                 big(state.heartRate > 0 ? "\(state.heartRate)" : "–", "bpm", heartPink)
             }
             HStack(spacing: 0) {
-                small("\(state.cadence)", "rpm")
+                small("\(state.cadence)", LocalizedStringKey(state.kind.cadenceUnit))
                 Spacer()
-                small(Units.speedText(state.speedKmh), LocalizedStringKey(Units.speedUnit))
-                Spacer()
-                small("\(state.resistance)", "Stufe")
+                if state.kind == .treadmill {
+                    small(Units.paceText(state.speedKmh), LocalizedStringKey(Units.paceUnit))
+                    Spacer()
+                    small((state.incline ?? 0).formatted(.number.precision(.fractionLength(1))), "%")
+                } else {
+                    small(Units.speedText(state.speedKmh), LocalizedStringKey(Units.speedUnit))
+                    Spacer()
+                    small("\(state.resistance)", "Stufe")
+                }
                 Spacer()
                 small(Units.distanceText(state.distanceKm, digits: 1), LocalizedStringKey(Units.distanceUnit))
             }

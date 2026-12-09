@@ -74,7 +74,7 @@ struct DiagnosticsReport {
             // Several packets, not one: beta bikes mix packet types (Schwinn 170: 14/17/20 B).
             lastPacket: bike.packetHistory.isEmpty ? bike.lastRawPacket : bike.packetHistory.suffix(8).joined(separator: "\n  "),
             bridge: ftms.subscriberCount > 0 ? "verbunden (\(ftms.subscribedChannels.joined(separator: ", ")))" : "nicht verbunden",
-            watch: "\(watch.watchState?.rawValue ?? "–"), \(watch.isReachable ? "erreichbar" : "nicht erreichbar")",
+            watch: "\(watch.watchState?.rawValue ?? "–"), \(watch.isReachable ? "erreichbar" : "nicht erreichbar") · \(watch.diagnostics)",
             events: EventLog.text)
     }
 }

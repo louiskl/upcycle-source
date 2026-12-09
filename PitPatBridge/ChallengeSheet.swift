@@ -31,13 +31,13 @@ struct ChallengeSheet: View {
             Spacer(minLength: 0)
             VStack(spacing: 6) {
                 Text("Winter-Challenge").font(UC.display(40)).foregroundStyle(UC.ink)
-                Text("\(goal) Fahrten vom \(start) bis \(end). Jede Fahrt ab 5 Minuten zählt.")
+                Text("\(goal) Trainings vom \(start) bis \(end). Jedes Training ab 5 Minuten zählt.")
                     .font(UC.body).foregroundStyle(UC.inkMuted).multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
             HStack(spacing: UC.Space.s6) {
-                UCProgressRing(progress: Double(rides) / Double(goal), value: "\(rides)/\(goal)", label: "FAHRTEN", size: 130)
+                UCProgressRing(progress: Double(rides) / Double(goal), value: "\(rides)/\(goal)", label: "TRAININGS", size: 130)
                 Image("Badges/badge-winter-2026").resizable().frame(width: 130, height: 130)
                     .saturation(done ? 1 : 0).brightness(done ? 0 : -0.2).opacity(done ? 1 : 0.8)
                     .shadow(color: done ? UC.lime.opacity(0.4) : .clear, radius: 24)

@@ -1,0 +1,529 @@
+[
+ {
+  "fn": "bridge.indoorBikeData",
+  "args": {
+   "cadence": 85,
+   "watts": 163,
+   "speedKmh": 31.875,
+   "distanceKm": 1.234,
+   "heartRate": 0
+  },
+  "swift": false,
+  "out": "5400740caa00d20400a300"
+ },
+ {
+  "fn": "bridge.indoorBikeData",
+  "args": {
+   "cadence": 0,
+   "watts": 0,
+   "speedKmh": 0,
+   "distanceKm": 0,
+   "heartRate": 0
+  },
+  "swift": false,
+  "out": "5400000000000000000000"
+ },
+ {
+  "fn": "bridge.indoorBikeData",
+  "args": {
+   "cadence": 90,
+   "watts": 250,
+   "speedKmh": 33.7,
+   "distanceKm": 12.3456,
+   "heartRate": 142
+  },
+  "swift": false,
+  "out": "54022a0db4003a3000fa008e"
+ },
+ {
+  "fn": "bridge.indoorBikeData",
+  "args": {
+   "cadence": 300,
+   "watts": 40000,
+   "speedKmh": 700,
+   "distanceKm": 20000,
+   "heartRate": 300
+  },
+  "swift": false,
+  "out": "5402ffff5802002d31ff7fff"
+ },
+ {
+  "fn": "bridge.indoorBikeData",
+  "args": {
+   "cadence": 60,
+   "watts": -40000,
+   "speedKmh": 20.004,
+   "distanceKm": 0.0005,
+   "heartRate": 1
+  },
+  "swift": false,
+  "out": "5402d0077800010000008001"
+ },
+ {
+  "fn": "bridge.cyclingPower",
+  "args": {
+   "watts": 200,
+   "revs": 10,
+   "time": 1024
+  },
+  "swift": false,
+  "out": "2000c8000a000004"
+ },
+ {
+  "fn": "bridge.cyclingPower",
+  "args": {
+   "watts": -5,
+   "revs": 65535,
+   "time": 0
+  },
+  "swift": false,
+  "out": "2000fbffffff0000"
+ },
+ {
+  "fn": "bridge.cyclingPower",
+  "args": {
+   "watts": 50000,
+   "revs": 1,
+   "time": 2
+  },
+  "swift": false,
+  "out": "2000ff7f01000200"
+ },
+ {
+  "fn": "bridge.heartRate",
+  "args": {
+   "bpm": 60
+  },
+  "swift": false,
+  "out": "003c"
+ },
+ {
+  "fn": "bridge.heartRate",
+  "args": {
+   "bpm": 142
+  },
+  "swift": false,
+  "out": "008e"
+ },
+ {
+  "fn": "bridge.heartRate",
+  "args": {
+   "bpm": 300
+  },
+  "swift": false,
+  "out": "00ff"
+ },
+ {
+  "fn": "bridge.crank",
+  "args": {
+   "steps": [
+    85,
+    85,
+    85,
+    0,
+    120,
+    120,
+    7,
+    7,
+    7,
+    200,
+    180,
+    180,
+    180,
+    180,
+    180,
+    180
+   ]
+  },
+  "swift": false,
+  "out": [
+   {
+    "revs": 0,
+    "time": 0
+   },
+   {
+    "revs": 1,
+    "time": 723
+   },
+   {
+    "revs": 2,
+    "time": 1446
+   },
+   {
+    "revs": 2,
+    "time": 1446
+   },
+   {
+    "revs": 3,
+    "time": 1958
+   },
+   {
+    "revs": 4,
+    "time": 2470
+   },
+   {
+    "revs": 4,
+    "time": 2470
+   },
+   {
+    "revs": 4,
+    "time": 2470
+   },
+   {
+    "revs": 4,
+    "time": 2470
+   },
+   {
+    "revs": 5,
+    "time": 2777
+   },
+   {
+    "revs": 7,
+    "time": 3460
+   },
+   {
+    "revs": 8,
+    "time": 3801
+   },
+   {
+    "revs": 10,
+    "time": 4484
+   },
+   {
+    "revs": 11,
+    "time": 4825
+   },
+   {
+    "revs": 13,
+    "time": 5508
+   },
+   {
+    "revs": 14,
+    "time": 5849
+   }
+  ]
+ },
+ {
+  "fn": "bridge.controlPoint",
+  "args": {
+   "hex": "00",
+   "flat": 12,
+   "slope": 2.0,
+   "minLevel": 2,
+   "cadence": 0,
+   "ergHandler": false
+  },
+  "swift": false,
+  "out": {
+   "response": "800001",
+   "level": null,
+   "targetWatts": null
+  }
+ },
+ {
+  "fn": "bridge.controlPoint",
+  "args": {
+   "hex": "01",
+   "flat": 12,
+   "slope": 2.0,
+   "minLevel": 2,
+   "cadence": 0,
+   "ergHandler": false
+  },
+  "swift": false,
+  "out": {
+   "response": "800101",
+   "level": null,
+   "targetWatts": null
+  }
+ },
+ {
+  "fn": "bridge.controlPoint",
+  "args": {
+   "hex": "0450",
+   "flat": 12,
+   "slope": 2.0,
+   "minLevel": 2,
+   "cadence": 0,
+   "ergHandler": false
+  },
+  "swift": false,
+  "out": {
+   "response": "800401",
+   "level": 8,
+   "targetWatts": null
+  }
+ },
+ {
+  "fn": "bridge.controlPoint",
+  "args": {
+   "hex": "0405",
+   "flat": 12,
+   "slope": 2.0,
+   "minLevel": 2,
+   "cadence": 0,
+   "ergHandler": false
+  },
+  "swift": false,
+  "out": {
+   "response": "800401",
+   "level": 1,
+   "targetWatts": null
+  }
+ },
+ {
+  "fn": "bridge.controlPoint",
+  "args": {
+   "hex": "04ff",
+   "flat": 12,
+   "slope": 2.0,
+   "minLevel": 2,
+   "cadence": 0,
+   "ergHandler": false
+  },
+  "swift": false,
+  "out": {
+   "response": "800401",
+   "level": 25,
+   "targetWatts": null
+  }
+ },
+ {
+  "fn": "bridge.controlPoint",
+  "args": {
+   "hex": "04",
+   "flat": 12,
+   "slope": 2.0,
+   "minLevel": 2,
+   "cadence": 0,
+   "ergHandler": false
+  },
+  "swift": false,
+  "out": {
+   "response": "800401",
+   "level": null,
+   "targetWatts": null
+  }
+ },
+ {
+  "fn": "bridge.controlPoint",
+  "args": {
+   "hex": "05fa00",
+   "flat": 12,
+   "slope": 2.0,
+   "minLevel": 2,
+   "cadence": 0,
+   "ergHandler": false
+  },
+  "swift": false,
+  "out": {
+   "response": "800501",
+   "level": 32,
+   "targetWatts": null
+  }
+ },
+ {
+  "fn": "bridge.controlPoint",
+  "args": {
+   "hex": "05fa00",
+   "flat": 12,
+   "slope": 2.0,
+   "minLevel": 2,
+   "cadence": 90,
+   "ergHandler": false
+  },
+  "swift": false,
+  "out": {
+   "response": "800501",
+   "level": 31,
+   "targetWatts": null
+  }
+ },
+ {
+  "fn": "bridge.controlPoint",
+  "args": {
+   "hex": "05fa00",
+   "flat": 12,
+   "slope": 2.0,
+   "minLevel": 2,
+   "cadence": 0,
+   "ergHandler": true
+  },
+  "swift": false,
+  "out": {
+   "response": "800501",
+   "level": null,
+   "targetWatts": 250
+  }
+ },
+ {
+  "fn": "bridge.controlPoint",
+  "args": {
+   "hex": "050000",
+   "flat": 12,
+   "slope": 2.0,
+   "minLevel": 2,
+   "cadence": 0,
+   "ergHandler": false
+  },
+  "swift": false,
+  "out": {
+   "response": "800501",
+   "level": 1,
+   "targetWatts": null
+  }
+ },
+ {
+  "fn": "bridge.controlPoint",
+  "args": {
+   "hex": "05c8",
+   "flat": 12,
+   "slope": 2.0,
+   "minLevel": 2,
+   "cadence": 0,
+   "ergHandler": false
+  },
+  "swift": false,
+  "out": {
+   "response": "800501",
+   "level": null,
+   "targetWatts": null
+  }
+ },
+ {
+  "fn": "bridge.controlPoint",
+  "args": {
+   "hex": "07",
+   "flat": 12,
+   "slope": 2.0,
+   "minLevel": 2,
+   "cadence": 0,
+   "ergHandler": false
+  },
+  "swift": false,
+  "out": {
+   "response": "800701",
+   "level": null,
+   "targetWatts": null
+  }
+ },
+ {
+  "fn": "bridge.controlPoint",
+  "args": {
+   "hex": "0801",
+   "flat": 12,
+   "slope": 2.0,
+   "minLevel": 2,
+   "cadence": 0,
+   "ergHandler": false
+  },
+  "swift": false,
+  "out": {
+   "response": "800801",
+   "level": null,
+   "targetWatts": null
+  }
+ },
+ {
+  "fn": "bridge.controlPoint",
+  "args": {
+   "hex": "110000fa002833",
+   "flat": 12,
+   "slope": 2.0,
+   "minLevel": 2,
+   "cadence": 0,
+   "ergHandler": false
+  },
+  "swift": false,
+  "out": {
+   "response": "801101",
+   "level": 17,
+   "targetWatts": null
+  }
+ },
+ {
+  "fn": "bridge.controlPoint",
+  "args": {
+   "hex": "1100009cff2833",
+   "flat": 12,
+   "slope": 2.0,
+   "minLevel": 2,
+   "cadence": 0,
+   "ergHandler": false
+  },
+  "swift": false,
+  "out": {
+   "response": "801101",
+   "level": 10,
+   "targetWatts": null
+  }
+ },
+ {
+  "fn": "bridge.controlPoint",
+  "args": {
+   "hex": "110000e8fc2833",
+   "flat": 12,
+   "slope": 2.0,
+   "minLevel": 2,
+   "cadence": 0,
+   "ergHandler": false
+  },
+  "swift": false,
+  "out": {
+   "response": "801101",
+   "level": 2,
+   "targetWatts": null
+  }
+ },
+ {
+  "fn": "bridge.controlPoint",
+  "args": {
+   "hex": "110000f4012833",
+   "flat": 8,
+   "slope": 1.5,
+   "minLevel": 3,
+   "cadence": 0,
+   "ergHandler": false
+  },
+  "swift": false,
+  "out": {
+   "response": "801101",
+   "level": 16,
+   "targetWatts": null
+  }
+ },
+ {
+  "fn": "bridge.controlPoint",
+  "args": {
+   "hex": "11000000",
+   "flat": 12,
+   "slope": 2.0,
+   "minLevel": 2,
+   "cadence": 0,
+   "ergHandler": false
+  },
+  "swift": false,
+  "out": {
+   "response": "801101",
+   "level": null,
+   "targetWatts": null
+  }
+ },
+ {
+  "fn": "bridge.controlPoint",
+  "args": {
+   "hex": "99",
+   "flat": 12,
+   "slope": 2.0,
+   "minLevel": 2,
+   "cadence": 0,
+   "ergHandler": false
+  },
+  "swift": false,
+  "out": {
+   "response": "809902",
+   "level": null,
+   "targetWatts": null
+  }
+ }
+]

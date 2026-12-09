@@ -1,0 +1,1919 @@
+[
+ {
+  "fn": "ride.stats",
+  "args": {
+   "date": 1796119200,
+   "name": "Morgenrunde",
+   "distanceKm": 0.512,
+   "samples": [
+    [
+     1,
+     138,
+     84,
+     31.5,
+     0,
+     11
+    ],
+    [
+     2,
+     175,
+     97,
+     36.375,
+     0,
+     12
+    ],
+    [
+     3,
+     212,
+     80,
+     30.0,
+     132,
+     13
+    ],
+    [
+     4,
+     249,
+     93,
+     34.875,
+     139,
+     14
+    ],
+    [
+     5,
+     136,
+     76,
+     28.5,
+     146,
+     10
+    ],
+    [
+     6,
+     0,
+     0,
+     0.0,
+     113,
+     11
+    ],
+    [
+     7,
+     210,
+     72,
+     27.0,
+     120,
+     12
+    ],
+    [
+     8,
+     247,
+     85,
+     31.875,
+     127,
+     13
+    ],
+    [
+     9,
+     134,
+     98,
+     36.75,
+     134,
+     14
+    ],
+    [
+     10,
+     171,
+     81,
+     30.375,
+     141,
+     10
+    ],
+    [
+     11,
+     208,
+     94,
+     35.25,
+     148,
+     11
+    ],
+    [
+     12,
+     245,
+     77,
+     28.875,
+     115,
+     12
+    ],
+    [
+     13,
+     0,
+     0,
+     0.0,
+     122,
+     13
+    ],
+    [
+     14,
+     169,
+     73,
+     27.375,
+     129,
+     14
+    ],
+    [
+     15,
+     206,
+     86,
+     32.25,
+     136,
+     10
+    ],
+    [
+     16,
+     243,
+     99,
+     37.125,
+     143,
+     11
+    ],
+    [
+     17,
+     130,
+     82,
+     30.75,
+     110,
+     12
+    ],
+    [
+     18,
+     167,
+     95,
+     35.625,
+     117,
+     13
+    ],
+    [
+     19,
+     204,
+     78,
+     29.25,
+     124,
+     14
+    ],
+    [
+     20,
+     0,
+     0,
+     0.0,
+     131,
+     10
+    ],
+    [
+     21,
+     128,
+     74,
+     27.75,
+     138,
+     11
+    ],
+    [
+     22,
+     165,
+     87,
+     32.625,
+     145,
+     12
+    ],
+    [
+     23,
+     202,
+     70,
+     26.25,
+     112,
+     13
+    ],
+    [
+     24,
+     239,
+     83,
+     31.125,
+     119,
+     14
+    ],
+    [
+     25,
+     126,
+     96,
+     36.0,
+     126,
+     10
+    ],
+    [
+     26,
+     163,
+     79,
+     29.625,
+     133,
+     11
+    ],
+    [
+     27,
+     0,
+     0,
+     0.0,
+     140,
+     12
+    ],
+    [
+     28,
+     237,
+     75,
+     28.125,
+     147,
+     13
+    ],
+    [
+     29,
+     124,
+     88,
+     33.0,
+     114,
+     14
+    ],
+    [
+     30,
+     161,
+     71,
+     26.625,
+     121,
+     10
+    ],
+    [
+     31,
+     198,
+     84,
+     31.5,
+     128,
+     11
+    ],
+    [
+     32,
+     235,
+     97,
+     36.375,
+     135,
+     12
+    ],
+    [
+     33,
+     122,
+     80,
+     30.0,
+     142,
+     13
+    ],
+    [
+     34,
+     0,
+     0,
+     0.0,
+     149,
+     14
+    ],
+    [
+     35,
+     196,
+     76,
+     28.5,
+     116,
+     10
+    ],
+    [
+     36,
+     233,
+     89,
+     33.375,
+     123,
+     11
+    ],
+    [
+     37,
+     120,
+     72,
+     27.0,
+     130,
+     12
+    ],
+    [
+     38,
+     157,
+     85,
+     31.875,
+     137,
+     13
+    ],
+    [
+     39,
+     194,
+     98,
+     36.75,
+     144,
+     14
+    ],
+    [
+     40,
+     231,
+     81,
+     30.375,
+     111,
+     10
+    ]
+   ]
+  },
+  "out": {
+   "avgCadence": 83,
+   "avgHeartRate": 129,
+   "avgResistance": 12,
+   "avgSpeed": 31.446428571428573,
+   "avgWatts": 185,
+   "duration": 35,
+   "kcal": 6.475,
+   "maxHeartRate": 149,
+   "maxWatts": 249
+  }
+ },
+ {
+  "fn": "ride.stats",
+  "args": {
+   "date": 1796119200.5,
+   "name": "Leer",
+   "distanceKm": 0,
+   "samples": []
+  },
+  "out": {
+   "avgCadence": 0,
+   "avgHeartRate": 0,
+   "avgResistance": 0,
+   "avgSpeed": 0,
+   "avgWatts": 0,
+   "duration": 0,
+   "kcal": 0,
+   "maxHeartRate": 0,
+   "maxWatts": 0
+  }
+ },
+ {
+  "fn": "ride.stats",
+  "args": {
+   "date": 1796119200,
+   "name": "Ohne Puls",
+   "distanceKm": 0,
+   "samples": [
+    [
+     1,
+     120,
+     80,
+     30,
+     0,
+     12
+    ],
+    [
+     2,
+     0,
+     0,
+     0,
+     0,
+     12
+    ],
+    [
+     3,
+     70000,
+     300,
+     36.04,
+     0,
+     12
+    ]
+   ]
+  },
+  "out": {
+   "avgCadence": 190,
+   "avgHeartRate": 0,
+   "avgResistance": 12,
+   "avgSpeed": 33.019999999999996,
+   "avgWatts": 35060,
+   "duration": 2,
+   "kcal": 70.12,
+   "maxHeartRate": 0,
+   "maxWatts": 70000
+  }
+ },
+ {
+  "fn": "ride.stats",
+  "args": {
+   "date": 600000000,
+   "name": "vor FIT-Epoche",
+   "distanceKm": 2,
+   "samples": [
+    [
+     1,
+     100,
+     60,
+     22.5,
+     255,
+     3
+    ],
+    [
+     5,
+     110,
+     61,
+     22.875,
+     100,
+     3
+    ]
+   ]
+  },
+  "out": {
+   "avgCadence": 60,
+   "avgHeartRate": 177,
+   "avgResistance": 3,
+   "avgSpeed": 22.6875,
+   "avgWatts": 105,
+   "duration": 2,
+   "kcal": 0.21,
+   "maxHeartRate": 255,
+   "maxWatts": 110
+  }
+ },
+ {
+  "fn": "ride.distances",
+  "args": {
+   "date": 1796119200,
+   "name": "Morgenrunde",
+   "distanceKm": 0.512,
+   "samples": [
+    [
+     1,
+     138,
+     84,
+     31.5,
+     0,
+     11
+    ],
+    [
+     2,
+     175,
+     97,
+     36.375,
+     0,
+     12
+    ],
+    [
+     3,
+     212,
+     80,
+     30.0,
+     132,
+     13
+    ],
+    [
+     4,
+     249,
+     93,
+     34.875,
+     139,
+     14
+    ],
+    [
+     5,
+     136,
+     76,
+     28.5,
+     146,
+     10
+    ],
+    [
+     6,
+     0,
+     0,
+     0.0,
+     113,
+     11
+    ],
+    [
+     7,
+     210,
+     72,
+     27.0,
+     120,
+     12
+    ],
+    [
+     8,
+     247,
+     85,
+     31.875,
+     127,
+     13
+    ],
+    [
+     9,
+     134,
+     98,
+     36.75,
+     134,
+     14
+    ],
+    [
+     10,
+     171,
+     81,
+     30.375,
+     141,
+     10
+    ],
+    [
+     11,
+     208,
+     94,
+     35.25,
+     148,
+     11
+    ],
+    [
+     12,
+     245,
+     77,
+     28.875,
+     115,
+     12
+    ],
+    [
+     13,
+     0,
+     0,
+     0.0,
+     122,
+     13
+    ],
+    [
+     14,
+     169,
+     73,
+     27.375,
+     129,
+     14
+    ],
+    [
+     15,
+     206,
+     86,
+     32.25,
+     136,
+     10
+    ],
+    [
+     16,
+     243,
+     99,
+     37.125,
+     143,
+     11
+    ],
+    [
+     17,
+     130,
+     82,
+     30.75,
+     110,
+     12
+    ],
+    [
+     18,
+     167,
+     95,
+     35.625,
+     117,
+     13
+    ],
+    [
+     19,
+     204,
+     78,
+     29.25,
+     124,
+     14
+    ],
+    [
+     20,
+     0,
+     0,
+     0.0,
+     131,
+     10
+    ],
+    [
+     21,
+     128,
+     74,
+     27.75,
+     138,
+     11
+    ],
+    [
+     22,
+     165,
+     87,
+     32.625,
+     145,
+     12
+    ],
+    [
+     23,
+     202,
+     70,
+     26.25,
+     112,
+     13
+    ],
+    [
+     24,
+     239,
+     83,
+     31.125,
+     119,
+     14
+    ],
+    [
+     25,
+     126,
+     96,
+     36.0,
+     126,
+     10
+    ],
+    [
+     26,
+     163,
+     79,
+     29.625,
+     133,
+     11
+    ],
+    [
+     27,
+     0,
+     0,
+     0.0,
+     140,
+     12
+    ],
+    [
+     28,
+     237,
+     75,
+     28.125,
+     147,
+     13
+    ],
+    [
+     29,
+     124,
+     88,
+     33.0,
+     114,
+     14
+    ],
+    [
+     30,
+     161,
+     71,
+     26.625,
+     121,
+     10
+    ],
+    [
+     31,
+     198,
+     84,
+     31.5,
+     128,
+     11
+    ],
+    [
+     32,
+     235,
+     97,
+     36.375,
+     135,
+     12
+    ],
+    [
+     33,
+     122,
+     80,
+     30.0,
+     142,
+     13
+    ],
+    [
+     34,
+     0,
+     0,
+     0.0,
+     149,
+     14
+    ],
+    [
+     35,
+     196,
+     76,
+     28.5,
+     116,
+     10
+    ],
+    [
+     36,
+     233,
+     89,
+     33.375,
+     123,
+     11
+    ],
+    [
+     37,
+     120,
+     72,
+     27.0,
+     130,
+     12
+    ],
+    [
+     38,
+     157,
+     85,
+     31.875,
+     137,
+     13
+    ],
+    [
+     39,
+     194,
+     98,
+     36.75,
+     144,
+     14
+    ],
+    [
+     40,
+     231,
+     81,
+     30.375,
+     111,
+     10
+    ]
+   ]
+  },
+  "out": [
+   14.653492333901195,
+   31.5747870528109,
+   45.53049403747871,
+   61.75400340715503,
+   75.01192504258944,
+   75.01192504258944,
+   87.57206132879047,
+   102.4,
+   119.49574105621805,
+   133.6258943781942,
+   150.02385008517888,
+   163.45621805792163,
+   163.45621805792163,
+   176.19080068143103,
+   191.1931856899489,
+   208.46337308347532,
+   222.76797274275978,
+   239.3403747870528,
+   252.94718909710392,
+   252.94718909710392,
+   265.85621805792164,
+   281.0330494037479,
+   293.24429301533223,
+   307.7233390119251,
+   324.47018739352643,
+   338.25144804088586,
+   338.25144804088586,
+   351.33492333901194,
+   366.6862010221465,
+   379.0718909710392,
+   393.7253833049404,
+   410.6466780238501,
+   424.6023850085179,
+   424.6023850085179,
+   437.8603066439523,
+   453.3860306643952,
+   465.94616695059625,
+   480.7741056218058,
+   497.86984667802386,
+   512
+  ]
+ },
+ {
+  "fn": "ride.distances",
+  "args": {
+   "date": 1796119200.5,
+   "name": "Leer",
+   "distanceKm": 0,
+   "samples": []
+  },
+  "out": []
+ },
+ {
+  "fn": "ride.distances",
+  "args": {
+   "date": 1796119200,
+   "name": "Ohne Puls",
+   "distanceKm": 0,
+   "samples": [
+    [
+     1,
+     120,
+     80,
+     30,
+     0,
+     12
+    ],
+    [
+     2,
+     0,
+     0,
+     0,
+     0,
+     12
+    ],
+    [
+     3,
+     70000,
+     300,
+     36.04,
+     0,
+     12
+    ]
+   ]
+  },
+  "out": [
+   8.333333333333334,
+   8.333333333333334,
+   18.344444444444445
+  ]
+ },
+ {
+  "fn": "ride.distances",
+  "args": {
+   "date": 600000000,
+   "name": "vor FIT-Epoche",
+   "distanceKm": 2,
+   "samples": [
+    [
+     1,
+     100,
+     60,
+     22.5,
+     255,
+     3
+    ],
+    [
+     5,
+     110,
+     61,
+     22.875,
+     100,
+     3
+    ]
+   ]
+  },
+  "out": [
+   991.7355371900827,
+   2000
+  ]
+ },
+ {
+  "fn": "export.tcx",
+  "args": {
+   "date": 1796119200,
+   "name": "Morgenrunde",
+   "distanceKm": 0.512,
+   "samples": [
+    [
+     1,
+     138,
+     84,
+     31.5,
+     0,
+     11
+    ],
+    [
+     2,
+     175,
+     97,
+     36.375,
+     0,
+     12
+    ],
+    [
+     3,
+     212,
+     80,
+     30.0,
+     132,
+     13
+    ],
+    [
+     4,
+     249,
+     93,
+     34.875,
+     139,
+     14
+    ],
+    [
+     5,
+     136,
+     76,
+     28.5,
+     146,
+     10
+    ],
+    [
+     6,
+     0,
+     0,
+     0.0,
+     113,
+     11
+    ],
+    [
+     7,
+     210,
+     72,
+     27.0,
+     120,
+     12
+    ],
+    [
+     8,
+     247,
+     85,
+     31.875,
+     127,
+     13
+    ],
+    [
+     9,
+     134,
+     98,
+     36.75,
+     134,
+     14
+    ],
+    [
+     10,
+     171,
+     81,
+     30.375,
+     141,
+     10
+    ],
+    [
+     11,
+     208,
+     94,
+     35.25,
+     148,
+     11
+    ],
+    [
+     12,
+     245,
+     77,
+     28.875,
+     115,
+     12
+    ],
+    [
+     13,
+     0,
+     0,
+     0.0,
+     122,
+     13
+    ],
+    [
+     14,
+     169,
+     73,
+     27.375,
+     129,
+     14
+    ],
+    [
+     15,
+     206,
+     86,
+     32.25,
+     136,
+     10
+    ],
+    [
+     16,
+     243,
+     99,
+     37.125,
+     143,
+     11
+    ],
+    [
+     17,
+     130,
+     82,
+     30.75,
+     110,
+     12
+    ],
+    [
+     18,
+     167,
+     95,
+     35.625,
+     117,
+     13
+    ],
+    [
+     19,
+     204,
+     78,
+     29.25,
+     124,
+     14
+    ],
+    [
+     20,
+     0,
+     0,
+     0.0,
+     131,
+     10
+    ],
+    [
+     21,
+     128,
+     74,
+     27.75,
+     138,
+     11
+    ],
+    [
+     22,
+     165,
+     87,
+     32.625,
+     145,
+     12
+    ],
+    [
+     23,
+     202,
+     70,
+     26.25,
+     112,
+     13
+    ],
+    [
+     24,
+     239,
+     83,
+     31.125,
+     119,
+     14
+    ],
+    [
+     25,
+     126,
+     96,
+     36.0,
+     126,
+     10
+    ],
+    [
+     26,
+     163,
+     79,
+     29.625,
+     133,
+     11
+    ],
+    [
+     27,
+     0,
+     0,
+     0.0,
+     140,
+     12
+    ],
+    [
+     28,
+     237,
+     75,
+     28.125,
+     147,
+     13
+    ],
+    [
+     29,
+     124,
+     88,
+     33.0,
+     114,
+     14
+    ],
+    [
+     30,
+     161,
+     71,
+     26.625,
+     121,
+     10
+    ],
+    [
+     31,
+     198,
+     84,
+     31.5,
+     128,
+     11
+    ],
+    [
+     32,
+     235,
+     97,
+     36.375,
+     135,
+     12
+    ],
+    [
+     33,
+     122,
+     80,
+     30.0,
+     142,
+     13
+    ],
+    [
+     34,
+     0,
+     0,
+     0.0,
+     149,
+     14
+    ],
+    [
+     35,
+     196,
+     76,
+     28.5,
+     116,
+     10
+    ],
+    [
+     36,
+     233,
+     89,
+     33.375,
+     123,
+     11
+    ],
+    [
+     37,
+     120,
+     72,
+     27.0,
+     130,
+     12
+    ],
+    [
+     38,
+     157,
+     85,
+     31.875,
+     137,
+     13
+    ],
+    [
+     39,
+     194,
+     98,
+     36.75,
+     144,
+     14
+    ],
+    [
+     40,
+     231,
+     81,
+     30.375,
+     111,
+     10
+    ]
+   ]
+  },
+  "out": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<TrainingCenterDatabase xmlns=\"http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2\" xmlns:ns3=\"http://www.garmin.com/xmlschemas/ActivityExtension/v2\">\n<Activities><Activity Sport=\"Biking\">\n<Id>2026-12-01T10:00:00Z</Id>\n<Lap StartTime=\"2026-12-01T10:00:00Z\">\n<TotalTimeSeconds>40</TotalTimeSeconds>\n<DistanceMeters>512.0</DistanceMeters>\n<Calories>6</Calories>\n<AverageHeartRateBpm><Value>129</Value></AverageHeartRateBpm><MaximumHeartRateBpm><Value>149</Value></MaximumHeartRateBpm>\n<Intensity>Active</Intensity><Cadence>83</Cadence><TriggerMethod>Manual</TriggerMethod>\n<Track>\n<Trackpoint><Time>2026-12-01T10:00:01Z</Time><DistanceMeters>14.7</DistanceMeters><Cadence>84</Cadence><Extensions><ns3:TPX><ns3:Speed>8.75</ns3:Speed><ns3:Watts>138</ns3:Watts></ns3:TPX></Extensions></Trackpoint>\n<Trackpoint><Time>2026-12-01T10:00:02Z</Time><DistanceMeters>31.6</DistanceMeters><Cadence>97</Cadence><Extensions><ns3:TPX><ns3:Speed>10.10</ns3:Speed><ns3:Watts>175</ns3:Watts></ns3:TPX></Extensions></Trackpoint>\n<Trackpoint><Time>2026-12-01T10:00:03Z</Time><DistanceMeters>45.5</DistanceMeters><HeartRateBpm><Value>132</Value></HeartRateBpm><Cadence>80</Cadence><Extensions><ns3:TPX><ns3:Speed>8.33</ns3:Speed><ns3:Watts>212</ns3:Watts></ns3:TPX></Extensions></Trackpoint>\n<Trackpoint><Time>2026-12-01T10:00:04Z</Time><DistanceMeters>61.8</DistanceMeters><HeartRateBpm><Value>139</Value></HeartRateBpm><Cadence>93</Cadence><Extensions><ns3:TPX><ns3:Speed>9.69</ns3:Speed><ns3:Watts>249</ns3:Watts></ns3:TPX></Extensions></Trackpoint>\n<Trackpoint><Time>2026-12-01T10:00:05Z</Time><DistanceMeters>75.0</DistanceMeters><HeartRateBpm><Value>146</Value></HeartRateBpm><Cadence>76</Cadence><Extensions><ns3:TPX><ns3:Speed>7.92</ns3:Speed><ns3:Watts>136</ns3:Watts></ns3:TPX></Extensions></Trackpoint>\n<Trackpoint><Time>2026-12-01T10:00:06Z</Time><DistanceMeters>75.0</DistanceMeters><HeartRateBpm><Value>113</Value></HeartRateBpm><Cadence>0</Cadence><Extensions><ns3:TPX><ns3:Speed>0.00</ns3:Speed><ns3:Watts>0</ns3:Watts></ns3:TPX></Extensions></Trackpoint>\n<Trackpoint><Time>2026-12-01T10:00:07Z</Time><DistanceMeters>87.6</DistanceMeters><HeartRateBpm><Value>120</Value></HeartRateBpm><Cadence>72</Cadence><Extensions><ns3:TPX><ns3:Speed>7.50</ns3:Speed><ns3:Watts>210</ns3:Watts></ns3:TPX></Extensions></Trackpoint>\n<Trackpoint><Time>2026-12-01T10:00:08Z</Time><DistanceMeters>102.4</DistanceMeters><HeartRateBpm><Value>127</Value></HeartRateBpm><Cadence>85</Cadence><Extensions><ns3:TPX><ns3:Speed>8.85</ns3:Speed><ns3:Watts>247</ns3:Watts></ns3:TPX></Extensions></Trackpoint>\n<Trackpoint><Time>2026-12-01T10:00:09Z</Time><DistanceMeters>119.5</DistanceMeters><HeartRateBpm><Value>134</Value></HeartRateBpm><Cadence>98</Cadence><Extensions><ns3:TPX><ns3:Speed>10.21</ns3:Speed><ns3:Watts>134</ns3:Watts></ns3:TPX></Extensions></Trackpoint>\n<Trackpoint><Time>2026-12-01T10:00:10Z</Time><DistanceMeters>133.6</DistanceMeters><HeartRateBpm><Value>141</Value></HeartRateBpm><Cadence>81</Cadence><Extensions><ns3:TPX><ns3:Speed>8.44</ns3:Speed><ns3:Watts>171</ns3:Watts></ns3:TPX></Extensions></Trackpoint>\n<Trackpoint><Time>2026-12-01T10:00:11Z</Time><DistanceMeters>150.0</DistanceMeters><HeartRateBpm><Value>148</Value></HeartRateBpm><Cadence>94</Cadence><Extensions><ns3:TPX><ns3:Speed>9.79</ns3:Speed><ns3:Watts>208</ns3:Watts></ns3:TPX></Extensions></Trackpoint>\n<Trackpoint><Time>2026-12-01T10:00:12Z</Time><DistanceMeters>163.5</DistanceMeters><HeartRateBpm><Value>115</Value></HeartRateBpm><Cadence>77</Cadence><Extensions><ns3:TPX><ns3:Speed>8.02</ns3:Speed><ns3:Watts>245</ns3:Watts></ns3:TPX></Extensions></Trackpoint>\n<Trackpoint><Time>2026-12-01T10:00:13Z</Time><DistanceMeters>163.5</DistanceMeters><HeartRateBpm><Value>122</Value></HeartRateBpm><Cadence>0</Cadence><Extensions><ns3:TPX><ns3:Speed>0.00</ns3:Speed><ns3:Watts>0</ns3:Watts></ns3:TPX></Extensions></Trackpoint>\n<Trackpoint><Time>2026-12-01T10:00:14Z</Time><DistanceMeters>176.2</DistanceMeters><HeartRateBpm><Value>129</Value></HeartRateBpm><Cadence>73</Cadence><Extensions><ns3:TPX><ns3:Speed>7.60</ns3:Speed><ns3:Watts>169</ns3:Watts></ns3:TPX></Extensions></Trackpoint>\n<Trackpoint><Time>2026-12-01T10:00:15Z</Time><DistanceMeters>191.2</DistanceMeters><HeartRateBpm><Value>136</Value></HeartRateBpm><Cadence>86</Cadence><Extensions><ns3:TPX><ns3:Speed>8.96</ns3:Speed><ns3:Watts>206</ns3:Watts></ns3:TPX></Extensions></Trackpoint>\n<Trackpoint><Time>2026-12-01T10:00:16Z</Time><DistanceMeters>208.5</DistanceMeters><HeartRateBpm><Value>143</Value></HeartRateBpm><Cadence>99</Cadence><Extensions><ns3:TPX><ns3:Speed>10.31</ns3:Speed><ns3:Watts>243</ns3:Watts></ns3:TPX></Extensions></Trackpoint>\n<Trackpoint><Time>2026-12-01T10:00:17Z</Time><DistanceMeters>222.8</DistanceMeters><HeartRateBpm><Value>110</Value></HeartRateBpm><Cadence>82</Cadence><Extensions><ns3:TPX><ns3:Speed>8.54</ns3:Speed><ns3:Watts>130</ns3:Watts></ns3:TPX></Extensions></Trackpoint>\n<Trackpoint><Time>2026-12-01T10:00:18Z</Time><DistanceMeters>239.3</DistanceMeters><HeartRateBpm><Value>117</Value></HeartRateBpm><Cadence>95</Cadence><Extensions><ns3:TPX><ns3:Speed>9.90</ns3:Speed><ns3:Watts>167</ns3:Watts></ns3:TPX></Extensions></Trackpoint>\n<Trackpoint><Time>2026-12-01T10:00:19Z</Time><DistanceMeters>252.9</DistanceMeters><HeartRateBpm><Value>124</Value></HeartRateBpm><Cadence>78</Cadence><Extensions><ns3:TPX><ns3:Speed>8.12</ns3:Speed><ns3:Watts>204</ns3:Watts></ns3:TPX></Extensions></Trackpoint>\n<Trackpoint><Time>2026-12-01T10:00:20Z</Time><DistanceMeters>252.9</DistanceMeters><HeartRateBpm><Value>131</Value></HeartRateBpm><Cadence>0</Cadence><Extensions><ns3:TPX><ns3:Speed>0.00</ns3:Speed><ns3:Watts>0</ns3:Watts></ns3:TPX></Extensions></Trackpoint>\n<Trackpoint><Time>2026-12-01T10:00:21Z</Time><DistanceMeters>265.9</DistanceMeters><HeartRateBpm><Value>138</Value></HeartRateBpm><Cadence>74</Cadence><Extensions><ns3:TPX><ns3:Speed>7.71</ns3:Speed><ns3:Watts>128</ns3:Watts></ns3:TPX></Extensions></Trackpoint>\n<Trackpoint><Time>2026-12-01T10:00:22Z</Time><DistanceMeters>281.0</DistanceMeters><HeartRateBpm><Value>145</Value></HeartRateBpm><Cadence>87</Cadence><Extensions><ns3:TPX><ns3:Speed>9.06</ns3:Speed><ns3:Watts>165</ns3:Watts></ns3:TPX></Extensions></Trackpoint>\n<Trackpoint><Time>2026-12-01T10:00:23Z</Time><DistanceMeters>293.2</DistanceMeters><HeartRateBpm><Value>112</Value></HeartRateBpm><Cadence>70</Cadence><Extensions><ns3:TPX><ns3:Speed>7.29</ns3:Speed><ns3:Watts>202</ns3:Watts></ns3:TPX></Extensions></Trackpoint>\n<Trackpoint><Time>2026-12-01T10:00:24Z</Time><DistanceMeters>307.7</DistanceMeters><HeartRateBpm><Value>119</Value></HeartRateBpm><Cadence>83</Cadence><Extensions><ns3:TPX><ns3:Speed>8.65</ns3:Speed><ns3:Watts>239</ns3:Watts></ns3:TPX></Extensions></Trackpoint>\n<Trackpoint><Time>2026-12-01T10:00:25Z</Time><DistanceMeters>324.5</DistanceMeters><HeartRateBpm><Value>126</Value></HeartRateBpm><Cadence>96</Cadence><Extensions><ns3:TPX><ns3:Speed>10.00</ns3:Speed><ns3:Watts>126</ns3:Watts></ns3:TPX></Extensions></Trackpoint>\n<Trackpoint><Time>2026-12-01T10:00:26Z</Time><DistanceMeters>338.3</DistanceMeters><HeartRateBpm><Value>133</Value></HeartRateBpm><Cadence>79</Cadence><Extensions><ns3:TPX><ns3:Speed>8.23</ns3:Speed><ns3:Watts>163</ns3:Watts></ns3:TPX></Extensions></Trackpoint>\n<Trackpoint><Time>2026-12-01T10:00:27Z</Time><DistanceMeters>338.3</DistanceMeters><HeartRateBpm><Value>140</Value></HeartRateBpm><Cadence>0</Cadence><Extensions><ns3:TPX><ns3:Speed>0.00</ns3:Speed><ns3:Watts>0</ns3:Watts></ns3:TPX></Extensions></Trackpoint>\n<Trackpoint><Time>2026-12-01T10:00:28Z</Time><DistanceMeters>351.3</DistanceMeters><HeartRateBpm><Value>147</Value></HeartRateBpm><Cadence>75</Cadence><Extensions><ns3:TPX><ns3:Speed>7.81</ns3:Speed><ns3:Watts>237</ns3:Watts></ns3:TPX></Extensions></Trackpoint>\n<Trackpoint><Time>2026-12-01T10:00:29Z</Time><DistanceMeters>366.7</DistanceMeters><HeartRateBpm><Value>114</Value></HeartRateBpm><Cadence>88</Cadence><Extensions><ns3:TPX><ns3:Speed>9.17</ns3:Speed><ns3:Watts>124</ns3:Watts></ns3:TPX></Extensions></Trackpoint>\n<Trackpoint><Time>2026-12-01T10:00:30Z</Time><DistanceMeters>379.1</DistanceMeters><HeartRateBpm><Value>121</Value></HeartRateBpm><Cadence>71</Cadence><Extensions><ns3:TPX><ns3:Speed>7.40</ns3:Speed><ns3:Watts>161</ns3:Watts></ns3:TPX></Extensions></Trackpoint>\n<Trackpoint><Time>2026-12-01T10:00:31Z</Time><DistanceMeters>393.7</DistanceMeters><HeartRateBpm><Value>128</Value></HeartRateBpm><Cadence>84</Cadence><Extensions><ns3:TPX><ns3:Speed>8.75</ns3:Speed><ns3:Watts>198</ns3:Watts></ns3:TPX></Extensions></Trackpoint>\n<Trackpoint><Time>2026-12-01T10:00:32Z</Time><DistanceMeters>410.6</DistanceMeters><HeartRateBpm><Value>135</Value></HeartRateBpm><Cadence>97</Cadence><Extensions><ns3:TPX><ns3:Speed>10.10</ns3:Speed><ns3:Watts>235</ns3:Watts></ns3:TPX></Extensions></Trackpoint>\n<Trackpoint><Time>2026-12-01T10:00:33Z</Time><DistanceMeters>424.6</DistanceMeters><HeartRateBpm><Value>142</Value></HeartRateBpm><Cadence>80</Cadence><Extensions><ns3:TPX><ns3:Speed>8.33</ns3:Speed><ns3:Watts>122</ns3:Watts></ns3:TPX></Extensions></Trackpoint>\n<Trackpoint><Time>2026-12-01T10:00:34Z</Time><DistanceMeters>424.6</DistanceMeters><HeartRateBpm><Value>149</Value></HeartRateBpm><Cadence>0</Cadence><Extensions><ns3:TPX><ns3:Speed>0.00</ns3:Speed><ns3:Watts>0</ns3:Watts></ns3:TPX></Extensions></Trackpoint>\n<Trackpoint><Time>2026-12-01T10:00:35Z</Time><DistanceMeters>437.9</DistanceMeters><HeartRateBpm><Value>116</Value></HeartRateBpm><Cadence>76</Cadence><Extensions><ns3:TPX><ns3:Speed>7.92</ns3:Speed><ns3:Watts>196</ns3:Watts></ns3:TPX></Extensions></Trackpoint>\n<Trackpoint><Time>2026-12-01T10:00:36Z</Time><DistanceMeters>453.4</DistanceMeters><HeartRateBpm><Value>123</Value></HeartRateBpm><Cadence>89</Cadence><Extensions><ns3:TPX><ns3:Speed>9.27</ns3:Speed><ns3:Watts>233</ns3:Watts></ns3:TPX></Extensions></Trackpoint>\n<Trackpoint><Time>2026-12-01T10:00:37Z</Time><DistanceMeters>465.9</DistanceMeters><HeartRateBpm><Value>130</Value></HeartRateBpm><Cadence>72</Cadence><Extensions><ns3:TPX><ns3:Speed>7.50</ns3:Speed><ns3:Watts>120</ns3:Watts></ns3:TPX></Extensions></Trackpoint>\n<Trackpoint><Time>2026-12-01T10:00:38Z</Time><DistanceMeters>480.8</DistanceMeters><HeartRateBpm><Value>137</Value></HeartRateBpm><Cadence>85</Cadence><Extensions><ns3:TPX><ns3:Speed>8.85</ns3:Speed><ns3:Watts>157</ns3:Watts></ns3:TPX></Extensions></Trackpoint>\n<Trackpoint><Time>2026-12-01T10:00:39Z</Time><DistanceMeters>497.9</DistanceMeters><HeartRateBpm><Value>144</Value></HeartRateBpm><Cadence>98</Cadence><Extensions><ns3:TPX><ns3:Speed>10.21</ns3:Speed><ns3:Watts>194</ns3:Watts></ns3:TPX></Extensions></Trackpoint>\n<Trackpoint><Time>2026-12-01T10:00:40Z</Time><DistanceMeters>512.0</DistanceMeters><HeartRateBpm><Value>111</Value></HeartRateBpm><Cadence>81</Cadence><Extensions><ns3:TPX><ns3:Speed>8.44</ns3:Speed><ns3:Watts>231</ns3:Watts></ns3:TPX></Extensions></Trackpoint>\n</Track></Lap></Activity></Activities></TrainingCenterDatabase>\n"
+ },
+ {
+  "fn": "export.tcx",
+  "args": {
+   "date": 1796119200.5,
+   "name": "Leer",
+   "distanceKm": 0,
+   "samples": []
+  },
+  "out": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<TrainingCenterDatabase xmlns=\"http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2\" xmlns:ns3=\"http://www.garmin.com/xmlschemas/ActivityExtension/v2\">\n<Activities><Activity Sport=\"Biking\">\n<Id>2026-12-01T10:00:00Z</Id>\n<Lap StartTime=\"2026-12-01T10:00:00Z\">\n<TotalTimeSeconds>0</TotalTimeSeconds>\n<DistanceMeters>0.0</DistanceMeters>\n<Calories>0</Calories>\n<Intensity>Active</Intensity><Cadence>0</Cadence><TriggerMethod>Manual</TriggerMethod>\n<Track>\n</Track></Lap></Activity></Activities></TrainingCenterDatabase>\n"
+ },
+ {
+  "fn": "export.tcx",
+  "args": {
+   "date": 1796119200,
+   "name": "Ohne Puls",
+   "distanceKm": 0,
+   "samples": [
+    [
+     1,
+     120,
+     80,
+     30,
+     0,
+     12
+    ],
+    [
+     2,
+     0,
+     0,
+     0,
+     0,
+     12
+    ],
+    [
+     3,
+     70000,
+     300,
+     36.04,
+     0,
+     12
+    ]
+   ]
+  },
+  "out": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<TrainingCenterDatabase xmlns=\"http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2\" xmlns:ns3=\"http://www.garmin.com/xmlschemas/ActivityExtension/v2\">\n<Activities><Activity Sport=\"Biking\">\n<Id>2026-12-01T10:00:00Z</Id>\n<Lap StartTime=\"2026-12-01T10:00:00Z\">\n<TotalTimeSeconds>3</TotalTimeSeconds>\n<DistanceMeters>18.3</DistanceMeters>\n<Calories>70</Calories>\n<Intensity>Active</Intensity><Cadence>190</Cadence><TriggerMethod>Manual</TriggerMethod>\n<Track>\n<Trackpoint><Time>2026-12-01T10:00:01Z</Time><DistanceMeters>8.3</DistanceMeters><Cadence>80</Cadence><Extensions><ns3:TPX><ns3:Speed>8.33</ns3:Speed><ns3:Watts>120</ns3:Watts></ns3:TPX></Extensions></Trackpoint>\n<Trackpoint><Time>2026-12-01T10:00:02Z</Time><DistanceMeters>8.3</DistanceMeters><Cadence>0</Cadence><Extensions><ns3:TPX><ns3:Speed>0.00</ns3:Speed><ns3:Watts>0</ns3:Watts></ns3:TPX></Extensions></Trackpoint>\n<Trackpoint><Time>2026-12-01T10:00:03Z</Time><DistanceMeters>18.3</DistanceMeters><Cadence>254</Cadence><Extensions><ns3:TPX><ns3:Speed>10.01</ns3:Speed><ns3:Watts>70000</ns3:Watts></ns3:TPX></Extensions></Trackpoint>\n</Track></Lap></Activity></Activities></TrainingCenterDatabase>\n"
+ },
+ {
+  "fn": "export.tcx",
+  "args": {
+   "date": 600000000,
+   "name": "vor FIT-Epoche",
+   "distanceKm": 2,
+   "samples": [
+    [
+     1,
+     100,
+     60,
+     22.5,
+     255,
+     3
+    ],
+    [
+     5,
+     110,
+     61,
+     22.875,
+     100,
+     3
+    ]
+   ]
+  },
+  "out": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<TrainingCenterDatabase xmlns=\"http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2\" xmlns:ns3=\"http://www.garmin.com/xmlschemas/ActivityExtension/v2\">\n<Activities><Activity Sport=\"Biking\">\n<Id>1989-01-05T10:40:00Z</Id>\n<Lap StartTime=\"1989-01-05T10:40:00Z\">\n<TotalTimeSeconds>2</TotalTimeSeconds>\n<DistanceMeters>2000.0</DistanceMeters>\n<Calories>0</Calories>\n<AverageHeartRateBpm><Value>177</Value></AverageHeartRateBpm><MaximumHeartRateBpm><Value>255</Value></MaximumHeartRateBpm>\n<Intensity>Active</Intensity><Cadence>60</Cadence><TriggerMethod>Manual</TriggerMethod>\n<Track>\n<Trackpoint><Time>1989-01-05T10:40:01Z</Time><DistanceMeters>991.7</DistanceMeters><HeartRateBpm><Value>255</Value></HeartRateBpm><Cadence>60</Cadence><Extensions><ns3:TPX><ns3:Speed>6.25</ns3:Speed><ns3:Watts>100</ns3:Watts></ns3:TPX></Extensions></Trackpoint>\n<Trackpoint><Time>1989-01-05T10:40:05Z</Time><DistanceMeters>2000.0</DistanceMeters><HeartRateBpm><Value>100</Value></HeartRateBpm><Cadence>61</Cadence><Extensions><ns3:TPX><ns3:Speed>6.35</ns3:Speed><ns3:Watts>110</ns3:Watts></ns3:TPX></Extensions></Trackpoint>\n</Track></Lap></Activity></Activities></TrainingCenterDatabase>\n"
+ },
+ {
+  "fn": "export.fit",
+  "args": {
+   "date": 1796119200,
+   "name": "Morgenrunde",
+   "distanceKm": 0.512,
+   "samples": [
+    [
+     1,
+     138,
+     84,
+     31.5,
+     0,
+     11
+    ],
+    [
+     2,
+     175,
+     97,
+     36.375,
+     0,
+     12
+    ],
+    [
+     3,
+     212,
+     80,
+     30.0,
+     132,
+     13
+    ],
+    [
+     4,
+     249,
+     93,
+     34.875,
+     139,
+     14
+    ],
+    [
+     5,
+     136,
+     76,
+     28.5,
+     146,
+     10
+    ],
+    [
+     6,
+     0,
+     0,
+     0.0,
+     113,
+     11
+    ],
+    [
+     7,
+     210,
+     72,
+     27.0,
+     120,
+     12
+    ],
+    [
+     8,
+     247,
+     85,
+     31.875,
+     127,
+     13
+    ],
+    [
+     9,
+     134,
+     98,
+     36.75,
+     134,
+     14
+    ],
+    [
+     10,
+     171,
+     81,
+     30.375,
+     141,
+     10
+    ],
+    [
+     11,
+     208,
+     94,
+     35.25,
+     148,
+     11
+    ],
+    [
+     12,
+     245,
+     77,
+     28.875,
+     115,
+     12
+    ],
+    [
+     13,
+     0,
+     0,
+     0.0,
+     122,
+     13
+    ],
+    [
+     14,
+     169,
+     73,
+     27.375,
+     129,
+     14
+    ],
+    [
+     15,
+     206,
+     86,
+     32.25,
+     136,
+     10
+    ],
+    [
+     16,
+     243,
+     99,
+     37.125,
+     143,
+     11
+    ],
+    [
+     17,
+     130,
+     82,
+     30.75,
+     110,
+     12
+    ],
+    [
+     18,
+     167,
+     95,
+     35.625,
+     117,
+     13
+    ],
+    [
+     19,
+     204,
+     78,
+     29.25,
+     124,
+     14
+    ],
+    [
+     20,
+     0,
+     0,
+     0.0,
+     131,
+     10
+    ],
+    [
+     21,
+     128,
+     74,
+     27.75,
+     138,
+     11
+    ],
+    [
+     22,
+     165,
+     87,
+     32.625,
+     145,
+     12
+    ],
+    [
+     23,
+     202,
+     70,
+     26.25,
+     112,
+     13
+    ],
+    [
+     24,
+     239,
+     83,
+     31.125,
+     119,
+     14
+    ],
+    [
+     25,
+     126,
+     96,
+     36.0,
+     126,
+     10
+    ],
+    [
+     26,
+     163,
+     79,
+     29.625,
+     133,
+     11
+    ],
+    [
+     27,
+     0,
+     0,
+     0.0,
+     140,
+     12
+    ],
+    [
+     28,
+     237,
+     75,
+     28.125,
+     147,
+     13
+    ],
+    [
+     29,
+     124,
+     88,
+     33.0,
+     114,
+     14
+    ],
+    [
+     30,
+     161,
+     71,
+     26.625,
+     121,
+     10
+    ],
+    [
+     31,
+     198,
+     84,
+     31.5,
+     128,
+     11
+    ],
+    [
+     32,
+     235,
+     97,
+     36.375,
+     135,
+     12
+    ],
+    [
+     33,
+     122,
+     80,
+     30.0,
+     142,
+     13
+    ],
+    [
+     34,
+     0,
+     0,
+     0.0,
+     149,
+     14
+    ],
+    [
+     35,
+     196,
+     76,
+     28.5,
+     116,
+     10
+    ],
+    [
+     36,
+     233,
+     89,
+     33.375,
+     123,
+     11
+    ],
+    [
+     37,
+     120,
+     72,
+     27.0,
+     130,
+     12
+    ],
+    [
+     38,
+     157,
+     85,
+     31.875,
+     137,
+     13
+    ],
+    [
+     39,
+     194,
+     98,
+     36.75,
+     144,
+     14
+    ],
+    [
+     40,
+     231,
+     81,
+     30.375,
+     111,
+     10
+    ]
+   ]
+  },
+  "out": "0e1054084a0300002e464954f19e40000000000500010001028402028403048c0404860004ff00010001000000a04e7145410000140006fd048603010204010207028406028405048601a14e7145ff548a002e22b905000001a24e7145ff61af007827550c000001a34e71458450d4008d20c911000001a44e71458b5df900d7251f18000001a54e7145924c8800ec1e4d1d000001a64e71457100000000004d1d000001a74e71457848d2004c1d3522000001a84e71457f55f70096220028000001a94e714586628600e027ad2e000001aa4e71458d51ab00f5203234000001ab4e7145945ed0003f269a3a000001ac4e7145734df500541fd93f000001ad4e71457a0000000000d93f000001ae4e71458149a900b41dd344000001af4e71458856ce00fe22af4a000001b04e71458f63f30048286e51000001b14e71456e5282005d210457000001b24e7145755fa700a7267e5d000001b34e71457c4ecc00bd1fce62000001b44e7145830000000000ce62000001b54e71458a4a80001c1ed967000001b64e71459157a5006623c76d000001b74e71457046ca007b1c8c72000001b84e71457753ef00c5213478000001b94e71457e607e001027bf7e000001ba4e7145854fa30025202184000001bb4e71458c00000000002184000001bc4e7145934bed00841e3d89000001bd4e714572587c00ce233c8f000001be4e71457947a100e31c1394000001bf4e71458054c6002e22cc99000001c04e71458761eb00782768a0000001c14e71458e507a008d20dca5000001c24e7145950000000000dca5000001c34e7145744cc400ec1e0aab000001c44e71457b59e90036241ab1000001c54e7145824878004c1d02b6000001c64e714589559d009622cdbb000001c74e71459062c200e0277ac2000001c84e71456f51e700f52000c80000420000130007fd048602048607048608048609048600010001010002c84e7145a04e7145409c0000409c000000c800000901430000120011fd04860204860704860804860904860501000601000001000101001902841a02841402841502841001021101021201020b028403c84e7145a04e7145409c0000409c000000c800000206080100000100b900f9008195530600440000220006fd048600048601028402010003010004010004c84e7145409c00000100001a012899"
+ },
+ {
+  "fn": "export.fit",
+  "args": {
+   "date": 1796119200.5,
+   "name": "Leer",
+   "distanceKm": 0,
+   "samples": []
+  },
+  "out": "0e105408da0000002e464954cbf240000000000500010001028402028403048c0404860004ff00010001000000a04e7145420000130007fd048602048607048608048609048600010001010002a04e7145a04e71450000000000000000000000000901430000120011fd04860204860704860804860904860501000601000001000101001902841a02841402841502841001021101021201020b028403a04e7145a04e7145000000000000000000000000020608010000010000000000ffff000000440000220006fd048600048601028402010003010004010004a04e7145000000000100001a012e01"
+ },
+ {
+  "fn": "export.fit",
+  "args": {
+   "date": 1796119200,
+   "name": "Ohne Puls",
+   "distanceKm": 0,
+   "samples": [
+    [
+     1,
+     120,
+     80,
+     30,
+     0,
+     12
+    ],
+    [
+     2,
+     0,
+     0,
+     0,
+     0,
+     12
+    ],
+    [
+     3,
+     70000,
+     300,
+     36.04,
+     0,
+     12
+    ]
+   ]
+  },
+  "out": "0e1054081f0100002e464954175d40000000000500010001028402028403048c0404860004ff00010001000000a04e7145410000140006fd048603010204010207028406028405048601a14e7145ff5078008d204103000001a24e7145ff00000000004103000001a34e7145fffefeff1b272a070000420000130007fd048602048607048608048609048600010001010002a34e7145a04e7145b80b0000b80b00002a0700000901430000120011fd04860204860704860804860904860501000601000001000101001902841a02841402841502841001021101021201020b028403a34e7145a04e7145b80b0000b80b00002a0700000206080100000100f4887011ffffbe4600440000220006fd048600048601028402010003010004010004a34e7145b80b00000100001a019196"
+ },
+ {
+  "fn": "export.fit",
+  "args": {
+   "date": 600000000,
+   "name": "vor FIT-Epoche",
+   "distanceKm": 2,
+   "samples": [
+    [
+     1,
+     100,
+     60,
+     22.5,
+     255,
+     3
+    ],
+    [
+     5,
+     110,
+     61,
+     22.875,
+     100,
+     3
+    ]
+   ]
+  },
+  "out": "0e105408100100002e464954571d40000000000500010001028402028403048c0404860004ff0001000100000000000000410000140006fd04860301020401020702840602840504860101000000fe3c64006a18658301000105000000643d6e00d218400d0300420000130007fd048602048607048608048609048600010001010002050000000000000088130000d0070000400d03000901430000120011fd04860204860704860804860904860501000601000001000101001902841a02841402841502841001021101021201020b028403050000000000000088130000d0070000400d0300020608010000010069006e00b1fe3c0000440000220006fd04860004860102840201000301000401000405000000d00700000100001a013fff"
+ },
+ {
+  "fn": "export.fitCRC",
+  "args": {
+   "hex": ""
+  },
+  "out": 0
+ },
+ {
+  "fn": "export.fitCRC",
+  "args": {
+   "hex": "0e10540800000000"
+  },
+  "out": 22652
+ },
+ {
+  "fn": "export.fitCRC",
+  "args": {
+   "hex": "2e464954"
+  },
+  "out": 37598
+ },
+ {
+  "fn": "zones.limits",
+  "args": {
+   "maxHR": 190
+  },
+  "out": [
+   114,
+   133,
+   152,
+   171
+  ]
+ },
+ {
+  "fn": "zones.limits",
+  "args": {
+   "maxHR": 175
+  },
+  "out": [
+   105,
+   122,
+   140,
+   158
+  ]
+ },
+ {
+  "fn": "zones.limits",
+  "args": {
+   "maxHR": 201
+  },
+  "out": [
+   121,
+   141,
+   161,
+   181
+  ]
+ },
+ {
+  "fn": "zones.zone",
+  "args": {
+   "bpm": 0,
+   "limits": [
+    114,
+    133,
+    152,
+    171
+   ]
+  },
+  "out": 0
+ },
+ {
+  "fn": "zones.zone",
+  "args": {
+   "bpm": -1,
+   "limits": [
+    114,
+    133,
+    152,
+    171
+   ]
+  },
+  "out": 0
+ },
+ {
+  "fn": "zones.zone",
+  "args": {
+   "bpm": 100,
+   "limits": [
+    114,
+    133,
+    152,
+    171
+   ]
+  },
+  "out": 1
+ },
+ {
+  "fn": "zones.zone",
+  "args": {
+   "bpm": 114,
+   "limits": [
+    114,
+    133,
+    152,
+    171
+   ]
+  },
+  "out": 2
+ },
+ {
+  "fn": "zones.zone",
+  "args": {
+   "bpm": 140,
+   "limits": [
+    114,
+    133,
+    152,
+    171
+   ]
+  },
+  "out": 3
+ },
+ {
+  "fn": "zones.zone",
+  "args": {
+   "bpm": 171,
+   "limits": [
+    114,
+    133,
+    152,
+    171
+   ]
+  },
+  "out": 5
+ },
+ {
+  "fn": "zones.zone",
+  "args": {
+   "bpm": 200,
+   "limits": [
+    114,
+    133,
+    152,
+    171
+   ]
+  },
+  "out": 5
+ },
+ {
+  "fn": "zones.valid",
+  "args": {
+   "limits": [
+    114,
+    133,
+    152,
+    171
+   ]
+  },
+  "out": [
+   114,
+   133,
+   152,
+   171
+  ]
+ },
+ {
+  "fn": "zones.valid",
+  "args": {
+   "limits": [
+    40,
+    50,
+    60,
+    70
+   ]
+  },
+  "out": null
+ },
+ {
+  "fn": "zones.valid",
+  "args": {
+   "limits": [
+    41,
+    50,
+    60,
+    70
+   ]
+  },
+  "out": [
+   41,
+   50,
+   60,
+   70
+  ]
+ },
+ {
+  "fn": "zones.valid",
+  "args": {
+   "limits": [
+    100,
+    100,
+    120,
+    130
+   ]
+  },
+  "out": null
+ },
+ {
+  "fn": "zones.valid",
+  "args": {
+   "limits": [
+    100,
+    120,
+    130
+   ]
+  },
+  "out": null
+ }
+]

@@ -127,43 +127,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Upcycle liest deinen Puls, zeigt ihn an und gibt ihn an deine Rad-Apps weiter."
+            "value" : "Upcycle liest deinen Puls, zeigt ihn an und gibt ihn an deine Trainings-Apps weiter."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Upcycle reads your heart rate, shows it and passes it on to your cycling apps."
+            "value" : "Upcycle reads your heart rate, shows it and passes it on to your training apps."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Upcycle lee tu pulso, lo muestra y lo envía a tus apps de ciclismo."
+            "value" : "Upcycle lee tu pulso, lo muestra y lo envía a tus apps de entrenamiento."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Upcycle lit ta fréquence cardiaque, l’affiche et la transmet à tes apps de vélo."
+            "value" : "Upcycle lit ta fréquence cardiaque, l’affiche et la transmet à tes apps d’entraînement."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Upcycle legge il tuo battito, lo mostra e lo inoltra alle tue app di ciclismo."
+            "value" : "Upcycle legge il tuo battito, lo mostra e lo inoltra alle tue app di allenamento."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Upcycle leest je hartslag, toont hem en geeft hem door aan je fietsapps."
+            "value" : "Upcycle leest je hartslag, toont hem en geeft hem door aan je trainingsapps."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Upcycle odczytuje twoje tętno, wyświetla je i przekazuje do aplikacji rowerowych."
+            "value" : "Upcycle odczytuje twoje tętno, wyświetla je i przekazuje do aplikacji treningowych."
           }
         }
       }
@@ -174,43 +174,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Upcycle speichert deine Fahrten als Indoor-Radtrainings und startet das Training auf deiner Apple Watch."
+            "value" : "Upcycle speichert deine Trainings – Rad, Laufband, Rudergerät oder Crosstrainer – in Health und startet das Training auf deiner Apple Watch."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Upcycle saves your rides as indoor cycling workouts and starts the workout on your Apple Watch."
+            "value" : "Upcycle saves your workouts – bike, treadmill, rower or elliptical – to Health and starts the workout on your Apple Watch."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Upcycle guarda tus sesiones como ciclismo en interior y empieza el entrenamiento en tu Apple Watch."
+            "value" : "Upcycle guarda tus entrenamientos (bici, cinta, remo o elíptica) en Salud y empieza el entrenamiento en tu Apple Watch."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Upcycle enregistre tes sorties en tant que vélo d’intérieur et lance l’entraînement sur ton Apple Watch."
+            "value" : "Upcycle enregistre tes séances – vélo, tapis de course, rameur ou elliptique – dans Santé et lance l’entraînement sur ton Apple Watch."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Upcycle salva le tue uscite come ciclismo al chiuso e avvia l’allenamento sul tuo Apple Watch."
+            "value" : "Upcycle salva i tuoi allenamenti – bici, tapis roulant, vogatore o ellittica – in Salute e avvia l’allenamento sul tuo Apple Watch."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Upcycle bewaart je ritten als indoorfietstrainingen en start de training op je Apple Watch."
+            "value" : "Upcycle bewaart je trainingen – fiets, loopband, roeitrainer of crosstrainer – in Gezondheid en start de training op je Apple Watch."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Upcycle zapisuje twoje jazdy jako trening na rowerze w pomieszczeniu i uruchamia trening na Apple Watch."
+            "value" : "Upcycle zapisuje twoje treningi – rower, bieżnię, wioślarza lub orbitrek – w Zdrowiu i uruchamia trening na Apple Watch."
           }
         }
       }

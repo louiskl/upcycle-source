@@ -26,7 +26,7 @@ struct WatchSettingsView: View {
                     Text("Puls").tag("heart")
                     Text("Bike").tag("bike")
                 }
-            } header: { Text("Fahrt") } footer: { Text("Auch am iPhone unter Einstellungen → Apple Watch.") }
+            } header: { Text("Im Training") } footer: { Text("Auch am iPhone unter Einstellungen → Apple Watch.") }
         }
         .tint(WTheme.accent)
         .navigationTitle("Einstellungen")

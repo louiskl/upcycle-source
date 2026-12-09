@@ -12,7 +12,7 @@ extension Achievement {
     }
     var section: LocalizedStringKey {
         switch kind {
-        case .rides, .km, .hours, .nonstop: "Meilensteine"
+        case .rides, .km, .hours, .nonstop, .runs, .runKm, .rows, .rowKm: "Meilensteine"
         case .streak: "Serien"
         case .winter: "Challenges"
         default: "Besonderes"
@@ -34,7 +34,7 @@ struct TrophyCaseView: View {
                 VStack(alignment: .leading, spacing: UC.Space.s8) {
                     header
                     ForEach(sections.indices, id: \.self) { i in
-                        let items = Achievements.all.filter { $0.section == sections[i] }
+                        let items = Achievements.all.filter { $0.section == sections[i] && Achievements.visible($0, result.stats) }
                         VStack(alignment: .leading, spacing: UC.Space.s4) {
                             Text(sections[i]).ucLabel()
                             LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: UC.Space.s3, alignment: .top)],
@@ -58,12 +58,13 @@ struct TrophyCaseView: View {
 
     private var header: some View {
         let earned = result.unlocked.count
+        let total = Achievements.all.filter { Achievements.visible($0, result.stats) }.count
         return HStack(spacing: UC.Space.s4) {
-            UCProgressRing(progress: Double(earned) / Double(Achievements.all.count), value: "\(earned)",
+            UCProgressRing(progress: Double(earned) / Double(total), value: "\(earned)",
                            label: "MEDAILLEN", size: 96)
             VStack(alignment: .leading, spacing: 4) {
-                Text("\(earned) von \(Achievements.all.count) Medaillen").font(UC.headline).foregroundStyle(UC.ink)
-                Text("\(result.stats.rides) Fahrten · \(Units.distanceText(result.stats.km)) \(Units.distanceUnit)")
+                Text("\(earned) von \(total) Medaillen").font(UC.headline).foregroundStyle(UC.ink)
+                Text("\(result.stats.rides) Trainings · \(Units.distanceText(result.stats.km)) \(Units.distanceUnit)")
                     .font(UC.caption).foregroundStyle(UC.inkMuted)
             }
             Spacer(minLength: 0)
@@ -88,10 +89,10 @@ struct TrophyCaseView: View {
 
 func progressText(_ a: Achievement, _ p: (value: Double, target: Double)) -> String {
     switch a.kind {
-    case .km: "\(Int(p.value)) / \(Int(p.target)) km"
+    case .km, .runKm, .rowKm: "\(Int(p.value)) / \(Int(p.target)) km"
     case .hours: "\(Int(p.value)) / \(Int(p.target)) h"
     case .nonstop: "\(Int(p.value)) / \(Int(p.target)) min"
-    case .rides, .streak, .winter, .allPrograms: "\(Int(p.value)) / \(Int(p.target))"
+    case .rides, .streak, .winter, .allPrograms, .runs, .rows: "\(Int(p.value)) / \(Int(p.target))"
     default: ""
     }
 }

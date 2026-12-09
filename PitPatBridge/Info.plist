@@ -38,9 +38,9 @@
 	<key>NSBluetoothPeripheralUsageDescription</key>
 	<string>Upcycle verbindet sich mit deinem Heimtrainer und stellt ihn als Smart-Trainer für deine Rad-Apps bereit.</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Upcycle liest deinen Puls, zeigt ihn an und gibt ihn an deine Rad-Apps weiter.</string>
+	<string>Upcycle liest deinen Puls, zeigt ihn an und gibt ihn an deine Trainings-Apps weiter.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>Upcycle speichert deine Fahrten als Indoor-Radtrainings und startet das Training auf deiner Apple Watch.</string>
+	<string>Upcycle speichert deine Trainings – Rad, Laufband, Rudergerät oder Crosstrainer – in Health und startet das Training auf deiner Apple Watch.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>StravaClientID</key>

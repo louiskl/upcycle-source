@@ -80,43 +80,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Fahrt wird als Indoor-Radtraining in Health gespeichert."
+            "value" : "Die Watch startet ein Training, damit sie deinen Puls live misst. Gespeichert wird es vom iPhone in Health."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The ride is saved to Health as an indoor cycling workout."
+            "value" : "The watch starts a workout so it can measure your heart rate live. Your iPhone saves it to Health."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La sesión se guarda en Salud como ciclismo en interior."
+            "value" : "El reloj inicia un entrenamiento para medir tu pulso en directo. Tu iPhone lo guarda en Salud."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La sortie est enregistrée dans Santé en tant que vélo d’intérieur."
+            "value" : "La montre lance un entraînement pour mesurer ta fréquence cardiaque en direct. Ton iPhone l’enregistre dans Santé."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’uscita viene salvata in Salute come ciclismo al chiuso."
+            "value" : "L’orologio avvia un allenamento per misurare il battito dal vivo. Il tuo iPhone lo salva in Salute."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De rit wordt in Gezondheid bewaard als indoorfietstraining."
+            "value" : "Het horloge start een training om je hartslag live te meten. Je iPhone bewaart hem in Gezondheid."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jazda zapisuje się w Zdrowiu jako trening na rowerze w pomieszczeniu."
+            "value" : "Zegarek uruchamia trening, aby mierzyć tętno na żywo. iPhone zapisuje go w Zdrowiu."
           }
         }
       }

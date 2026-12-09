@@ -49,6 +49,19 @@ import Testing
         #expect(RideStore.unfinished() == nil)
     }
 
+    @Test func gapWhileClosedCountsOnResume() {
+        // Saved 90 s of riding, then the app was closed for 60 s (a call).
+        let r = Ride(date: Date().addingTimeInterval(-150), name: "Test", distanceKm: 1.5,
+                     samples: ride(seconds: 90).samples)
+        let session = RideSession()
+        session.snapshot = { .init(watts: 100, cadence: 80, speedKmh: 25) }
+        session.resume(r)
+        session.step()
+        #expect((149...151).contains(session.elapsed))
+        #expect(session.samples.count == session.samples.last?.t)
+        session.end(save: false)
+    }
+
     @Test func eventLogKeepsTheLatestLines() async throws {
         EventLog.clear()
         for i in 0..<(EventLog.maxLines + 5) { EventLog.add("e\(i)") }

@@ -12,6 +12,7 @@ final class RideSession: ObservableObject {
         var watts = 0, cadence = 0, speedKmh = 0.0, heartRate = 0, resistance = 0, distanceKm = 0.0
         var stepName: String?
         var stepRemaining = 0
+        var incline: Double? = nil
     }
 
     @Published private(set) var isActive = false
@@ -29,6 +30,8 @@ final class RideSession: ObservableObject {
     var bridgeActive: () -> Bool = { false }
     /// The heart rate comes from the Apple Watch right now.
     var heartFromWatch: () -> Bool = { false }
+    /// What the ride is on (saved with the ride: sport in Health, history icons, per-machine records).
+    var equipment: () -> Equipment = { .bike }
 
     private var programId: String?
     private var bridgeSeconds = 0
@@ -36,7 +39,7 @@ final class RideSession: ObservableObject {
 
     private var name = ""
     private var startDate = Date()
-    private var samples: [Ride.Sample] = []
+    private(set) var samples: [Ride.Sample] = []
     private var tick = 0
     private var timer: Timer?
     private var activity: Activity<RideActivityAttributes>?
@@ -45,7 +48,11 @@ final class RideSession: ObservableObject {
     /// Demo rides aren't saved, so they aren't backed up either.
     private var backup = true
 
-    func start(name: String, programId: String? = nil, backup: Bool = true) {
+    /// Earlier ride racing along (Pro, see GhostRace).
+    private var ghost: GhostRace?
+
+    func start(name: String, programId: String? = nil, backup: Bool = true, ghost: Ride? = nil) {
+        self.ghost = ghost.flatMap(GhostRace.init(ghost:))
         self.name = name
         self.programId = programId
         self.backup = backup
@@ -65,12 +72,14 @@ final class RideSession: ObservableObject {
         startActivity()
     }
 
-    /// Picks up a ride iOS closed mid-way. The gap (call, app closed) is not recorded.
+    /// Picks up a ride iOS closed mid-way. The gap (call, app closed) counts like background
+    /// seconds: the next step fills it with the values the bike sends right after resuming,
+    /// so the ride time matches the watch (tester report 04.12.). At most `resumeWindow`.
     func resume(_ ride: Ride) {
         start(name: ride.name, programId: ride.programId)
         startDate = ride.date
         samples = ride.samples
-        tick = Int(Date().timeIntervalSince(startDate))
+        tick = ride.samples.last?.t ?? Int(Date().timeIntervalSince(startDate))
         elapsed = ride.duration
         kcal = ride.kcal
         bridgeSeconds = ride.bridgeSeconds ?? 0
@@ -97,6 +106,7 @@ final class RideSession: ObservableObject {
         ride.completedProgram = programId == nil ? nil : completedProgram
         ride.bridgeSeconds = bridgeSeconds
         ride.watchHeartRate = watchHeartRate
+        ride.equipment = equipment() == .bike ? nil : equipment().rawValue
         endActivity()
         guard ride.duration >= 60 else { return nil }
         // Medals this ride earns (computed over the whole history, see Achievements).
@@ -112,7 +122,7 @@ final class RideSession: ObservableObject {
 
     /// Catches up on wall-clock seconds: in the background (other app open, screen locked)
     /// iOS may hold the timer between Bluetooth wake-ups, and those seconds still count.
-    private func step() {
+    func step() {
         let now = Int(Date().timeIntervalSince(startDate))
         guard now > tick else { return }
         let s = snapshot()
@@ -128,10 +138,13 @@ final class RideSession: ObservableObject {
             samples.append(Ride.Sample(t: tick, watts: s.watts, cadence: s.cadence, speed: s.speedKmh,
                                        heartRate: s.heartRate, resistance: s.resistance))
         }
-        if !isPaused, RideMilestones.enabled,
-           let b = milestones.update(elapsed: elapsed, distanceKm: s.distanceKm, samples: samples) {
-            banner = b
-            onBanner(b)
+        if !isPaused {
+            // Milestones first; the ghost speaks when they have nothing to say this second.
+            let m = RideMilestones.enabled ? milestones.update(elapsed: elapsed, distanceKm: s.distanceKm, samples: samples) : nil
+            if let b = m ?? ghost?.update(elapsed: elapsed, distanceKm: s.distanceKm) {
+                banner = b
+                onBanner(b)
+            }
         }
         // Every 3 s is plenty for the lock screen; the clocks in it tick on their own.
         if tick % 3 == 0 { updateActivity() }
@@ -140,6 +153,7 @@ final class RideSession: ObservableObject {
             backupRide.programId = programId
             backupRide.bridgeSeconds = bridgeSeconds
             backupRide.watchHeartRate = watchHeartRate
+            backupRide.equipment = equipment() == .bike ? nil : equipment().rawValue
             RideStore.saveUnfinished(backupRide)
         }
     }
@@ -152,7 +166,8 @@ final class RideSession: ObservableObject {
                      resistance: s.resistance, distanceKm: s.distanceKm,
                      clockStart: Date().addingTimeInterval(-Double(elapsed)), isPaused: isPaused,
                      stepName: s.stepName,
-                     stepEnds: s.stepName == nil ? nil : Date().addingTimeInterval(Double(s.stepRemaining)))
+                     stepEnds: s.stepName == nil ? nil : Date().addingTimeInterval(Double(s.stepRemaining)),
+                     equipment: equipment() == .bike ? nil : equipment().rawValue, incline: s.incline)
     }
 
     private func startActivity() {

@@ -15,10 +15,15 @@ struct TrainingProgram: Identifiable, Hashable, Codable {
         var ftpPercent: Double? = nil
         /// The FTP test's all-out block: its average power sets the new FTP.
         var measuresFTP = false
+        /// Treadmill: hill in % the app sets for this step.
+        var incline: Double? = nil
+        /// Treadmill: suggested speed in km/h, only shown – the belt speed changes on the runner's tap alone.
+        var speedHint: Double? = nil
 
-        /// One number for "how hard" for the workout graph, across both step kinds.
+        /// One number for "how hard" for the workout graph, across all step kinds.
         var intensity: Double? {
-            resistanceDelta.map(Double.init) ?? ftpPercent.map { ($0 - 0.75) * 30 }
+            // Treadmill: hill plus how far the suggested speed is above an easy 5 km/h walk.
+            resistanceDelta.map(Double.init) ?? ftpPercent.map { ($0 - 0.75) * 30 } ?? incline.map { $0 + ((speedHint ?? 5) - 5) * 2 }
         }
     }
 
@@ -62,11 +67,37 @@ struct TrainingProgram: Identifiable, Hashable, Codable {
                                detail: String(localized: "\(steps.count - 2) zufällige Abschnitte"), steps: steps)
     }
 
+    private static func walk(_ name: String, _ seconds: Int, _ incline: Double, _ speed: Double) -> Step {
+        Step(name: name, seconds: seconds, resistanceDelta: nil, incline: incline, speedHint: speed)
+    }
+    private static let walkWarmUp = walk(String(localized: "Einfahren"), 300, 1, 4)
+    private static let walkCoolDown = walk(String(localized: "Ausfahren"), 300, 0, 3.5)
+
+    /// Treadmill programs (same as the core's `treadmillPresets`): they set the hill, the speed is a hint (safety).
+    static let treadmillPresets: [TrainingProgram] = [
+        TrainingProgram(
+            id: "tm-walk-intervals", name: String(localized: "Geh-Intervalle"), detail: String(localized: "5 × 3 min zügig gehen, 2 min locker"),
+            steps: [walkWarmUp] + repeated(5, [walk(String(localized: "Zügig"), 180, 1, 6), walk(String(localized: "Locker"), 120, 1, 4.5)]) + [walkCoolDown]),
+        TrainingProgram(
+            id: "tm-hill-walk", name: String(localized: "Hügel-Walk"), detail: String(localized: "Steigung in 3-min-Stufen hoch bis 10 % und wieder runter"),
+            steps: [walkWarmUp] + [2.0, 4, 6, 8].map { walk(String(localized: "Anstieg"), 180, $0, 5) } + [walk(String(localized: "Gipfel"), 180, 10, 4.5)]
+                + [8.0, 6, 4, 2].map { walk(String(localized: "Bergab"), 180, $0, 5) } + [walkCoolDown]),
+        TrainingProgram(
+            id: "tm-endurance-walk", name: String(localized: "Ausdauer-Walk 40"), detail: String(localized: "30 min zügig bei 5 % Steigung"),
+            steps: [walkWarmUp, walk(String(localized: "Bergauf"), 1800, 5, 5.5), walkCoolDown]),
+        TrainingProgram(
+            id: "tm-run-intervals", name: String(localized: "Lauf-Intervalle"), detail: String(localized: "8 × 1 min laufen, 2 min gehen"),
+            steps: [walkWarmUp] + repeated(8, [walk(String(localized: "Laufen"), 60, 1, 9), walk(String(localized: "Gehen"), 120, 1, 5)]) + [walkCoolDown]),
+    ]
+
+    /// The program list for a machine: treadmills get their own.
+    static func presets(for kind: Equipment) -> [TrainingProgram] { kind == .treadmill ? treadmillPresets : presets }
+
     static let presets: [TrainingProgram] = [
         // First, and free: a gentle success for someone's very first ride (the App Store's
         // casual riders), before any intervals.
         TrainingProgram(
-            id: "first-ride", name: String(localized: "Erste Fahrt"), detail: String(localized: "20 min locker mit sanften Wellen – zum Reinkommen"),
+            id: "first-ride", name: String(localized: "Erstes Training"), detail: String(localized: "20 min locker mit sanften Wellen – zum Reinkommen"),
             steps: [warmUp] + repeated(2, [Step(name: String(localized: "Locker"), seconds: 180, resistanceDelta: 0),
                                             Step(name: String(localized: "Etwas zügiger"), seconds: 120, resistanceDelta: 2)]) + [coolDown]),
         TrainingProgram(
@@ -100,7 +131,7 @@ struct TrainingProgram: Identifiable, Hashable, Codable {
             id: "endurance", name: String(localized: "Ausdauer 45"), detail: String(localized: "35 min gleichmäßig, leicht über flach"),
             steps: [warmUp, Step(name: String(localized: "Ausdauer"), seconds: 2100, resistanceDelta: 2), coolDown]),
         TrainingProgram(
-            id: "ftp-test", name: String(localized: "FTP-Test"), detail: String(localized: "20 min so hart wie möglich – setzt deine Zonen"),
+            id: "ftp-test", name: String(localized: "Leistungstest"), detail: String(localized: "20 min so hart wie möglich – misst deine Leistung"),
             steps: [Step(name: String(localized: "Einfahren"), seconds: 600, resistanceDelta: 0)]
                 + repeated(3, [Step(name: String(localized: "Antritt"), seconds: 60, resistanceDelta: 6),
                                Step(name: String(localized: "Locker"), seconds: 60, resistanceDelta: -2)])
@@ -108,13 +139,13 @@ struct TrainingProgram: Identifiable, Hashable, Codable {
                    Step(name: String(localized: "20 min Vollgas"), seconds: 1200, resistanceDelta: nil, measuresFTP: true),
                    coolDown]),
         TrainingProgram(
-            id: "erg-sweetspot", name: String(localized: "ERG Sweet Spot"), detail: String(localized: "3 × 8 min bei 90 % FTP – Watt werden gehalten"),
+            id: "erg-sweetspot", name: String(localized: "Auto-Watt Sweet Spot"), detail: String(localized: "3 × 8 min bei 90 % deiner Leistung – Watt werden gehalten"),
             steps: [Step(name: String(localized: "Einfahren"), seconds: 300, resistanceDelta: nil, ftpPercent: 0.55)]
                 + repeated(3, [Step(name: String(localized: "Sweet Spot"), seconds: 480, resistanceDelta: nil, ftpPercent: 0.9),
                                Step(name: String(localized: "Locker"), seconds: 180, resistanceDelta: nil, ftpPercent: 0.55)])
                 + [Step(name: String(localized: "Ausfahren"), seconds: 300, resistanceDelta: nil, ftpPercent: 0.5)]),
         TrainingProgram(
-            id: "erg-vo2", name: String(localized: "ERG VO2max"), detail: String(localized: "5 × 3 min bei 110 % FTP"),
+            id: "erg-vo2", name: String(localized: "Auto-Watt VO2max"), detail: String(localized: "5 × 3 min bei 110 % deiner Leistung"),
             steps: [Step(name: String(localized: "Einfahren"), seconds: 600, resistanceDelta: nil, ftpPercent: 0.55)]
                 + repeated(5, [Step(name: String(localized: "Hart"), seconds: 180, resistanceDelta: nil, ftpPercent: 1.1),
                                Step(name: String(localized: "Locker"), seconds: 180, resistanceDelta: nil, ftpPercent: 0.5)])
@@ -134,10 +165,17 @@ final class ProgramRunner: ObservableObject {
     @Published private(set) var stepRemaining = 0
     @Published private(set) var isFinished = false
     @Published var isPaused = false
+    /// The machine: step names read "Aufwärmen" instead of "Einfahren" off the bike.
+    var equipment: () -> Equipment = { .bike }
+
+    /// Current step name as shown (machine wording).
+    var stepName: String? { currentStep.map { equipment().stepName($0.name) } }
 
     var onResistance: ((UInt8) -> Void)?
     /// ERG target for the current step (nil = no ERG).
     var onErgTarget: ((Int?) -> Void)?
+    /// Treadmill step: set this hill (%).
+    var onIncline: ((Double) -> Void)?
     var onStepChange: (() -> Void)?
     /// Current power, for the FTP test.
     var currentWatts: () -> Int = { 0 }
@@ -155,13 +193,13 @@ final class ProgramRunner: ObservableObject {
     var currentStep: TrainingProgram.Step? { program.map { $0.steps[stepIndex] } }
     /// Only then does the training override manual / MyWhoosh resistance.
     var controlsResistance: Bool {
-        isRunning && (currentStep?.resistanceDelta != nil || currentStep?.ftpPercent != nil)
+        isRunning && (currentStep?.resistanceDelta != nil || currentStep?.ftpPercent != nil || currentStep?.incline != nil)
     }
 
     /// "Hart · 0:42 (3/14)", nil while riding freely or after the training is done.
     var stepLabel: String? {
         guard isRunning, let program, let step = currentStep else { return nil }
-        return "\(step.name) · \(Self.format(stepRemaining)) (\(stepIndex + 1)/\(program.steps.count))"
+        return "\(equipment().stepName(step.name)) · \(Self.format(stepRemaining)) (\(stepIndex + 1)/\(program.steps.count))"
     }
 
     var totalRemaining: Int {
@@ -210,6 +248,7 @@ final class ProgramRunner: ObservableObject {
         let step = program.steps[index]
         onErgTarget?(step.ftpPercent.map { Int((Double(UserDefaults.standard.ftp) * $0).rounded()) })
         if let delta = step.resistanceDelta { applyResistance(delta: delta) }
+        if let incline = step.incline { onIncline?(incline) }
         if step.measuresFTP { ftpSum = 0; ftpCount = 0; ftpResult = nil }
         onStepChange?()
     }
@@ -233,7 +272,10 @@ final class ProgramRunner: ObservableObject {
     private func finishFTPMeasurement() {
         guard currentStep?.measuresFTP == true, ftpCount >= 600 else { return }
         let ftp = Self.ftp(fromAverageWatts: ftpSum / ftpCount)
-        UserDefaults.standard.set(ftp, forKey: SettingsKey.ftp)
+        let d = UserDefaults.standard
+        d.set(d.ftp, forKey: SettingsKey.ftpPrevious)
+        d.set(Date(), forKey: SettingsKey.ftpTestedAt)
+        d.set(ftp, forKey: SettingsKey.ftp)
         ftpResult = ftp
     }
 

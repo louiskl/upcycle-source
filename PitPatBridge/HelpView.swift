@@ -12,22 +12,22 @@ struct HelpView: View {
     @ObservedObject var watch: WatchLink
 
     private let faq: [(q: LocalizedStringKey, a: LocalizedStringKey)] = [
-        ("Mein Bike wird nicht gefunden",
-         "Kurz in die Pedale treten, damit es aufwacht. Die Hersteller-App muss geschlossen sein, denn viele Bikes erlauben nur eine Verbindung. Dann aufs Bike-Licht tippen und dein Bike wählen. Steht es unter „Noch nicht unterstützt“, schick uns einen Bericht."),
+        ("Mein Gerät wird nicht gefunden",
+         "Kurz treten, rudern oder das Laufband einschalten, damit es aufwacht. Die Hersteller-App muss geschlossen sein, denn viele Geräte erlauben nur eine Verbindung. Dann auf den Geräte-Kreis tippen und dein Gerät wählen. Steht es unter „Noch nicht unterstützt“, schick uns einen Bericht."),
         ("Warum steht „≈ Watt“?",
-         "Die meisten Heimtrainer messen keine Leistung. Upcycle schätzt sie aus Widerstand × Trittfrequenz. Unter ⋯ → Leistung & FTP kannst du sie mit einem echten Messwert kalibrieren."),
+         "Die meisten Heimtrainer messen keine Leistung. Upcycle schätzt sie aus Widerstand × Trittfrequenz. Unter ⋯ → Deine Leistung kannst du sie mit einem echten Messwert kalibrieren."),
         ("Mit Zwift, MyWhoosh oder Rouvy fahren",
          "Upcycle offen lassen. In der Rad-App nach einem Smart-Trainer suchen und das Upcycle-Gerät für Leistung, Trittfrequenz, Steuerung und Puls wählen."),
         ("Puls von der Apple Watch",
          "Watch tragen und entsperren. Die Watch-App öffnet sich von selbst. Erscheint ein durchgestrichenes Herz, fehlt der Health-Zugriff: Health-App → Profil → Apps → Upcycle."),
         ("Was bedeutet „Beta“?",
-         "Das Protokoll dieses Bikes ist umgesetzt, aber noch nicht an einem echten Gerät bestätigt. Funktioniert etwas nicht, hilft uns dein Bericht."),
+         "Das Protokoll ist umgesetzt, aber noch nicht an einem echten Gerät bestätigt. Funktioniert etwas nicht, hilft uns dein Bericht."),
         ("Pro auf einem neuen Gerät",
          "Auf dem Startbildschirm auf PRO tippen → Käufe wiederherstellen. Der Kauf gilt für deine Apple-ID, Familienfreigabe inklusive."),
-        ("Fahrten auf Strava & Co.",
-         "Upcycle speichert jede Fahrt in Apple Health. Verbinde in der Strava-App Apple Health, dann kommen deine Fahrten automatisch an. Für andere Plattformen: im Verlauf eine Fahrt lange drücken → FIT oder TCX teilen und dort importieren."),
+        ("Trainings auf Strava & Co.",
+         "Upcycle speichert jedes Training in Apple Health. Verbinde in der Strava-App Apple Health, dann kommen deine Trainings automatisch an. Für andere Plattformen: im Verlauf ein Training lange drücken → FIT oder TCX teilen und dort importieren."),
         ("Wo liegen meine Daten?",
-         "Fahrten bleiben auf deinem iPhone und, wenn du willst, in Apple Health. Nach Strava geht nur, was du selbst hochlädst. Kein Konto, kein Tracking."),
+         "Trainings bleiben auf deinem iPhone und, wenn du willst, in Apple Health. Nach Strava geht nur, was du selbst hochlädst. Kein Konto, kein Tracking."),
     ]
 
     var body: some View {
@@ -44,7 +44,7 @@ struct HelpView: View {
             Section {
                 ReportButton(bike: bike, ftms: ftms, watch: watch)
             } footer: {
-                Text("Enthält Bike, Verbindung und App-Version, keine Gesundheitsdaten.")
+                Text("Enthält Gerät, Verbindung und App-Version, keine Gesundheitsdaten.")
             }
 
             if !AppLinks.privacyURL.isEmpty || !AppLinks.imprintURL.isEmpty {
@@ -66,7 +66,7 @@ struct HelpView: View {
             } header: {
                 Text("Danksagung")
             } footer: {
-                Text("Viele Bike-Protokolle in Upcycle beruhen auf der Open-Source-Arbeit von qdomyos-zwift. Danke!")
+                Text("Viele Geräte-Protokolle in Upcycle beruhen auf der Open-Source-Arbeit von qdomyos-zwift. Danke!")
             }
 
             Section {

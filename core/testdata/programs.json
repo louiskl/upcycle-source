@@ -1,0 +1,1290 @@
+[
+ {
+  "fn": "program.presets",
+  "args": {},
+  "out": [
+   {
+    "id": "first-ride",
+    "steps": [
+     {
+      "delta": 0,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 300
+     },
+     {
+      "delta": 0,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 180
+     },
+     {
+      "delta": 2,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 120
+     },
+     {
+      "delta": 0,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 180
+     },
+     {
+      "delta": 2,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 120
+     },
+     {
+      "delta": -3,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 300
+     }
+    ],
+    "totalSeconds": 1200
+   },
+   {
+    "id": "intervals",
+    "steps": [
+     {
+      "delta": 0,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 300
+     },
+     {
+      "delta": 8,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 60
+     },
+     {
+      "delta": -2,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 120
+     },
+     {
+      "delta": 8,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 60
+     },
+     {
+      "delta": -2,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 120
+     },
+     {
+      "delta": 8,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 60
+     },
+     {
+      "delta": -2,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 120
+     },
+     {
+      "delta": 8,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 60
+     },
+     {
+      "delta": -2,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 120
+     },
+     {
+      "delta": 8,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 60
+     },
+     {
+      "delta": -2,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 120
+     },
+     {
+      "delta": 8,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 60
+     },
+     {
+      "delta": -2,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 120
+     },
+     {
+      "delta": -3,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 300
+     }
+    ],
+    "totalSeconds": 1680
+   },
+   {
+    "id": "pyramid",
+    "steps": [
+     {
+      "delta": 0,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 300
+     },
+     {
+      "delta": 2,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 120
+     },
+     {
+      "delta": 4,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 120
+     },
+     {
+      "delta": 6,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 120
+     },
+     {
+      "delta": 8,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 120
+     },
+     {
+      "delta": 6,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 120
+     },
+     {
+      "delta": 4,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 120
+     },
+     {
+      "delta": 2,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 120
+     },
+     {
+      "delta": -3,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 300
+     }
+    ],
+    "totalSeconds": 1440
+   },
+   {
+    "id": "tabata",
+    "steps": [
+     {
+      "delta": 0,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 300
+     },
+     {
+      "delta": 12,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 20
+     },
+     {
+      "delta": -4,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 10
+     },
+     {
+      "delta": 12,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 20
+     },
+     {
+      "delta": -4,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 10
+     },
+     {
+      "delta": 12,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 20
+     },
+     {
+      "delta": -4,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 10
+     },
+     {
+      "delta": 12,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 20
+     },
+     {
+      "delta": -4,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 10
+     },
+     {
+      "delta": 12,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 20
+     },
+     {
+      "delta": -4,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 10
+     },
+     {
+      "delta": 12,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 20
+     },
+     {
+      "delta": -4,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 10
+     },
+     {
+      "delta": 12,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 20
+     },
+     {
+      "delta": -4,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 10
+     },
+     {
+      "delta": 12,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 20
+     },
+     {
+      "delta": -4,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 10
+     },
+     {
+      "delta": -3,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 300
+     }
+    ],
+    "totalSeconds": 840
+   },
+   {
+    "id": "hills",
+    "steps": [
+     {
+      "delta": 0,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 300
+     },
+     {
+      "delta": 4,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 180
+     },
+     {
+      "delta": 8,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 120
+     },
+     {
+      "delta": 11,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 60
+     },
+     {
+      "delta": -3,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 180
+     },
+     {
+      "delta": 4,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 180
+     },
+     {
+      "delta": 8,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 120
+     },
+     {
+      "delta": 11,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 60
+     },
+     {
+      "delta": -3,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 180
+     },
+     {
+      "delta": 4,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 180
+     },
+     {
+      "delta": 8,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 120
+     },
+     {
+      "delta": 11,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 60
+     },
+     {
+      "delta": -3,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 180
+     },
+     {
+      "delta": -3,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 300
+     }
+    ],
+    "totalSeconds": 2220
+   },
+   {
+    "id": "sweetspot",
+    "steps": [
+     {
+      "delta": 0,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 300
+     },
+     {
+      "delta": 5,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 480
+     },
+     {
+      "delta": -2,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 180
+     },
+     {
+      "delta": 5,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 480
+     },
+     {
+      "delta": -2,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 180
+     },
+     {
+      "delta": 5,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 480
+     },
+     {
+      "delta": -2,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 180
+     },
+     {
+      "delta": -3,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 300
+     }
+    ],
+    "totalSeconds": 2580
+   },
+   {
+    "id": "sprints",
+    "steps": [
+     {
+      "delta": 0,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 300
+     },
+     {
+      "delta": 10,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 15
+     },
+     {
+      "delta": -3,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 45
+     },
+     {
+      "delta": 10,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 15
+     },
+     {
+      "delta": -3,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 45
+     },
+     {
+      "delta": 10,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 15
+     },
+     {
+      "delta": -3,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 45
+     },
+     {
+      "delta": 10,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 15
+     },
+     {
+      "delta": -3,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 45
+     },
+     {
+      "delta": 10,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 15
+     },
+     {
+      "delta": -3,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 45
+     },
+     {
+      "delta": 10,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 15
+     },
+     {
+      "delta": -3,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 45
+     },
+     {
+      "delta": 10,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 15
+     },
+     {
+      "delta": -3,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 45
+     },
+     {
+      "delta": 10,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 15
+     },
+     {
+      "delta": -3,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 45
+     },
+     {
+      "delta": 10,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 15
+     },
+     {
+      "delta": -3,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 45
+     },
+     {
+      "delta": 10,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 15
+     },
+     {
+      "delta": -3,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 45
+     },
+     {
+      "delta": -3,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 300
+     }
+    ],
+    "totalSeconds": 1200
+   },
+   {
+    "id": "endurance",
+    "steps": [
+     {
+      "delta": 0,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 300
+     },
+     {
+      "delta": 2,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 2100
+     },
+     {
+      "delta": -3,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 300
+     }
+    ],
+    "totalSeconds": 2700
+   },
+   {
+    "id": "ftp-test",
+    "steps": [
+     {
+      "delta": 0,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 600
+     },
+     {
+      "delta": 6,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 60
+     },
+     {
+      "delta": -2,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 60
+     },
+     {
+      "delta": 6,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 60
+     },
+     {
+      "delta": -2,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 60
+     },
+     {
+      "delta": 6,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 60
+     },
+     {
+      "delta": -2,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 60
+     },
+     {
+      "delta": -2,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 300
+     },
+     {
+      "delta": null,
+      "ftpPercent": null,
+      "measuresFTP": true,
+      "seconds": 1200
+     },
+     {
+      "delta": -3,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 300
+     }
+    ],
+    "totalSeconds": 2760
+   },
+   {
+    "id": "erg-sweetspot",
+    "steps": [
+     {
+      "delta": null,
+      "ftpPercent": 0.55,
+      "measuresFTP": false,
+      "seconds": 300
+     },
+     {
+      "delta": null,
+      "ftpPercent": 0.9,
+      "measuresFTP": false,
+      "seconds": 480
+     },
+     {
+      "delta": null,
+      "ftpPercent": 0.55,
+      "measuresFTP": false,
+      "seconds": 180
+     },
+     {
+      "delta": null,
+      "ftpPercent": 0.9,
+      "measuresFTP": false,
+      "seconds": 480
+     },
+     {
+      "delta": null,
+      "ftpPercent": 0.55,
+      "measuresFTP": false,
+      "seconds": 180
+     },
+     {
+      "delta": null,
+      "ftpPercent": 0.9,
+      "measuresFTP": false,
+      "seconds": 480
+     },
+     {
+      "delta": null,
+      "ftpPercent": 0.55,
+      "measuresFTP": false,
+      "seconds": 180
+     },
+     {
+      "delta": null,
+      "ftpPercent": 0.5,
+      "measuresFTP": false,
+      "seconds": 300
+     }
+    ],
+    "totalSeconds": 2580
+   },
+   {
+    "id": "erg-vo2",
+    "steps": [
+     {
+      "delta": null,
+      "ftpPercent": 0.55,
+      "measuresFTP": false,
+      "seconds": 600
+     },
+     {
+      "delta": null,
+      "ftpPercent": 1.1,
+      "measuresFTP": false,
+      "seconds": 180
+     },
+     {
+      "delta": null,
+      "ftpPercent": 0.5,
+      "measuresFTP": false,
+      "seconds": 180
+     },
+     {
+      "delta": null,
+      "ftpPercent": 1.1,
+      "measuresFTP": false,
+      "seconds": 180
+     },
+     {
+      "delta": null,
+      "ftpPercent": 0.5,
+      "measuresFTP": false,
+      "seconds": 180
+     },
+     {
+      "delta": null,
+      "ftpPercent": 1.1,
+      "measuresFTP": false,
+      "seconds": 180
+     },
+     {
+      "delta": null,
+      "ftpPercent": 0.5,
+      "measuresFTP": false,
+      "seconds": 180
+     },
+     {
+      "delta": null,
+      "ftpPercent": 1.1,
+      "measuresFTP": false,
+      "seconds": 180
+     },
+     {
+      "delta": null,
+      "ftpPercent": 0.5,
+      "measuresFTP": false,
+      "seconds": 180
+     },
+     {
+      "delta": null,
+      "ftpPercent": 1.1,
+      "measuresFTP": false,
+      "seconds": 180
+     },
+     {
+      "delta": null,
+      "ftpPercent": 0.5,
+      "measuresFTP": false,
+      "seconds": 180
+     },
+     {
+      "delta": null,
+      "ftpPercent": 0.5,
+      "measuresFTP": false,
+      "seconds": 300
+     }
+    ],
+    "totalSeconds": 2700
+   },
+   {
+    "id": "recovery",
+    "steps": [
+     {
+      "delta": -3,
+      "ftpPercent": null,
+      "measuresFTP": false,
+      "seconds": 1200
+     }
+    ],
+    "totalSeconds": 1200
+   }
+  ]
+ },
+ {
+  "fn": "program.freeRide",
+  "args": {
+   "minutes": 10
+  },
+  "out": {
+   "id": "free-10",
+   "steps": [
+    {
+     "delta": null,
+     "ftpPercent": null,
+     "measuresFTP": false,
+     "seconds": 600
+    }
+   ],
+   "totalSeconds": 600
+  }
+ },
+ {
+  "fn": "program.freeRide",
+  "args": {
+   "minutes": 30
+  },
+  "out": {
+   "id": "free-30",
+   "steps": [
+    {
+     "delta": null,
+     "ftpPercent": null,
+     "measuresFTP": false,
+     "seconds": 1800
+    }
+   ],
+   "totalSeconds": 1800
+  }
+ },
+ {
+  "fn": "program.freeRide",
+  "args": {
+   "minutes": 60
+  },
+  "out": {
+   "id": "free-60",
+   "steps": [
+    {
+     "delta": null,
+     "ftpPercent": null,
+     "measuresFTP": false,
+     "seconds": 3600
+    }
+   ],
+   "totalSeconds": 3600
+  }
+ },
+ {
+  "fn": "program.ftp",
+  "args": {
+   "avg": 0
+  },
+  "out": 0
+ },
+ {
+  "fn": "program.ftp",
+  "args": {
+   "avg": 100
+  },
+  "out": 95
+ },
+ {
+  "fn": "program.ftp",
+  "args": {
+   "avg": 220
+  },
+  "out": 209
+ },
+ {
+  "fn": "program.ftp",
+  "args": {
+   "avg": 251
+  },
+  "out": 238
+ },
+ {
+  "fn": "program.format",
+  "args": {
+   "seconds": 0
+  },
+  "out": "0:00"
+ },
+ {
+  "fn": "program.format",
+  "args": {
+   "seconds": 9
+  },
+  "out": "0:09"
+ },
+ {
+  "fn": "program.format",
+  "args": {
+   "seconds": 60
+  },
+  "out": "1:00"
+ },
+ {
+  "fn": "program.format",
+  "args": {
+   "seconds": 61
+  },
+  "out": "1:01"
+ },
+ {
+  "fn": "program.format",
+  "args": {
+   "seconds": 3599
+  },
+  "out": "59:59"
+ },
+ {
+  "fn": "program.format",
+  "args": {
+   "seconds": 3600
+  },
+  "out": "60:00"
+ },
+ {
+  "fn": "program.format",
+  "args": {
+   "seconds": 7322
+  },
+  "out": "122:02"
+ },
+ {
+  "fn": "program.level",
+  "args": {
+   "flat": 12,
+   "delta": 0,
+   "minLevel": 2
+  },
+  "swift": false,
+  "out": 12
+ },
+ {
+  "fn": "program.level",
+  "args": {
+   "flat": 12,
+   "delta": -11,
+   "minLevel": 2
+  },
+  "swift": false,
+  "out": 2
+ },
+ {
+  "fn": "program.level",
+  "args": {
+   "flat": 12,
+   "delta": 25,
+   "minLevel": 2
+  },
+  "swift": false,
+  "out": 32
+ },
+ {
+  "fn": "program.level",
+  "args": {
+   "flat": 8,
+   "delta": 4,
+   "minLevel": 2
+  },
+  "swift": false,
+  "out": 12
+ },
+ {
+  "fn": "program.level",
+  "args": {
+   "flat": 12,
+   "delta": -3,
+   "minLevel": 10
+  },
+  "swift": false,
+  "out": 10
+ },
+ {
+  "fn": "program.ergTarget",
+  "args": {
+   "ftp": 150,
+   "percent": 0.55
+  },
+  "swift": false,
+  "out": 83
+ },
+ {
+  "fn": "program.ergTarget",
+  "args": {
+   "ftp": 200,
+   "percent": 0.9
+  },
+  "swift": false,
+  "out": 180
+ },
+ {
+  "fn": "program.ergTarget",
+  "args": {
+   "ftp": 250,
+   "percent": 1.1
+  },
+  "swift": false,
+  "out": 275
+ },
+ {
+  "fn": "program.ergTarget",
+  "args": {
+   "ftp": 151,
+   "percent": 0.5
+  },
+  "swift": false,
+  "out": 76
+ },
+ {
+  "fn": "zwo.parse",
+  "args": {
+   "xml": "<workout_file>\n    <author>Test</author>\n    <name>Over-Unders</name>\n    <sportType>bike</sportType>\n    <workout>\n        <Warmup Duration=\"300\" PowerLow=\"0.40\" PowerHigh=\"0.75\"/>\n        <IntervalsT Repeat=\"3\" OnDuration=\"60\" OffDuration=\"120\" OnPower=\"1.20\" OffPower=\"0.50\"/>\n        <SteadyState Duration=\"600\" Power=\"0.88\"/>\n        <FreeRide Duration=\"120\"/>\n        <Cooldown Duration=\"180\" PowerLow=\"0.60\" PowerHigh=\"0.40\"/>\n    </workout>\n</workout_file>",
+   "fallback": "Import"
+  },
+  "out": {
+   "name": "Over-Unders",
+   "steps": [
+    {
+     "delta": null,
+     "ftpPercent": 0.4,
+     "measuresFTP": false,
+     "seconds": 60
+    },
+    {
+     "delta": null,
+     "ftpPercent": 0.49,
+     "measuresFTP": false,
+     "seconds": 60
+    },
+    {
+     "delta": null,
+     "ftpPercent": 0.57,
+     "measuresFTP": false,
+     "seconds": 60
+    },
+    {
+     "delta": null,
+     "ftpPercent": 0.66,
+     "measuresFTP": false,
+     "seconds": 60
+    },
+    {
+     "delta": null,
+     "ftpPercent": 0.75,
+     "measuresFTP": false,
+     "seconds": 60
+    },
+    {
+     "delta": null,
+     "ftpPercent": 1.2,
+     "measuresFTP": false,
+     "seconds": 60
+    },
+    {
+     "delta": null,
+     "ftpPercent": 0.5,
+     "measuresFTP": false,
+     "seconds": 120
+    },
+    {
+     "delta": null,
+     "ftpPercent": 1.2,
+     "measuresFTP": false,
+     "seconds": 60
+    },
+    {
+     "delta": null,
+     "ftpPercent": 0.5,
+     "measuresFTP": false,
+     "seconds": 120
+    },
+    {
+     "delta": null,
+     "ftpPercent": 1.2,
+     "measuresFTP": false,
+     "seconds": 60
+    },
+    {
+     "delta": null,
+     "ftpPercent": 0.5,
+     "measuresFTP": false,
+     "seconds": 120
+    },
+    {
+     "delta": null,
+     "ftpPercent": 0.88,
+     "measuresFTP": false,
+     "seconds": 600
+    },
+    {
+     "delta": null,
+     "ftpPercent": null,
+     "measuresFTP": false,
+     "seconds": 120
+    },
+    {
+     "delta": null,
+     "ftpPercent": 0.6,
+     "measuresFTP": false,
+     "seconds": 60
+    },
+    {
+     "delta": null,
+     "ftpPercent": 0.5,
+     "measuresFTP": false,
+     "seconds": 60
+    },
+    {
+     "delta": null,
+     "ftpPercent": 0.4,
+     "measuresFTP": false,
+     "seconds": 60
+    }
+   ],
+   "totalSeconds": 1740
+  }
+ },
+ {
+  "fn": "zwo.parse",
+  "args": {
+   "xml": "<html></html>",
+   "fallback": "Import"
+  },
+  "out": null
+ },
+ {
+  "fn": "zwo.parse",
+  "args": {
+   "xml": "kein xml",
+   "fallback": "Import"
+  },
+  "out": null
+ },
+ {
+  "fn": "zwo.parse",
+  "args": {
+   "xml": "<workout_file><workout><SteadyState Duration=\"60\" Power=\"0.7\"/></workout></workout_file>",
+   "fallback": "datei"
+  },
+  "out": {
+   "name": "datei",
+   "steps": [
+    {
+     "delta": null,
+     "ftpPercent": 0.7,
+     "measuresFTP": false,
+     "seconds": 60
+    }
+   ],
+   "totalSeconds": 60
+  }
+ },
+ {
+  "fn": "zwo.parse",
+  "args": {
+   "xml": "<workout_file><name>  Ramps </name><workout><Ramp Duration=\"45\" PowerLow=\"0.5\" PowerHigh=\"1.0\"/><ramp duration=\"650\" powerlow=\"1.0\" powerhigh=\"0.5\"/><MaxEffort Duration=\"30\"/><FreeRide Duration=\"0\"/><IntervalsT Repeat=\"0\" OnDuration=\"30\" OffDuration=\"0\" OnPower=\"1.5\"/><Cooldown Duration=\"0\"/><SteadyState Duration=\"10\"/></workout></workout_file>",
+   "fallback": "x"
+  },
+  "out": {
+   "name": "Ramps",
+   "steps": [
+    {
+     "delta": null,
+     "ftpPercent": 0.75,
+     "measuresFTP": false,
+     "seconds": 45
+    },
+    {
+     "delta": null,
+     "ftpPercent": 1,
+     "measuresFTP": false,
+     "seconds": 65
+    },
+    {
+     "delta": null,
+     "ftpPercent": 0.94,
+     "measuresFTP": false,
+     "seconds": 65
+    },
+    {
+     "delta": null,
+     "ftpPercent": 0.89,
+     "measuresFTP": false,
+     "seconds": 65
+    },
+    {
+     "delta": null,
+     "ftpPercent": 0.83,
+     "measuresFTP": false,
+     "seconds": 65
+    },
+    {
+     "delta": null,
+     "ftpPercent": 0.78,
+     "measuresFTP": false,
+     "seconds": 65
+    },
+    {
+     "delta": null,
+     "ftpPercent": 0.72,
+     "measuresFTP": false,
+     "seconds": 65
+    },
+    {
+     "delta": null,
+     "ftpPercent": 0.67,
+     "measuresFTP": false,
+     "seconds": 65
+    },
+    {
+     "delta": null,
+     "ftpPercent": 0.61,
+     "measuresFTP": false,
+     "seconds": 65
+    },
+    {
+     "delta": null,
+     "ftpPercent": 0.56,
+     "measuresFTP": false,
+     "seconds": 65
+    },
+    {
+     "delta": null,
+     "ftpPercent": 0.5,
+     "measuresFTP": false,
+     "seconds": 65
+    },
+    {
+     "delta": null,
+     "ftpPercent": null,
+     "measuresFTP": false,
+     "seconds": 30
+    },
+    {
+     "delta": null,
+     "ftpPercent": 1.5,
+     "measuresFTP": false,
+     "seconds": 30
+    }
+   ],
+   "totalSeconds": 755
+  }
+ },
+ {
+  "fn": "zwo.parse",
+  "args": {
+   "xml": "<workout_file><workout></workout></workout_file>",
+   "fallback": "x"
+  },
+  "out": null
+ }
+]

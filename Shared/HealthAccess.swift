@@ -6,11 +6,17 @@ import HealthKit
 /// One set of Health permissions for iPhone and Apple Watch. The iPhone asks for all of them in
 /// onboarding, so the watch app normally finds them decided and doesn't ask a second time.
 enum HealthAccess {
-    static let share: Set<HKSampleType> = [
+    static let share: Set<HKSampleType> = {
+        var types: Set<HKSampleType> = [
         HKQuantityType.workoutType(), HKQuantityType(.activeEnergyBurned), HKQuantityType(.heartRate),
         HKQuantityType(.distanceCycling), HKQuantityType(.cyclingPower), HKQuantityType(.cyclingCadence),
         HKQuantityType(.cyclingSpeed),
-    ]
+        // Treadmills and rowers.
+        HKQuantityType(.distanceWalkingRunning), HKQuantityType(.runningPower), HKQuantityType(.runningSpeed),
+        ]
+        if #available(iOS 18, watchOS 11, macCatalyst 18, *) { types.insert(HKQuantityType(.distanceRowing)) }
+        return types
+    }()
     static let read: Set<HKObjectType> = [
         HKQuantityType(.heartRate), HKQuantityType(.activeEnergyBurned), HKCharacteristicType(.dateOfBirth),
     ]

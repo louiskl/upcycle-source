@@ -7,7 +7,7 @@ import SwiftUI
 /// Upcycle Pro: what you get, one price, no subscription. Opened from where the rider hit a
 /// limit, so the headline answers *that* wish and its feature comes first.
 struct PaywallView: View {
-    enum Reason: Identifiable { case general, welcome, bridge, training, history, erg, trialEnded, winter
+    enum Reason: Identifiable { case general, welcome, bridge, training, plan, history, insights, erg, trialEnded, winter
         var id: Self { self }
     }
 
@@ -16,29 +16,35 @@ struct PaywallView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.verticalSizeClass) private var verticalSizeClass
 
-    private struct Feature { let icon: String; let title: LocalizedStringKey; let color: Color; let reason: Reason }
-    private let allFeatures: [Feature] = [
-        Feature(icon: "antenna.radiowaves.left.and.right", title: "Rad-Apps ohne Zeitlimit", color: Theme.speed, reason: .bridge),
-        Feature(icon: "list.bullet.rectangle.fill", title: "Alle Trainings & Zufall", color: Theme.accent, reason: .training),
-        Feature(icon: "square.and.pencil", title: "Eigene Trainings & .zwo-Import", color: Theme.time, reason: .training),
-        Feature(icon: "scope", title: "ERG-Modus & FTP-Test", color: Theme.resistance, reason: .erg),
-        Feature(icon: "chart.xyaxis.line", title: "Ganzer Verlauf & Auswertungen", color: Theme.cadence, reason: .history),
-    ]
+    /// One row of the free-vs-Pro table. `free == nil`: not in the free version.
+    private struct Feature { let icon: String; let title: LocalizedStringKey; let free: LocalizedStringKey?; let pro: LocalizedStringKey?; let reason: Reason }
+    private var allFeatures: [Feature] { [
+        Feature(icon: "antenna.radiowaves.left.and.right", title: Equipment.home.bridgeTitle, free: "\(ProStore.FreeLimit.bridgeMinutes) min/Tag", pro: "Ohne Limit", reason: .bridge),
+        Feature(icon: "list.bullet.rectangle.fill", title: "Programme", free: "\(ProStore.FreeLimit.presets)", pro: "Alle + Zufall", reason: .training),
+        Feature(icon: "calendar", title: "Trainingspläne mit Erinnerung", free: nil, pro: nil, reason: .plan),
+        Feature(icon: "square.and.pencil", title: "Eigene Trainings & .zwo", free: nil, pro: nil, reason: .training),
+        Feature(icon: "scope", title: "Auto-Watt & Leistungstest", free: nil, pro: nil, reason: .erg),
+        Feature(icon: "square.grid.2x2", title: "App-Icons & Kacheln", free: nil, pro: nil, reason: .general),
+        Feature(icon: "sparkles", title: "Persönliche Auswertung", free: nil, pro: nil, reason: .insights),
+        Feature(icon: "chart.xyaxis.line", title: "Verlauf", free: "\(ProStore.FreeLimit.historyRides) Trainings", pro: "Alle", reason: .history),
+    ] }
     /// The feature the rider just asked for goes first.
     private var features: [Feature] { allFeatures.filter { $0.reason == reason } + allFeatures.filter { $0.reason != reason } }
 
     /// The free trial is the main button; the purchase sits below it (not during the Winter-Challenge offer).
-    private var trialFirst: Bool { store.canStartTrial && !store.winterOfferActive }
+    private var trialFirst: Bool { store.canStartTrial && store.offer == nil }
 
     private var headline: LocalizedStringKey {
         switch reason {
-        case .bridge: "Deine Rad-App.\nOhne Zeitlimit."
+        case .bridge: Equipment.home.appNoLimit
         case .training: "Alle Trainings.\nEinmal freischalten."
-        case .history: "Jede Fahrt bleibt.\nFür immer."
+        case .plan: "Dein Plan.\nDein Ziel."
+        case .history: "Jedes Training bleibt.\nFür immer."
+        case .insights: "Dein Training.\nVerstanden."
         case .erg: "Watt halten.\nAutomatisch."
-        case .general: "Einmal zahlen.\nFür immer fahren."
-        case .welcome: "Dein Bike ist smart.\nHol alles raus."
-        case .trialEnded: "Dein Test ist vorbei.\nBleib dabei."
+        case .general: "Einmal zahlen.\nFür immer trainieren."
+        case .welcome: Equipment.home == .bike ? "Dein Bike ist smart.\nHol alles raus." : "Dein Gerät ist smart.\nHol alles raus."
+        case .trialEnded: store.offer == .afterTrial ? "Dein Test ist vorbei.\nPro jetzt zum halben Preis." : "Dein Test ist vorbei.\nBleib dabei."
         case .winter: "Challenge geschafft.\nPro zum halben Preis."
         }
     }
@@ -102,54 +108,93 @@ struct PaywallView: View {
         ScrollView {
         VStack(spacing: 20) {
         VStack(spacing: 6) {
-            RiderMark().frame(width: 64, height: 64).padding(.bottom, 4)
+            RiderMark().frame(width: 48, height: 48)
             Text("UPCYCLE PRO").font(Theme.label(14)).tracking(3).foregroundStyle(Theme.accent)
             Text(headline)
-                .font(.system(size: 34, weight: .bold))
+                .font(.system(size: 30, weight: .bold))
                 .multilineTextAlignment(.center)
                 .minimumScaleFactor(0.8)
                 .fixedSize(horizontal: false, vertical: true)
-            if !store.isPro && !store.winterOfferActive {
-                // Anchor: what free gives, so "unlimited" means something.
-                Text("Gratis: \(ProStore.FreeLimit.bridgeMinutes) min Rad-App pro App-Start · \(ProStore.FreeLimit.presets) Trainings · \(ProStore.FreeLimit.historyRides) Fahrten im Verlauf")
-                    .font(.footnote).foregroundStyle(Theme.dim)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 4)
-            }
         }
-        VStack(alignment: .leading, spacing: 14) {
-            ForEach(Array(features.enumerated()), id: \.element.icon) { i, f in
-                HStack(spacing: 14) {
-                    Glyph(f.icon, size: 22)
-                        .foregroundStyle(Theme.accent)
-                        .frame(width: 40, height: 40)
-                        .background(UC.limeSoft, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    Text(f.title).font(.system(size: 17, weight: .semibold))
-                        .lineLimit(1).minimumScaleFactor(0.75)
-                    Spacer(minLength: 4)
-                    if i == 0, ![.general, .welcome, .trialEnded].contains(reason) {
-                        Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.accent)
-                    }
-                }
-            }
-        }
-        .padding(18)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: UC.Radius.lg, style: .continuous))
+        if reason == .welcome { planCard }
+        compareTable
         }
         }
         .scrollBounceBehavior(.basedOnSize)
     }
 
-    @ViewBuilder private var actions: some View {
-        if (!store.isPro || store.isOnTrial) && !store.canStartTrial && !store.winterOfferActive {
-            // Price anchor right where the decision happens.
-            Text("Andere Trainings-Apps kosten jeden Monat. Pro zahlst du einmal.")
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(.white.opacity(0.8))
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
+    /// After the onboarding: the rider's own answers, and what Pro does for that plan.
+    @ViewBuilder private var planCard: some View {
+        let aim = UserDefaults.standard.string(forKey: "riderAim") ?? ""
+        let goal = UserDefaults.standard.object(forKey: "weeklyGoal") as? Int ?? 3
+        if !aim.isEmpty {
+            let start = OnboardingView.startProgram(aim: aim, level: UserDefaults.standard.string(forKey: "riderLevel") ?? "")
+            HStack(alignment: .top, spacing: UC.Space.s3) {
+                Glyph("flag.checkered", size: 22).foregroundStyle(Theme.accent)
+                    .frame(width: 40, height: 40).background(UC.limeSoft, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Dein Plan").font(UC.caption).foregroundStyle(UC.inkMuted)
+                    (Text(OnboardingView.aimTitle(aim)) + Text(verbatim: " · ") + Text("\(goal)× pro Woche"))
+                        .font(UC.headline).foregroundStyle(UC.ink)
+                    Text(store.requiresPro(start) ? "Start mit „\(start.name)“ – mit Pro" : "Start mit „\(start.name)“")
+                        .font(UC.caption).foregroundStyle(UC.inkMuted)
+                }
+                Spacer(minLength: 0)
+            }
+            .ucCard(UC.Radius.lg)
+            .overlay(RoundedRectangle(cornerRadius: UC.Radius.lg, style: .continuous).strokeBorder(Theme.accent.opacity(0.35)))
         }
+    }
+
+    /// Free vs Pro at a glance – the free column shows how much is already free (trust), Pro what it adds.
+    private var compareTable: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Spacer()
+                Text("Gratis").frame(width: 76)
+                Text("Pro").foregroundStyle(Theme.accent).frame(width: 86)
+            }
+            .font(UC.caption.weight(.semibold)).foregroundStyle(UC.inkMuted)
+            .padding(.bottom, 8)
+            row(icon: Equipment.home.icon, title: "Training, Watch, Medaillen", free: "check", pro: "check", highlight: false)
+            ForEach(features, id: \.icon) { f in
+                Divider().overlay(UC.line)
+                row(icon: f.icon, title: f.title, free: f.free, pro: f.pro ?? "check", highlight: f.reason == reason)
+            }
+            Divider().overlay(UC.line)
+            Text("Kein Abo: einmal zahlen statt jeden Monat wie bei anderen Trainings-Apps.")
+                .font(.footnote).foregroundStyle(UC.inkMuted).multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true).padding(.top, 12)
+        }
+        .padding(16)
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: UC.Radius.lg, style: .continuous))
+    }
+
+    /// `"check"` draws a check, `nil` a dash, anything else is shown as text.
+    private func row(icon: String, title: LocalizedStringKey, free: LocalizedStringKey?, pro: LocalizedStringKey, highlight: Bool) -> some View {
+        HStack(spacing: 10) {
+            Glyph(icon, size: 20).foregroundStyle(Theme.accent).frame(width: 28)
+            Text(title).font(.footnote.weight(.semibold)).foregroundStyle(UC.ink)
+                .lineLimit(2).minimumScaleFactor(0.8).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
+            cell(free, lime: false).frame(width: 76)
+            cell(pro, lime: true).frame(width: 86)
+        }
+        .padding(.vertical, 10)
+        .background(highlight ? UC.limeSoft : .clear, in: RoundedRectangle(cornerRadius: UC.Radius.sm))
+    }
+
+    @ViewBuilder private func cell(_ v: LocalizedStringKey?, lime: Bool) -> some View {
+        if v == "check" {
+            UCIcon(name: "check", size: 16).foregroundStyle(lime ? Theme.accent : UC.inkMuted)
+        } else if let v {
+            Text(v).font(.caption.weight(lime ? .bold : .medium)).foregroundStyle(lime ? Theme.accent : UC.inkMuted)
+                .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.8)
+        } else {
+            Text(verbatim: "–").font(.caption).foregroundStyle(UC.inkFaint)
+        }
+    }
+
+    @ViewBuilder private var actions: some View {
         if store.isPro, !store.isOnTrial {
             Label("Du hast Pro", systemImage: "checkmark.seal.fill")
                 .font(Theme.label(18)).foregroundStyle(Theme.accent)
@@ -158,10 +203,10 @@ struct PaywallView: View {
                 Label("Testphase: noch \(store.trialDaysLeft) Tage", systemImage: "hourglass")
                     .font(Theme.label(15)).foregroundStyle(Theme.accent)
             }
-            if store.winterOfferActive, let ends = store.winterOfferEnds {
+            if store.offer != nil, let ends = store.offerEnds {
                 OfferBanner(regular: store.product, offer: store.winterProduct, ends: ends)
             }
-            if store.canStartTrial && !store.winterOfferActive {
+            if store.canStartTrial && store.offer == nil {
                 // Trial first: nothing to lose, the purchase stays one tap below.
                 Button { Task { await store.startTrial() } } label: {
                     Text("\(ProStore.trialDays) Tage gratis testen")

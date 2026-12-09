@@ -24,6 +24,9 @@ struct PitPatBridgeApp: App {
     /// A ride iOS closed a moment ago: offered to continue.
     @State private var unfinished: Ride?
     @AppStorage("didOnboard") private var didOnboard = false
+    @AppStorage("homeEquipment") private var homeKind: Equipment = .bike
+    /// The first tab follows the machine: a bike rides, everything else trains.
+    private var tabKind: Equipment { bike.isConnected ? bike.equipment : homeKind }
     @State private var showWhatsNew = false
     @State private var showChallenge = false
     /// Offer Pro once, right after onboarding - only if a real bike connected, so the rider
@@ -55,7 +58,7 @@ struct PitPatBridgeApp: App {
                     TabView(selection: $tab) {
                         ConnectView(bike: bike, ftms: ftms, heart: heart, watch: watch, store: store, custom: custom,
                                     program: $program, onStart: startTraining)
-                            .tabItem { Label { Text("Fahren") } icon: { Image("Tabs/spinbike") } }
+                            .tabItem { Label { Text(tabKind == .bike ? "Fahren" : "Training") } icon: { Image("Tabs/\(tabKind.icon)") } }
                             .tag(0)
                         HistoryView(store: store)
                             .tabItem { Label { Text("Verlauf") } icon: { Image("Tabs/history") } }
@@ -95,7 +98,7 @@ struct PitPatBridgeApp: App {
                 tab = 0
                 showChallenge = true
             }
-            .alert("Fahrt fortsetzen?", isPresented: Binding(get: { unfinished != nil }, set: { if !$0 { unfinished = nil } }),
+            .alert("Training fortsetzen?", isPresented: Binding(get: { unfinished != nil }, set: { if !$0 { unfinished = nil } }),
                    presenting: unfinished) { ride in
                 Button("Fortsetzen") { resumeTraining(ride) }
                 Button("Beenden", role: .cancel) {
@@ -105,7 +108,7 @@ struct PitPatBridgeApp: App {
                     Task { try? await Task.sleep(for: .milliseconds(400)); lastRide = ride }
                 }
             } message: { _ in
-                Text("Upcycle wurde während deiner Fahrt geschlossen. Deine Fahrt ist gesichert.")
+                Text("Upcycle wurde während deines Trainings geschlossen. Dein Training ist gesichert.")
             }
             .fullScreenCover(item: $lastRide) { ride in
                 RideSummaryView(ride: ride, store: store) {
@@ -115,13 +118,13 @@ struct PitPatBridgeApp: App {
             }
             .onAppear(perform: wire)
             // The watch warms up (live heart rate) only while the app is in front and no ride
-            // or summary is showing; coming back to the front opens the watch app again.
+            // or summary is showing - and only if the watch app is open. Opening it from here would
+            // start our workout session, which ends any other workout on the watch (a walk).
             .onChange(of: scenePhase, initial: true) { _, phase in
                 EventLog.add("App: \(phase)")
                 switch phase {
                 case .active where !session.isActive && lastRide == nil && didOnboard:
                     watch.wantsWarmup = true
-                    watch.openWatchApp()
                 case .background:
                     watch.wantsWarmup = false
                 default: break
@@ -136,7 +139,9 @@ struct PitPatBridgeApp: App {
         guard !session.isActive else { return }
         bike.startSession()
         runner.start(program)
-        session.start(name: program?.name ?? String(localized: "Freies Fahren"), programId: program?.id, backup: !bike.isDemo)
+        let ghost = store.isPro && GhostRace.enabled
+            ? GhostRace.pick(programId: program?.id, from: RideStore.all()).flatMap { RideStore.load($0.id) } : nil
+        session.start(name: program?.name ?? (bike.equipment == .bike ? String(localized: "Freies Fahren") : bike.equipment.title), programId: program?.id, backup: !bike.isDemo, ghost: ghost)
         // Demo rides don't start a watch workout (it would land in Health).
         if !bike.isDemo { watch.startWorkout() }
         EventLog.add("Fahrt gestartet")
@@ -158,16 +163,24 @@ struct PitPatBridgeApp: App {
         _erg = StateObject(wrappedValue: ErgController(bike: bike))
     }
 
+    /// Simulator check of the Health workout: `-demoToHealth` saves demo rides to Health too.
+    #if DEBUG
+    static let demoToHealth = ProcessInfo.processInfo.arguments.contains("-demoToHealth")
+    #else
+    static let demoToHealth = false
+    #endif
+
     private func endTraining() {
         erg.set(nil)
         guard session.isActive else { return }
         let finished = runner.isFinished
+        bike.stopBelt()
         runner.stop()
         watch.endWorkout()
         watch.wantsWarmup = false
         lastRide = session.end(save: !bike.isDemo, completedProgram: finished)
         EventLog.add("Fahrt beendet")
-        if !bike.isDemo, let lastRide { watch.saveToHealth(lastRide) }
+        if !bike.isDemo || Self.demoToHealth, let lastRide { watch.saveToHealth(lastRide) }
         WidgetCenter.shared.reloadAllTimelines()
     }
 
@@ -175,6 +188,7 @@ struct PitPatBridgeApp: App {
         guard session.isActive, session.isPaused != paused else { return }
         session.togglePause()
         runner.isPaused = paused
+        if paused { bike.stopBelt() }
     }
 
     private func wire() {
@@ -186,6 +200,8 @@ struct PitPatBridgeApp: App {
         Task.detached(priority: .utility) { RideStore.backfillDerivedFields() }
         session.bridgeActive = { ftms.subscriberCount > 0 }
         session.heartFromWatch = { !heart.isConnected && watch.bpm > 0 }
+        session.equipment = { bike.equipment }
+        watch.equipment = { bike.equipment }
         session.onBanner = { watch.sendBanner($0) }
         EventLog.add("App gestartet \(AppLinks.version)")
         // iOS closed the app mid-ride: continue if it was just now,
@@ -206,11 +222,14 @@ struct PitPatBridgeApp: App {
         bike.onTelemetryUpdate = { cadence, watts, speedKmh, _, distanceKm in
             // Free version: the bridge runs 10 min per app session, then MyWhoosh gets no data.
             if ftms.subscriberCount > 0, cadence > 0 { store.countBridgeSecond() }
+            if ftms.equipment != bike.equipment { ftms.equipment = bike.equipment }
+            ftms.incline = bike.inclinePercent ?? bike.targetIncline
+            ftms.inclineMax = bike.capabilities.inclineRange.upperBound
             if !store.bridgeLocked {
                 ftms.updateIndoorBikeData(cadence: cadence, watts: watts, speedKmh: speedKmh, distanceKm: distanceKm)
             }
             watch.sendBikeData(cadence: cadence, watts: watts, speedKmh: speedKmh, distanceKm: distanceKm,
-                               resistance: Int(bike.targetResistance),
+                               resistance: Int(bike.targetResistance), incline: bike.inclinePercent ?? bike.targetIncline,
                                step: runner.stepLabel,
                                stepName: runner.isRunning ? "\(runner.stepIndex)" : nil)
         }
@@ -241,15 +260,24 @@ struct PitPatBridgeApp: App {
             }
         }
         // Digital Crown on the watch.
-        watch.onResistanceDelta = { delta in bike.adjustResistance(by: delta) }
+        runner.equipment = { bike.equipment }
+        // Crown on the watch: resistance; on a treadmill the hill (never the belt speed – safety).
+        watch.onResistanceDelta = { delta in
+            if bike.equipment == .treadmill { bike.changeIncline(by: Double(delta) * 0.5) } else { bike.adjustResistance(by: delta) }
+        }
         watch.isBikeConnected = { bike.isConnected }
 
         runner.onResistance = { level in bike.requestResistance(level) }
         runner.onErgTarget = { watts in erg.set(watts) }
+        runner.onIncline = { percent in bike.setIncline(percent) }
         runner.currentWatts = { bike.watts }
         // Zwift/MyWhoosh ERG workouts: hold the power continuously.
         ftms.onTargetPowerRequested = { watts in
             if !runner.controlsResistance { erg.set(watts) }
+        }
+        // Hills from a running app (MyWhoosh, Zwift); a running program's own hill wins.
+        ftms.onInclineRequested = { percent in
+            if !runner.controlsResistance { bike.setIncline(percent) }
         }
         runner.isPedaling = { bike.cadence > 0 }
         runner.onStepChange = { session.updateActivity() }
@@ -278,13 +306,38 @@ struct PitPatBridgeApp: App {
                                     distanceKm: Double(minutes) * 0.42, samples: samples))
             }
         }
+        if UserDefaults.standard.string(forKey: "shot") == "powertest" {
+            // Result card after a power test: 150 W before, 172 W now.
+            let p = TrainingPlan.program("ftp-test")!
+            var r = Ride(date: Date().addingTimeInterval(-Double(p.totalSeconds)), name: p.name, distanceKm: 14,
+                         samples: (0..<p.totalSeconds).map { .init(t: $0, watts: 120 + ($0 / 30) % 90, cadence: 85, speed: 28, heartRate: 150, resistance: 12) })
+            r.programId = p.id
+            r.completedProgram = true
+            let d = UserDefaults.standard
+            d.set(150, forKey: SettingsKey.ftpPrevious); d.set(Date(), forKey: SettingsKey.ftpTestedAt); d.set(172, forKey: SettingsKey.ftp)
+            Task { try? await Task.sleep(for: .seconds(1)); lastRide = r }
+        }
+        if args.contains("-samplePlan"), TrainingPlan.load() == nil {
+            // Plan screenshots: a "lose" plan in its second week, week 1 ridden.
+            let start = Calendar.current.date(byAdding: .day, value: -7, to: TrainingPlan.weekStart())!
+            for (day, id) in [(1, "first-ride"), (3, "endurance")] {
+                let p = TrainingPlan.program(id)!
+                var r = Ride(date: start.addingTimeInterval(Double(day * 86_400 + 18 * 3_600)), name: p.name, distanceKm: 12,
+                             samples: (0..<p.totalSeconds).map { .init(t: $0, watts: 130, cadence: 80, speed: 26, heartRate: 128, resistance: 9) })
+                r.programId = id
+                r.completedProgram = true
+                RideStore.save(r)
+            }
+            TrainingPlan(aim: "lose", perWeek: 2, start: start, days: [3, 5], hour: 18, minute: 30, reminders: true).save()
+        }
         if args.contains("-demo") || args.contains("-demoRide") {
             didOnboard = true
             // The simulator has no Bluetooth: sample entries for the diagnostics section.
             bike.unknownFitnessDevices = ["NAUTILUS B618 [FFF0]", "Spin Bike X3 [1826, 180A]"]
-            bike.startDemo()
+            // `-demoKind treadmill|rower`: try another machine.
+            bike.startDemo(Equipment(rawValue: UserDefaults.standard.string(forKey: "demoKind") ?? "") ?? .bike)
             if args.contains("-demoRide") {
-                program = TrainingProgram.presets.first { $0.id == "pyramid" }!
+                program = bike.equipment == .treadmill ? TrainingProgram.treadmillPresets[1] : TrainingProgram.presets.first { $0.id == "pyramid" }!
                 startTraining()
             }
         }
@@ -299,8 +352,9 @@ struct PitPatBridgeApp: App {
             RideSession.Snapshot(watts: bike.watts, cadence: bike.cadence, speedKmh: bike.speedKmh,
                                  heartRate: heartRate, resistance: Int(bike.resistance),
                                  distanceKm: bike.distanceKm,
-                                 stepName: runner.isRunning ? runner.currentStep?.name : nil,
-                                 stepRemaining: runner.stepRemaining)
+                                 stepName: runner.isRunning ? runner.stepName : nil,
+                                 stepRemaining: runner.stepRemaining,
+                                 incline: bike.equipment == .treadmill ? bike.inclinePercent ?? bike.targetIncline : nil)
         }
     }
 }

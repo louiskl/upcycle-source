@@ -3,6 +3,7 @@
 
 import CoreBluetooth
 import Foundation
+import UpcycleCore
 
 /// Older Domyos/Decathlon bikes ("F0" protocol on the ISSC transparent-UART service).
 /// Newer Domyos bikes advertise FTMS and go to `FTMSDriver` (Domyos quirk).
@@ -107,12 +108,6 @@ final class DomyosDriver: SerialBikeDriver, BikeDriver {
     /// (÷10 km), but QZ never uses them and integrates speed instead – so do we (the PitPat
     /// "odometer" turned out to be something else on real hardware).
     static func parse(_ data: Data) -> BikeReading? {
-        guard data.count == 26 else { return nil }
-        return BikeReading(
-            cadence: data.byte(9),
-            watts: nil,
-            speedKmh: Double(data.u16be(6)) / 10,
-            level: BikeLevels.app(max(data.byte(14), 1), lo: 1, hi: maxLevel),
-            distanceKm: nil)
+        BikeReading(Domyos.shared.parse(d: data.kotlin))   // Kotlin core
     }
 }

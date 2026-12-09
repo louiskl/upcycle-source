@@ -31,10 +31,18 @@ enum Units {
     static func distance(_ km: Double) -> Double { imperial ? km / kmPerMile : km }
     static func speed(_ kmh: Double) -> Double { imperial ? kmh / kmPerMile : kmh }
 
-    /// "12,34" in km or mi.
-    static func distanceText(_ km: Double, digits: Int = 2) -> String {
-        distance(km).formatted(.number.precision(.fractionLength(digits)))
+    /// In km or mi. Without `digits` the decimals shrink as the number grows, so the value
+    /// keeps its width in a tile: "1,87", "20,2", "134".
+    static func distanceText(_ km: Double, digits: Int? = nil) -> String {
+        let d = distance(km)
+        let n = digits ?? (abs(d) < 9.995 ? 2 : abs(d) < 99.95 ? 1 : 0)
+        return d.formatted(.number.precision(.fractionLength(n)))
     }
+
+    static var paceUnit: String { imperial ? "/mi" : "/km" }
+
+    /// Treadmill pace "5:30" per km (per mile); "--" when standing.
+    static func paceText(_ kmh: Double) -> String { MachineMath.paceText(speedKmh: kmh, imperial: imperial) }
 
     /// "31,4" in km/h or mph.
     static func speedText(_ kmh: Double) -> String {

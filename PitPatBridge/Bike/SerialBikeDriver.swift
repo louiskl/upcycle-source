@@ -34,9 +34,12 @@ class SerialBikeDriver: NSObject, CBPeripheralDelegate {
     private(set) var lastCommand: [UInt8]?
 
     private var writeChar: CBCharacteristic?
-    private var queue: [(bytes: [UInt8], retries: Int)] = []
+    /// Every characteristic found, for commands to a named one (PitPat treadmill unlock).
+    private var characteristics: [CBUUID: CBCharacteristic] = [:]
+    private typealias Command = (bytes: [UInt8], retries: Int, to: CBUUID?)
+    private var queue: [Command] = []
     /// The command in flight and how often it may still be re-sent if unanswered.
-    private var inFlight: (bytes: [UInt8], retries: Int)?
+    private var inFlight: Command?
     private var waitToken = 0
     private var waiting = false
     private var pollTimer: Timer?
@@ -79,14 +82,19 @@ class SerialBikeDriver: NSObject, CBPeripheralDelegate {
     // MARK: - Writing
 
     /// Queues a command. `retries` > 0: re-send it while the bike doesn't answer within 300 ms.
-    func send(_ bytes: [UInt8], retries: Int = 0) {
-        queue.append((bytes, retries))
+    /// `to`: a named characteristic instead of the write one; dropped if the machine doesn't have it.
+    func send(_ bytes: [UInt8], retries: Int = 0, to: CBUUID? = nil) {
+        queue.append((bytes, retries, to))
         pump()
     }
 
     private func pump() {
-        guard !waiting, !queue.isEmpty, let writeChar else { return }
+        guard !waiting, !queue.isEmpty, writeChar != nil else { return }
         let item = queue.removeFirst()
+        guard let writeChar = item.to.map({ characteristics[$0] }) ?? writeChar else {
+            events.log("command for missing \(item.to?.uuidString ?? "-") dropped")
+            return pump()
+        }
         inFlight = item
         let bytes = item.bytes
         lastCommand = bytes
@@ -102,7 +110,7 @@ class SerialBikeDriver: NSObject, CBPeripheralDelegate {
             guard let self, self.waitToken == token else { return }
             self.waiting = false
             if let unanswered = self.inFlight, unanswered.retries > 0 {
-                self.queue.insert((unanswered.bytes, unanswered.retries - 1), at: 0)
+                self.queue.insert((unanswered.bytes, unanswered.retries - 1, unanswered.to), at: 0)
             }
             self.inFlight = nil
             self.pump()
@@ -134,6 +142,7 @@ class SerialBikeDriver: NSObject, CBPeripheralDelegate {
     func peripheral(_ peripheral: CBPeripheral, didDiscoverCharacteristicsFor service: CBService, error: Error?) {
         let gatt = activeGATT
         for c in service.characteristics ?? [] {
+            characteristics[c.uuid] = c
             if let rank = gatt.write.firstIndex(of: c.uuid),
                writeChar.flatMap({ gatt.write.firstIndex(of: $0.uuid) }).map({ rank < $0 }) ?? true {
                 writeChar = c

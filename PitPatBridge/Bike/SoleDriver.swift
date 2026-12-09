@@ -3,6 +3,7 @@
 
 import CoreBluetooth
 import Foundation
+import UpcycleCore
 
 /// Sole bikes (LCB, LCR, R92): real power; resistance only via up/down keys, so we step
 /// towards the target once a second until the reported level matches (QZ only ever sends one
@@ -83,13 +84,6 @@ final class SoleDriver: SerialBikeDriver, BikeDriver {
     /// ≥ 20 bytes, byte 1 = 13, BE: distance ÷100 miles (7-8), cadence (10), speed ÷100 mph
     /// (11-12), power (13-14). The console always sends miles.
     static func parse(_ data: Data) -> BikeReading? {
-        guard data.count >= 20, data.byte(1) == 0x13 else { return nil }
-        let mile = 1.60934
-        let cadence = data.byte(10)
-        return BikeReading(cadence: cadence,
-                           watts: cadence == 0 ? 0 : data.u16be(13),
-                           speedKmh: Double(data.u16be(11)) / 100 * mile,
-                           level: nil,
-                           distanceKm: nil)   // QZ integrates speed instead of bytes 7-8
+        BikeReading(Sole.shared.parse(d: data.kotlin))   // Kotlin core
     }
 }

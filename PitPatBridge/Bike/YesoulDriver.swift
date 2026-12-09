@@ -3,6 +3,7 @@
 
 import CoreBluetooth
 import Foundation
+import UpcycleCore
 
 /// Older Yesoul bikes (S3 etc.): read-only, real power, resistance only by the knob.
 /// Newer Yesoul models speak FTMS and go to `FTMSDriver`.
@@ -34,14 +35,8 @@ final class YesoulDriver: SerialBikeDriver, BikeDriver {
         if let r = Self.parse(data) { events.reading(r) }
     }
 
-    /// 12 bytes: distance BE ÷100 km (2-3), level (4), cadence (6), power BE (7-8).
+    /// 12 bytes: distance BE ÷100 km (2-3), level (4), cadence (6), power BE (7-8). From the Kotlin core.
     static func parse(_ data: Data) -> BikeReading? {
-        guard data.count == 12 else { return nil }
-        let cadence = data.byte(6)
-        return BikeReading(cadence: cadence,
-                           watts: cadence == 0 ? 0 : data.u16be(7),
-                           speedKmh: BikeLevels.speed(cadence: cadence),
-                           level: BikeLevels.app(data.byte(4), lo: 1, hi: maxLevel),
-                           distanceKm: nil)   // QZ integrates speed and only logs bytes 2-3
+        BikeReading(Yesoul.shared.parse(d: data.kotlin))
     }
 }

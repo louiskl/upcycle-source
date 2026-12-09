@@ -3,6 +3,7 @@
 
 import CoreBluetooth
 import Foundation
+import UpcycleCore
 
 /// Sportstech EW-BK… and AF7019-type bikes ("F2" protocol, real power from the console).
 /// The poll is the resistance command itself, so the target is re-sent every 200 ms.
@@ -56,12 +57,6 @@ final class SportstechDriver: SerialBikeDriver, BikeDriver {
 
     /// 20 bytes: power BE (9-10), speed BE ÷10 (12-13), cadence (17).
     static func parse(_ data: Data) -> BikeReading? {
-        guard data.count == 20 else { return nil }
-        let cadence = data.byte(17)
-        return BikeReading(cadence: cadence,
-                           watts: cadence == 0 ? 0 : data.u16be(9),
-                           speedKmh: Double(data.u16be(12)) / 10,
-                           level: nil,
-                           distanceKm: nil)
+        BikeReading(Sportstech.shared.parse(d: data.kotlin))   // Kotlin core
     }
 }

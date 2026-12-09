@@ -1,0 +1,1731 @@
+[
+ {
+  "fn": "ftms.indoorBikeData",
+  "args": {
+   "hex": "7400100baa00e803000c00c800"
+  },
+  "out": {
+   "cadence": 85,
+   "distanceMeters": 1000,
+   "heartRate": null,
+   "power": 200,
+   "resistance": 12,
+   "speedKmh": 28.32
+  }
+ },
+ {
+  "fn": "ftms.indoorBikeData",
+  "args": {
+   "hex": "0500aa00"
+  },
+  "out": {
+   "cadence": 85,
+   "distanceMeters": null,
+   "heartRate": null,
+   "power": null,
+   "resistance": null,
+   "speedKmh": null
+  }
+ },
+ {
+  "fn": "ftms.indoorBikeData",
+  "args": {
+   "hex": "440010"
+  },
+  "out": null
+ },
+ {
+  "fn": "ftms.indoorBikeData",
+  "args": {
+   "hex": ""
+  },
+  "out": null
+ },
+ {
+  "fn": "ftms.indoorBikeData",
+  "args": {
+   "hex": "fe0301020304b4000506102700f6ff2c010708090a0b0c0d8c"
+  },
+  "out": {
+   "cadence": 90,
+   "distanceMeters": 10000,
+   "heartRate": 140,
+   "power": 300,
+   "resistance": -10,
+   "speedKmh": 5.13
+  }
+ },
+ {
+  "fn": "ftms.indoorBikeData",
+  "args": {
+   "hex": "4400c4099c0038ff"
+  },
+  "out": {
+   "cadence": 78,
+   "distanceMeters": null,
+   "heartRate": null,
+   "power": -200,
+   "resistance": null,
+   "speedKmh": 25
+  }
+ },
+ {
+  "fn": "ftms.features",
+  "args": {
+   "hex": "004000000c200000"
+  },
+  "out": {
+   "powerMeasurement": true,
+   "powerTarget": true,
+   "resistanceTarget": true,
+   "simulation": true
+  }
+ },
+ {
+  "fn": "ftms.features",
+  "args": {
+   "hex": "0000000000000000"
+  },
+  "out": {
+   "powerMeasurement": false,
+   "powerTarget": false,
+   "resistanceTarget": false,
+   "simulation": false
+  }
+ },
+ {
+  "fn": "ftms.features",
+  "args": {
+   "hex": "00000000"
+  },
+  "out": null
+ },
+ {
+  "fn": "ftms.range",
+  "args": {
+   "hex": "0a00e8030a00"
+  },
+  "out": {
+   "max": 100,
+   "min": 1,
+   "step": 1
+  }
+ },
+ {
+  "fn": "ftms.range",
+  "args": {
+   "hex": "0000c8000500"
+  },
+  "out": {
+   "max": 20,
+   "min": 0,
+   "step": 0.5
+  }
+ },
+ {
+  "fn": "ftms.range",
+  "args": {
+   "hex": "e8030a000a00"
+  },
+  "out": null
+ },
+ {
+  "fn": "ftms.range",
+  "args": {
+   "hex": "0a00"
+  },
+  "out": null
+ },
+ {
+  "fn": "ftms.deviceValue",
+  "args": {
+   "min": 1,
+   "max": 100,
+   "step": 1,
+   "level": 1,
+   "appMax": 32
+  },
+  "out": 1
+ },
+ {
+  "fn": "ftms.deviceValue",
+  "args": {
+   "min": 1,
+   "max": 100,
+   "step": 1,
+   "level": 2,
+   "appMax": 32
+  },
+  "out": 4
+ },
+ {
+  "fn": "ftms.deviceValue",
+  "args": {
+   "min": 1,
+   "max": 100,
+   "step": 1,
+   "level": 12,
+   "appMax": 32
+  },
+  "out": 36
+ },
+ {
+  "fn": "ftms.deviceValue",
+  "args": {
+   "min": 1,
+   "max": 100,
+   "step": 1,
+   "level": 16,
+   "appMax": 32
+  },
+  "out": 49
+ },
+ {
+  "fn": "ftms.deviceValue",
+  "args": {
+   "min": 1,
+   "max": 100,
+   "step": 1,
+   "level": 31,
+   "appMax": 32
+  },
+  "out": 97
+ },
+ {
+  "fn": "ftms.deviceValue",
+  "args": {
+   "min": 1,
+   "max": 100,
+   "step": 1,
+   "level": 32,
+   "appMax": 32
+  },
+  "out": 100
+ },
+ {
+  "fn": "ftms.deviceValue",
+  "args": {
+   "min": 0,
+   "max": 20,
+   "step": 0.5,
+   "level": 1,
+   "appMax": 32
+  },
+  "out": 0
+ },
+ {
+  "fn": "ftms.deviceValue",
+  "args": {
+   "min": 0,
+   "max": 20,
+   "step": 0.5,
+   "level": 2,
+   "appMax": 32
+  },
+  "out": 0.5
+ },
+ {
+  "fn": "ftms.deviceValue",
+  "args": {
+   "min": 0,
+   "max": 20,
+   "step": 0.5,
+   "level": 12,
+   "appMax": 32
+  },
+  "out": 7
+ },
+ {
+  "fn": "ftms.deviceValue",
+  "args": {
+   "min": 0,
+   "max": 20,
+   "step": 0.5,
+   "level": 16,
+   "appMax": 32
+  },
+  "out": 9.5
+ },
+ {
+  "fn": "ftms.deviceValue",
+  "args": {
+   "min": 0,
+   "max": 20,
+   "step": 0.5,
+   "level": 31,
+   "appMax": 32
+  },
+  "out": 19.5
+ },
+ {
+  "fn": "ftms.deviceValue",
+  "args": {
+   "min": 0,
+   "max": 20,
+   "step": 0.5,
+   "level": 32,
+   "appMax": 32
+  },
+  "out": 20
+ },
+ {
+  "fn": "ftms.deviceValue",
+  "args": {
+   "min": 1,
+   "max": 80,
+   "step": 1,
+   "level": 1,
+   "appMax": 32
+  },
+  "out": 1
+ },
+ {
+  "fn": "ftms.deviceValue",
+  "args": {
+   "min": 1,
+   "max": 80,
+   "step": 1,
+   "level": 2,
+   "appMax": 32
+  },
+  "out": 4
+ },
+ {
+  "fn": "ftms.deviceValue",
+  "args": {
+   "min": 1,
+   "max": 80,
+   "step": 1,
+   "level": 12,
+   "appMax": 32
+  },
+  "out": 29
+ },
+ {
+  "fn": "ftms.deviceValue",
+  "args": {
+   "min": 1,
+   "max": 80,
+   "step": 1,
+   "level": 16,
+   "appMax": 32
+  },
+  "out": 39
+ },
+ {
+  "fn": "ftms.deviceValue",
+  "args": {
+   "min": 1,
+   "max": 80,
+   "step": 1,
+   "level": 31,
+   "appMax": 32
+  },
+  "out": 77
+ },
+ {
+  "fn": "ftms.deviceValue",
+  "args": {
+   "min": 1,
+   "max": 80,
+   "step": 1,
+   "level": 32,
+   "appMax": 32
+  },
+  "out": 80
+ },
+ {
+  "fn": "ftms.deviceValue",
+  "args": {
+   "min": 0,
+   "max": 10,
+   "step": 0,
+   "level": 1,
+   "appMax": 32
+  },
+  "out": 0
+ },
+ {
+  "fn": "ftms.deviceValue",
+  "args": {
+   "min": 0,
+   "max": 10,
+   "step": 0,
+   "level": 2,
+   "appMax": 32
+  },
+  "out": 0.3225806451612903
+ },
+ {
+  "fn": "ftms.deviceValue",
+  "args": {
+   "min": 0,
+   "max": 10,
+   "step": 0,
+   "level": 12,
+   "appMax": 32
+  },
+  "out": 3.548387096774194
+ },
+ {
+  "fn": "ftms.deviceValue",
+  "args": {
+   "min": 0,
+   "max": 10,
+   "step": 0,
+   "level": 16,
+   "appMax": 32
+  },
+  "out": 4.838709677419355
+ },
+ {
+  "fn": "ftms.deviceValue",
+  "args": {
+   "min": 0,
+   "max": 10,
+   "step": 0,
+   "level": 31,
+   "appMax": 32
+  },
+  "out": 9.67741935483871
+ },
+ {
+  "fn": "ftms.deviceValue",
+  "args": {
+   "min": 0,
+   "max": 10,
+   "step": 0,
+   "level": 32,
+   "appMax": 32
+  },
+  "out": 10
+ },
+ {
+  "fn": "ftms.deviceValue",
+  "args": {
+   "min": 1,
+   "max": 24,
+   "step": 1,
+   "level": 1,
+   "appMax": 32
+  },
+  "out": 1
+ },
+ {
+  "fn": "ftms.deviceValue",
+  "args": {
+   "min": 1,
+   "max": 24,
+   "step": 1,
+   "level": 2,
+   "appMax": 32
+  },
+  "out": 2
+ },
+ {
+  "fn": "ftms.deviceValue",
+  "args": {
+   "min": 1,
+   "max": 24,
+   "step": 1,
+   "level": 12,
+   "appMax": 32
+  },
+  "out": 9
+ },
+ {
+  "fn": "ftms.deviceValue",
+  "args": {
+   "min": 1,
+   "max": 24,
+   "step": 1,
+   "level": 16,
+   "appMax": 32
+  },
+  "out": 12
+ },
+ {
+  "fn": "ftms.deviceValue",
+  "args": {
+   "min": 1,
+   "max": 24,
+   "step": 1,
+   "level": 31,
+   "appMax": 32
+  },
+  "out": 23
+ },
+ {
+  "fn": "ftms.deviceValue",
+  "args": {
+   "min": 1,
+   "max": 24,
+   "step": 1,
+   "level": 32,
+   "appMax": 32
+  },
+  "out": 24
+ },
+ {
+  "fn": "ftms.appLevel",
+  "args": {
+   "min": 1,
+   "max": 100,
+   "step": 1,
+   "value": 0,
+   "appMax": 32
+  },
+  "out": 1
+ },
+ {
+  "fn": "ftms.appLevel",
+  "args": {
+   "min": 1,
+   "max": 100,
+   "step": 1,
+   "value": 1,
+   "appMax": 32
+  },
+  "out": 1
+ },
+ {
+  "fn": "ftms.appLevel",
+  "args": {
+   "min": 1,
+   "max": 100,
+   "step": 1,
+   "value": 12,
+   "appMax": 32
+  },
+  "out": 4
+ },
+ {
+  "fn": "ftms.appLevel",
+  "args": {
+   "min": 1,
+   "max": 100,
+   "step": 1,
+   "value": 24,
+   "appMax": 32
+  },
+  "out": 8
+ },
+ {
+  "fn": "ftms.appLevel",
+  "args": {
+   "min": 1,
+   "max": 100,
+   "step": 1,
+   "value": 50,
+   "appMax": 32
+  },
+  "out": 16
+ },
+ {
+  "fn": "ftms.appLevel",
+  "args": {
+   "min": 1,
+   "max": 100,
+   "step": 1,
+   "value": 100,
+   "appMax": 32
+  },
+  "out": 32
+ },
+ {
+  "fn": "ftms.appLevel",
+  "args": {
+   "min": 1,
+   "max": 100,
+   "step": 1,
+   "value": 150,
+   "appMax": 32
+  },
+  "out": 32
+ },
+ {
+  "fn": "ftms.appLevel",
+  "args": {
+   "min": 1,
+   "max": 100,
+   "step": 1,
+   "value": 500,
+   "appMax": 32
+  },
+  "out": 16
+ },
+ {
+  "fn": "ftms.appLevel",
+  "args": {
+   "min": 1,
+   "max": 24,
+   "step": 1,
+   "value": 0,
+   "appMax": 32
+  },
+  "out": 1
+ },
+ {
+  "fn": "ftms.appLevel",
+  "args": {
+   "min": 1,
+   "max": 24,
+   "step": 1,
+   "value": 1,
+   "appMax": 32
+  },
+  "out": 1
+ },
+ {
+  "fn": "ftms.appLevel",
+  "args": {
+   "min": 1,
+   "max": 24,
+   "step": 1,
+   "value": 12,
+   "appMax": 32
+  },
+  "out": 16
+ },
+ {
+  "fn": "ftms.appLevel",
+  "args": {
+   "min": 1,
+   "max": 24,
+   "step": 1,
+   "value": 24,
+   "appMax": 32
+  },
+  "out": 32
+ },
+ {
+  "fn": "ftms.appLevel",
+  "args": {
+   "min": 1,
+   "max": 24,
+   "step": 1,
+   "value": 50,
+   "appMax": 32
+  },
+  "out": 6
+ },
+ {
+  "fn": "ftms.appLevel",
+  "args": {
+   "min": 1,
+   "max": 24,
+   "step": 1,
+   "value": 100,
+   "appMax": 32
+  },
+  "out": 13
+ },
+ {
+  "fn": "ftms.appLevel",
+  "args": {
+   "min": 1,
+   "max": 24,
+   "step": 1,
+   "value": 150,
+   "appMax": 32
+  },
+  "out": 20
+ },
+ {
+  "fn": "ftms.appLevel",
+  "args": {
+   "min": 1,
+   "max": 24,
+   "step": 1,
+   "value": 500,
+   "appMax": 32
+  },
+  "out": 32
+ },
+ {
+  "fn": "ftms.appLevel",
+  "args": {
+   "min": 5,
+   "max": 5,
+   "step": 1,
+   "value": 0,
+   "appMax": 32
+  },
+  "out": 1
+ },
+ {
+  "fn": "ftms.appLevel",
+  "args": {
+   "min": 5,
+   "max": 5,
+   "step": 1,
+   "value": 1,
+   "appMax": 32
+  },
+  "out": 1
+ },
+ {
+  "fn": "ftms.appLevel",
+  "args": {
+   "min": 5,
+   "max": 5,
+   "step": 1,
+   "value": 12,
+   "appMax": 32
+  },
+  "out": 1
+ },
+ {
+  "fn": "ftms.appLevel",
+  "args": {
+   "min": 5,
+   "max": 5,
+   "step": 1,
+   "value": 24,
+   "appMax": 32
+  },
+  "out": 1
+ },
+ {
+  "fn": "ftms.appLevel",
+  "args": {
+   "min": 5,
+   "max": 5,
+   "step": 1,
+   "value": 50,
+   "appMax": 32
+  },
+  "out": 1
+ },
+ {
+  "fn": "ftms.appLevel",
+  "args": {
+   "min": 5,
+   "max": 5,
+   "step": 1,
+   "value": 100,
+   "appMax": 32
+  },
+  "out": 1
+ },
+ {
+  "fn": "ftms.appLevel",
+  "args": {
+   "min": 5,
+   "max": 5,
+   "step": 1,
+   "value": 150,
+   "appMax": 32
+  },
+  "out": 1
+ },
+ {
+  "fn": "ftms.appLevel",
+  "args": {
+   "min": 5,
+   "max": 5,
+   "step": 1,
+   "value": 500,
+   "appMax": 32
+  },
+  "out": 1
+ },
+ {
+  "fn": "ftms.appLevel",
+  "args": {
+   "min": 0,
+   "max": 32,
+   "step": 1,
+   "value": 0,
+   "appMax": 32
+  },
+  "out": 1
+ },
+ {
+  "fn": "ftms.appLevel",
+  "args": {
+   "min": 0,
+   "max": 32,
+   "step": 1,
+   "value": 1,
+   "appMax": 32
+  },
+  "out": 2
+ },
+ {
+  "fn": "ftms.appLevel",
+  "args": {
+   "min": 0,
+   "max": 32,
+   "step": 1,
+   "value": 12,
+   "appMax": 32
+  },
+  "out": 13
+ },
+ {
+  "fn": "ftms.appLevel",
+  "args": {
+   "min": 0,
+   "max": 32,
+   "step": 1,
+   "value": 24,
+   "appMax": 32
+  },
+  "out": 24
+ },
+ {
+  "fn": "ftms.appLevel",
+  "args": {
+   "min": 0,
+   "max": 32,
+   "step": 1,
+   "value": 50,
+   "appMax": 32
+  },
+  "out": 6
+ },
+ {
+  "fn": "ftms.appLevel",
+  "args": {
+   "min": 0,
+   "max": 32,
+   "step": 1,
+   "value": 100,
+   "appMax": 32
+  },
+  "out": 11
+ },
+ {
+  "fn": "ftms.appLevel",
+  "args": {
+   "min": 0,
+   "max": 32,
+   "step": 1,
+   "value": 150,
+   "appMax": 32
+  },
+  "out": 16
+ },
+ {
+  "fn": "ftms.appLevel",
+  "args": {
+   "min": 0,
+   "max": 32,
+   "step": 1,
+   "value": 500,
+   "appMax": 32
+  },
+  "out": 32
+ },
+ {
+  "fn": "ftms.controlPoint",
+  "args": {
+   "hex": "800001"
+  },
+  "out": {
+   "opcode": 0,
+   "result": 1
+  }
+ },
+ {
+  "fn": "ftms.controlPoint",
+  "args": {
+   "hex": "800405"
+  },
+  "out": {
+   "opcode": 4,
+   "result": 5
+  }
+ },
+ {
+  "fn": "ftms.controlPoint",
+  "args": {
+   "hex": "810001"
+  },
+  "out": null
+ },
+ {
+  "fn": "ftms.controlPoint",
+  "args": {
+   "hex": "801102"
+  },
+  "out": {
+   "opcode": 17,
+   "result": 2
+  }
+ },
+ {
+  "fn": "ftms.controlPoint",
+  "args": {
+   "hex": "800009"
+  },
+  "out": null
+ },
+ {
+  "fn": "ftms.controlPoint",
+  "args": {
+   "hex": "8000"
+  },
+  "out": null
+ },
+ {
+  "fn": "ftms.cmd",
+  "args": {
+   "op": "setResistance",
+   "value": 12.4
+  },
+  "out": "040c"
+ },
+ {
+  "fn": "ftms.cmd",
+  "args": {
+   "op": "setResistance",
+   "value": 12.5
+  },
+  "out": "040d"
+ },
+ {
+  "fn": "ftms.cmd",
+  "args": {
+   "op": "setResistance",
+   "value": 0
+  },
+  "out": "0400"
+ },
+ {
+  "fn": "ftms.cmd",
+  "args": {
+   "op": "setResistance",
+   "value": 300
+  },
+  "out": "04ff"
+ },
+ {
+  "fn": "ftms.cmd",
+  "args": {
+   "op": "setResistance",
+   "value": -3
+  },
+  "out": "0400"
+ },
+ {
+  "fn": "ftms.cmd",
+  "args": {
+   "op": "setResistance16",
+   "value": 12.4
+  },
+  "out": "047c00"
+ },
+ {
+  "fn": "ftms.cmd",
+  "args": {
+   "op": "setResistance16",
+   "value": 1
+  },
+  "out": "040a00"
+ },
+ {
+  "fn": "ftms.cmd",
+  "args": {
+   "op": "setResistance16",
+   "value": 4000
+  },
+  "out": "04ff7f"
+ },
+ {
+  "fn": "ftms.cmd",
+  "args": {
+   "op": "setResistance16",
+   "value": -2.5
+  },
+  "out": "04e7ff"
+ },
+ {
+  "fn": "ftms.cmd",
+  "args": {
+   "op": "setTargetPower",
+   "value": 250
+  },
+  "out": "05fa00"
+ },
+ {
+  "fn": "ftms.cmd",
+  "args": {
+   "op": "setTargetPower",
+   "value": 0
+  },
+  "out": "050000"
+ },
+ {
+  "fn": "ftms.cmd",
+  "args": {
+   "op": "setTargetPower",
+   "value": -10
+  },
+  "out": "05f6ff"
+ },
+ {
+  "fn": "ftms.cmd",
+  "args": {
+   "op": "setTargetPower",
+   "value": 40000
+  },
+  "out": "05ff7f"
+ },
+ {
+  "fn": "ftms.cmd",
+  "args": {
+   "op": "simulation",
+   "value": 2.5
+  },
+  "out": "110000fa002833"
+ },
+ {
+  "fn": "ftms.cmd",
+  "args": {
+   "op": "simulation",
+   "value": -1
+  },
+  "out": "1100009cff2833"
+ },
+ {
+  "fn": "ftms.cmd",
+  "args": {
+   "op": "simulation",
+   "value": 0
+  },
+  "out": "11000000002833"
+ },
+ {
+  "fn": "ftms.cmd",
+  "args": {
+   "op": "simulation",
+   "value": 2.43
+  },
+  "out": "110000f3002833"
+ },
+ {
+  "fn": "ftms.cmd",
+  "args": {
+   "op": "simulation",
+   "value": 400
+  },
+  "out": "110000ff7f2833"
+ },
+ {
+  "fn": "ftms.cmd",
+  "args": {
+   "op": "simulation",
+   "value": -0.005
+  },
+  "out": "110000ffff2833"
+ },
+ {
+  "fn": "ftms.cmd",
+  "args": {
+   "op": "requestControl",
+   "value": 0
+  },
+  "out": "00"
+ },
+ {
+  "fn": "ftms.cmd",
+  "args": {
+   "op": "startOrResume",
+   "value": 0
+  },
+  "out": "07"
+ },
+ {
+  "fn": "ftms.cmd",
+  "args": {
+   "op": "stop",
+   "value": 0
+  },
+  "out": "0801"
+ },
+ {
+  "fn": "ftms.quirks",
+  "args": {
+   "name": ""
+  },
+  "out": {
+   "controlRetryDelay": 0,
+   "deviceRange": null,
+   "forcePowerTarget": false,
+   "forceResistanceLevel": false,
+   "levelScale": 1,
+   "minResistanceInterval": 0,
+   "readOnly": false,
+   "resendEveryTick": false,
+   "sendLevelTimes10": false,
+   "stopBeforeStart": false,
+   "twoByteResistance": false,
+   "wakeWithSimulation": false
+  }
+ },
+ {
+  "fn": "ftms.quirks",
+  "args": {
+   "name": "Domyos-Bike-1"
+  },
+  "out": {
+   "controlRetryDelay": 3,
+   "deviceRange": {
+    "max": 32,
+    "min": 1,
+    "step": 1
+   },
+   "forcePowerTarget": false,
+   "forceResistanceLevel": true,
+   "levelScale": 1,
+   "minResistanceInterval": 1.5,
+   "readOnly": false,
+   "resendEveryTick": false,
+   "sendLevelTimes10": false,
+   "stopBeforeStart": false,
+   "twoByteResistance": false,
+   "wakeWithSimulation": false
+  }
+ },
+ {
+  "fn": "ftms.quirks",
+  "args": {
+   "name": "RQ123"
+  },
+  "out": {
+   "controlRetryDelay": 0,
+   "deviceRange": {
+    "max": 80,
+    "min": 1,
+    "step": 1
+   },
+   "forcePowerTarget": true,
+   "forceResistanceLevel": true,
+   "levelScale": 2,
+   "minResistanceInterval": 0,
+   "readOnly": false,
+   "resendEveryTick": true,
+   "sendLevelTimes10": false,
+   "stopBeforeStart": false,
+   "twoByteResistance": false,
+   "wakeWithSimulation": true
+  }
+ },
+ {
+  "fn": "ftms.quirks",
+  "args": {
+   "name": "R-Q-12345"
+  },
+  "out": {
+   "controlRetryDelay": 0,
+   "deviceRange": {
+    "max": 80,
+    "min": 1,
+    "step": 1
+   },
+   "forcePowerTarget": true,
+   "forceResistanceLevel": true,
+   "levelScale": 2,
+   "minResistanceInterval": 0,
+   "readOnly": false,
+   "resendEveryTick": true,
+   "sendLevelTimes10": false,
+   "stopBeforeStart": false,
+   "twoByteResistance": false,
+   "wakeWithSimulation": true
+  }
+ },
+ {
+  "fn": "ftms.quirks",
+  "args": {
+   "name": "RQ1234"
+  },
+  "out": {
+   "controlRetryDelay": 0,
+   "deviceRange": null,
+   "forcePowerTarget": false,
+   "forceResistanceLevel": false,
+   "levelScale": 1,
+   "minResistanceInterval": 0,
+   "readOnly": false,
+   "resendEveryTick": false,
+   "sendLevelTimes10": false,
+   "stopBeforeStart": false,
+   "twoByteResistance": false,
+   "wakeWithSimulation": false
+  }
+ },
+ {
+  "fn": "ftms.quirks",
+  "args": {
+   "name": "TF-123"
+  },
+  "out": {
+   "controlRetryDelay": 0,
+   "deviceRange": null,
+   "forcePowerTarget": false,
+   "forceResistanceLevel": false,
+   "levelScale": 1,
+   "minResistanceInterval": 0,
+   "readOnly": true,
+   "resendEveryTick": false,
+   "sendLevelTimes10": false,
+   "stopBeforeStart": false,
+   "twoByteResistance": false,
+   "wakeWithSimulation": false
+  }
+ },
+ {
+  "fn": "ftms.quirks",
+  "args": {
+   "name": "TF-T12"
+  },
+  "out": {
+   "controlRetryDelay": 0,
+   "deviceRange": null,
+   "forcePowerTarget": false,
+   "forceResistanceLevel": false,
+   "levelScale": 1,
+   "minResistanceInterval": 0,
+   "readOnly": false,
+   "resendEveryTick": false,
+   "sendLevelTimes10": false,
+   "stopBeforeStart": false,
+   "twoByteResistance": false,
+   "wakeWithSimulation": false
+  }
+ },
+ {
+  "fn": "ftms.quirks",
+  "args": {
+   "name": "IC Bike 1"
+  },
+  "out": {
+   "controlRetryDelay": 0,
+   "deviceRange": null,
+   "forcePowerTarget": false,
+   "forceResistanceLevel": false,
+   "levelScale": 1,
+   "minResistanceInterval": 0,
+   "readOnly": true,
+   "resendEveryTick": false,
+   "sendLevelTimes10": false,
+   "stopBeforeStart": false,
+   "twoByteResistance": false,
+   "wakeWithSimulation": false
+  }
+ },
+ {
+  "fn": "ftms.quirks",
+  "args": {
+   "name": "C7-1234"
+  },
+  "out": {
+   "controlRetryDelay": 0,
+   "deviceRange": null,
+   "forcePowerTarget": false,
+   "forceResistanceLevel": false,
+   "levelScale": 1,
+   "minResistanceInterval": 0,
+   "readOnly": true,
+   "resendEveryTick": false,
+   "sendLevelTimes10": false,
+   "stopBeforeStart": false,
+   "twoByteResistance": false,
+   "wakeWithSimulation": false
+  }
+ },
+ {
+  "fn": "ftms.quirks",
+  "args": {
+   "name": "C7-12345678901234"
+  },
+  "out": {
+   "controlRetryDelay": 0,
+   "deviceRange": null,
+   "forcePowerTarget": false,
+   "forceResistanceLevel": false,
+   "levelScale": 1,
+   "minResistanceInterval": 0,
+   "readOnly": false,
+   "resendEveryTick": false,
+   "sendLevelTimes10": false,
+   "stopBeforeStart": false,
+   "twoByteResistance": false,
+   "wakeWithSimulation": false
+  }
+ },
+ {
+  "fn": "ftms.quirks",
+  "args": {
+   "name": "C9 abc"
+  },
+  "out": {
+   "controlRetryDelay": 0,
+   "deviceRange": null,
+   "forcePowerTarget": false,
+   "forceResistanceLevel": false,
+   "levelScale": 1,
+   "minResistanceInterval": 0,
+   "readOnly": true,
+   "resendEveryTick": false,
+   "sendLevelTimes10": false,
+   "stopBeforeStart": false,
+   "twoByteResistance": false,
+   "wakeWithSimulation": false
+  }
+ },
+ {
+  "fn": "ftms.quirks",
+  "args": {
+   "name": "JFBK5.0-x"
+  },
+  "out": {
+   "controlRetryDelay": 0,
+   "deviceRange": null,
+   "forcePowerTarget": false,
+   "forceResistanceLevel": true,
+   "levelScale": 1,
+   "minResistanceInterval": 0,
+   "readOnly": false,
+   "resendEveryTick": false,
+   "sendLevelTimes10": false,
+   "stopBeforeStart": false,
+   "twoByteResistance": true,
+   "wakeWithSimulation": false
+  }
+ },
+ {
+  "fn": "ftms.quirks",
+  "args": {
+   "name": "SL010-1"
+  },
+  "out": {
+   "controlRetryDelay": 0,
+   "deviceRange": {
+    "max": 25,
+    "min": 1,
+    "step": 1
+   },
+   "forcePowerTarget": false,
+   "forceResistanceLevel": true,
+   "levelScale": 1,
+   "minResistanceInterval": 0,
+   "readOnly": false,
+   "resendEveryTick": false,
+   "sendLevelTimes10": true,
+   "stopBeforeStart": false,
+   "twoByteResistance": false,
+   "wakeWithSimulation": false
+  }
+ },
+ {
+  "fn": "ftms.quirks",
+  "args": {
+   "name": "MRK-S36C-9"
+  },
+  "out": {
+   "controlRetryDelay": 0,
+   "deviceRange": {
+    "max": 25,
+    "min": 1,
+    "step": 1
+   },
+   "forcePowerTarget": false,
+   "forceResistanceLevel": true,
+   "levelScale": 1,
+   "minResistanceInterval": 0,
+   "readOnly": false,
+   "resendEveryTick": false,
+   "sendLevelTimes10": true,
+   "stopBeforeStart": false,
+   "twoByteResistance": false,
+   "wakeWithSimulation": false
+  }
+ },
+ {
+  "fn": "ftms.quirks",
+  "args": {
+   "name": "Suito"
+  },
+  "out": {
+   "controlRetryDelay": 0,
+   "deviceRange": {
+    "max": 16,
+    "min": 1,
+    "step": 1
+   },
+   "forcePowerTarget": false,
+   "forceResistanceLevel": false,
+   "levelScale": 1,
+   "minResistanceInterval": 0,
+   "readOnly": false,
+   "resendEveryTick": false,
+   "sendLevelTimes10": false,
+   "stopBeforeStart": false,
+   "twoByteResistance": false,
+   "wakeWithSimulation": false
+  }
+ },
+ {
+  "fn": "ftms.quirks",
+  "args": {
+   "name": "D500V2-x"
+  },
+  "out": {
+   "controlRetryDelay": 0,
+   "deviceRange": null,
+   "forcePowerTarget": false,
+   "forceResistanceLevel": false,
+   "levelScale": 1,
+   "minResistanceInterval": 0,
+   "readOnly": false,
+   "resendEveryTick": false,
+   "sendLevelTimes10": false,
+   "stopBeforeStart": true,
+   "twoByteResistance": false,
+   "wakeWithSimulation": false
+  }
+ },
+ {
+  "fn": "ftms.quirks",
+  "args": {
+   "name": "USDC-D700-3"
+  },
+  "out": {
+   "controlRetryDelay": 0,
+   "deviceRange": null,
+   "forcePowerTarget": false,
+   "forceResistanceLevel": true,
+   "levelScale": 1,
+   "minResistanceInterval": 0,
+   "readOnly": false,
+   "resendEveryTick": false,
+   "sendLevelTimes10": false,
+   "stopBeforeStart": true,
+   "twoByteResistance": true,
+   "wakeWithSimulation": false
+  }
+ },
+ {
+  "fn": "ftms.quirks",
+  "args": {
+   "name": "S18"
+  },
+  "out": {
+   "controlRetryDelay": 0,
+   "deviceRange": {
+    "max": 24,
+    "min": 1,
+    "step": 1
+   },
+   "forcePowerTarget": false,
+   "forceResistanceLevel": false,
+   "levelScale": 1,
+   "minResistanceInterval": 0,
+   "readOnly": false,
+   "resendEveryTick": false,
+   "sendLevelTimes10": false,
+   "stopBeforeStart": false,
+   "twoByteResistance": false,
+   "wakeWithSimulation": false
+  }
+ },
+ {
+  "fn": "ftms.quirks",
+  "args": {
+   "name": "ICSE"
+  },
+  "out": {
+   "controlRetryDelay": 0,
+   "deviceRange": {
+    "max": 32,
+    "min": 1,
+    "step": 1
+   },
+   "forcePowerTarget": false,
+   "forceResistanceLevel": false,
+   "levelScale": 1,
+   "minResistanceInterval": 0,
+   "readOnly": false,
+   "resendEveryTick": false,
+   "sendLevelTimes10": false,
+   "stopBeforeStart": false,
+   "twoByteResistance": false,
+   "wakeWithSimulation": false
+  }
+ },
+ {
+  "fn": "ftms.quirks",
+  "args": {
+   "name": "YPBM123456"
+  },
+  "out": {
+   "controlRetryDelay": 0,
+   "deviceRange": {
+    "max": 32,
+    "min": 1,
+    "step": 1
+   },
+   "forcePowerTarget": false,
+   "forceResistanceLevel": true,
+   "levelScale": 1,
+   "minResistanceInterval": 0,
+   "readOnly": false,
+   "resendEveryTick": false,
+   "sendLevelTimes10": false,
+   "stopBeforeStart": false,
+   "twoByteResistance": true,
+   "wakeWithSimulation": false
+  }
+ },
+ {
+  "fn": "ftms.quirks",
+  "args": {
+   "name": "YPBM12"
+  },
+  "out": {
+   "controlRetryDelay": 0,
+   "deviceRange": null,
+   "forcePowerTarget": false,
+   "forceResistanceLevel": false,
+   "levelScale": 1,
+   "minResistanceInterval": 0,
+   "readOnly": false,
+   "resendEveryTick": false,
+   "sendLevelTimes10": false,
+   "stopBeforeStart": false,
+   "twoByteResistance": true,
+   "wakeWithSimulation": false
+  }
+ },
+ {
+  "fn": "ftms.quirks",
+  "args": {
+   "name": "Magnus 1"
+  },
+  "out": {
+   "controlRetryDelay": 0,
+   "deviceRange": null,
+   "forcePowerTarget": false,
+   "forceResistanceLevel": true,
+   "levelScale": 1,
+   "minResistanceInterval": 0,
+   "readOnly": false,
+   "resendEveryTick": false,
+   "sendLevelTimes10": false,
+   "stopBeforeStart": false,
+   "twoByteResistance": false,
+   "wakeWithSimulation": false
+  }
+ },
+ {
+  "fn": "ftms.quirks",
+  "args": {
+   "name": "Echelon"
+  },
+  "out": {
+   "controlRetryDelay": 0,
+   "deviceRange": null,
+   "forcePowerTarget": false,
+   "forceResistanceLevel": false,
+   "levelScale": 1,
+   "minResistanceInterval": 0,
+   "readOnly": false,
+   "resendEveryTick": false,
+   "sendLevelTimes10": false,
+   "stopBeforeStart": false,
+   "twoByteResistance": false,
+   "wakeWithSimulation": false
+  }
+ },
+ {
+  "fn": "cps.power",
+  "args": {
+   "hex": "0000c800"
+  },
+  "out": {
+   "crank": null,
+   "power": 200,
+   "wheel": null
+  }
+ },
+ {
+  "fn": "cps.power",
+  "args": {
+   "hex": "2000fbffd204e110"
+  },
+  "out": {
+   "crank": {
+    "eventTime": 4321,
+    "revolutions": 1234
+   },
+   "power": -5,
+   "wheel": null
+  }
+ },
+ {
+  "fn": "cps.power",
+  "args": {
+   "hex": "35002c0132630001020304000807000004"
+  },
+  "out": {
+   "crank": {
+    "eventTime": 1024,
+    "revolutions": 7
+   },
+   "power": 300,
+   "wheel": {
+    "eventTime": 2048,
+    "revolutions": 67305985
+   }
+  }
+ },
+ {
+  "fn": "cps.power",
+  "args": {
+   "hex": "200064000102"
+  },
+  "out": null
+ },
+ {
+  "fn": "cps.power",
+  "args": {
+   "hex": "0000"
+  },
+  "out": null
+ },
+ {
+  "fn": "csc.measure",
+  "args": {
+   "hex": "0301000000f4010c00b80b"
+  },
+  "out": {
+   "crank": {
+    "eventTime": 3000,
+    "revolutions": 12
+   },
+   "wheel": {
+    "eventTime": 500,
+    "revolutions": 1
+   }
+  }
+ },
+ {
+  "fn": "csc.measure",
+  "args": {
+   "hex": "02ffff0100"
+  },
+  "out": {
+   "crank": {
+    "eventTime": 1,
+    "revolutions": 65535
+   },
+   "wheel": null
+  }
+ },
+ {
+  "fn": "csc.measure",
+  "args": {
+   "hex": "01050000000a00"
+  },
+  "out": {
+   "crank": null,
+   "wheel": {
+    "eventTime": 10,
+    "revolutions": 5
+   }
+  }
+ },
+ {
+  "fn": "csc.measure",
+  "args": {
+   "hex": "00"
+  },
+  "out": null
+ },
+ {
+  "fn": "csc.measure",
+  "args": {
+   "hex": ""
+  },
+  "out": null
+ },
+ {
+  "fn": "csc.measure",
+  "args": {
+   "hex": "0201"
+  },
+  "out": null
+ },
+ {
+  "fn": "cadence.track",
+  "args": {
+   "steps": [
+    {
+     "revolutions": 10,
+     "eventTime": 1000,
+     "tps": 1024,
+     "t": 0
+    },
+    {
+     "revolutions": 11,
+     "eventTime": 1700,
+     "tps": 1024,
+     "t": 0.7
+    },
+    {
+     "revolutions": 12,
+     "eventTime": 2400,
+     "tps": 1024,
+     "t": 1.4
+    },
+    {
+     "revolutions": 12,
+     "eventTime": 2400,
+     "tps": 1024,
+     "t": 2.5
+    },
+    {
+     "expire": true,
+     "t": 3.0
+    },
+    {
+     "expire": true,
+     "t": 3.5
+    },
+    {
+     "revolutions": 65535,
+     "eventTime": 65000,
+     "tps": 1024,
+     "t": 4
+    },
+    {
+     "revolutions": 1,
+     "eventTime": 1000,
+     "tps": 1024,
+     "t": 4.8
+    },
+    {
+     "revolutions": 3,
+     "eventTime": 3048,
+     "tps": 2048,
+     "t": 5.8
+    }
+   ]
+  },
+  "out": [
+   0,
+   88,
+   88,
+   88,
+   88,
+   0,
+   64309,
+   80,
+   120
+  ]
+ }
+]

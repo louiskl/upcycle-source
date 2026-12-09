@@ -8,6 +8,7 @@ import UniformTypeIdentifiers
 /// opens), the rider picks a training, then starts. Works without MyWhoosh as a plain gym
 /// bike: free ride (optionally timed), preset programs or random intervals.
 struct ConnectView: View {
+    @AppStorage("homeEquipment") private var homeKind: Equipment = .bike
     enum Mode: CaseIterable {
         case free, presets, random
         var title: LocalizedStringKey {
@@ -74,7 +75,7 @@ struct ConnectView: View {
 
             if isWide {
                 HStack(alignment: .top, spacing: 28) {
-                    ScrollView { VStack(spacing: 18) { header; ProgressStrip(store: store); orbs; startButton } }
+                    ScrollView { VStack(spacing: 18) { header; ProgressStrip(store: store, onStartPlan: startPlanned); orbs; startButton } }
                         .frame(maxWidth: 460)
                     ScrollView { trainingPicker.padding(.top, horizontalSizeClass == .regular ? 24 : 0) }
                         .frame(maxWidth: 620)
@@ -84,7 +85,7 @@ struct ConnectView: View {
             } else {
                 ScrollView {
                     VStack(spacing: 24) {
-                        VStack(spacing: 24) { header; ProgressStrip(store: store); orbs; trainingPicker }
+                        VStack(spacing: 24) { header; ProgressStrip(store: store, onStartPlan: startPlanned); orbs; trainingPicker }
                             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { mainHeight = $0 }
                         if !startPinned { startButton }
                     }
@@ -112,7 +113,7 @@ struct ConnectView: View {
         }
         .preferredColorScheme(.dark)
         .sheet(isPresented: $showPulse) { InfoSheet { PulseView(heart: heart, watch: watch) } }
-        .sheet(isPresented: $showBridgeInfo) { InfoSheet { BridgeInfoView(ftms: ftms, store: store) } }
+        .sheet(isPresented: $showBridgeInfo) { InfoSheet { BridgeInfoView(ftms: ftms, store: store, kind: kind) } }
         .sheet(isPresented: $showDiagnostics) { DiagnosticsView(bike: bike, ftms: ftms, heart: heart, watch: watch) }
         #if DEBUG
         // App Store preview video (Tools/store-art/record-preview.sh): start the ride by itself.
@@ -151,7 +152,7 @@ struct ConnectView: View {
     private var header: some View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(bike.isConnected ? greeting : (bike.candidates.isEmpty ? "Bike wird gesucht…" : "Bike wählen") as LocalizedStringKey)
+                Text(bike.isConnected ? greeting : (bike.candidates.isEmpty ? "Gerät wird gesucht…" : "Gerät wählen") as LocalizedStringKey)
                     .font(.system(size: 32, weight: .bold))
                     .foregroundStyle(.white)
                     .contentTransition(.opacity)
@@ -189,20 +190,23 @@ struct ConnectView: View {
 
     private var orbRow: some View {
         HStack(alignment: .top) {
-            // Tap → pick the bike (and diagnostics, from inside the picker).
+            // Tap → pick the machine (and diagnostics, from inside the picker).
             Button { showPicker = true } label: {
-                ConnectionOrb(icon: bike.showsDemoLook ? "sparkles" : "figure.indoor.cycle", title: bike.showsDemoLook ? "Demo" : "Bike",
+                ConnectionOrb(icon: bike.showsDemoLook ? "sparkles" : kind.icon,
+                              title: bike.showsDemoLook ? "Demo" : LocalizedStringKey(kind.title),
                               subtitle: "",
                               state: bike.isConnected ? .good : (bike.candidates.isEmpty ? .waiting : .ready),
                               value: !bike.isConnected && !bike.candidates.isEmpty ? "\(bike.candidates.count)" : nil)
             }
             .buttonStyle(.plain)
-            .accessibilityHint("Bike wählen")
+            .accessibilityHint("Gerät wählen")
             Button { showPulse = true } label: { heartOrb }
                 .buttonStyle(.plain)
                 .accessibilityHint("Pulsquelle wählen")
+            // The bridge is a bike trainer, a treadmill (+ running sensor) or a rower: name the app it talks to.
             Button { showBridgeInfo = true } label: {
-                ConnectionOrb(icon: "antenna.radiowaves.left.and.right", title: "Rad-App",
+                ConnectionOrb(icon: "antenna.radiowaves.left.and.right",
+                              title: kind.appTitle,
                               subtitle: "",
                               // Optional: only lit once there's a bike whose data it could pass on,
                               // so a first-time user's eye goes to the bike circle first.
@@ -212,6 +216,9 @@ struct ConnectView: View {
             .accessibilityHint("Erklärung: Rad-Apps verbinden")
         }
     }
+
+    /// The connected machine, else the one picked in the onboarding.
+    private var kind: Equipment { bike.isConnected ? bike.equipment : homeKind }
 
     /// Live heart rate right in the orb - from the strap or the watch's warm-up measurement.
     @ViewBuilder private var heartOrb: some View {
@@ -271,7 +278,7 @@ struct ConnectView: View {
     private var freeOptions: some View {
         VStack(alignment: .leading, spacing: 12) {
             DurationScrubber(values: [0, 10, 15, 20, 30, 45, 60, 75, 90, 120], value: $freeMinutes)
-            Label(freeMinutes == 0 ? "Ohne Zeitlimit – fahr, so lange du willst, und beende selbst."
+            Label(freeMinutes == 0 ? "Ohne Zeitlimit – so lange du willst, du beendest selbst."
                                    : "Endet nach \(freeMinutes) Minuten. Ganz links = ohne Zeitlimit.",
                   glyph: freeMinutes == 0 ? "infinity" : "timer", size: 18)
                 .font(.subheadline).foregroundStyle(Theme.dim)
@@ -315,7 +322,7 @@ struct ConnectView: View {
                             }
                         }
                 }
-                ForEach(TrainingProgram.presets) { p in
+                ForEach(TrainingProgram.presets(for: bike.equipment)) { p in
                     ProgramCard(program: p, selected: program?.id == p.id, locked: store.requiresPro(p), height: cardHeight)
                         .containerRelativeFrame(.horizontal) { w, _ in w * 0.78 }
                         .onTapGesture { withAnimation(.spring) { program = p } }
@@ -372,7 +379,7 @@ struct ConnectView: View {
                     Text("Selbst bauen oder .zwo laden").font(.footnote).foregroundStyle(Theme.dim).lineLimit(1)
                 }
                 Spacer()
-                if !store.isPro { Image(systemName: "lock.fill").font(.footnote).foregroundStyle(Theme.dim) }
+                if !store.isPro { Text(verbatim: "PRO").font(Theme.label(11)).tracking(1).foregroundStyle(Theme.accent).padding(.horizontal, 7).padding(.vertical, 3).overlay(Capsule().strokeBorder(Theme.accent.opacity(0.7), lineWidth: 1)) }
                 Image(systemName: "chevron.right").font(.footnote.bold()).foregroundStyle(Theme.dim)
             }
             .padding(14)
@@ -447,8 +454,8 @@ struct ConnectView: View {
         withAnimation(.snappy) {
             switch mode {
             case .free: program = freeMinutes == 0 ? nil : .freeRide(minutes: freeMinutes)
-            case .presets: if !(program.map { p in TrainingProgram.presets.contains(p) || custom.all.contains(p) } ?? false) {
-                program = TrainingProgram.presets.first
+            case .presets: if !(program.map { p in TrainingProgram.presets(for: bike.equipment).contains(p) || custom.all.contains(p) } ?? false) {
+                program = TrainingProgram.presets(for: bike.equipment).first
             }
             case .random: program = .random(minutes: randomMinutes, intensity: randomIntensity)
             }
@@ -456,6 +463,13 @@ struct ConnectView: View {
     }
 
     // MARK: - Start
+
+    /// A training plan session: select it like a picked program and start.
+    private func startPlanned(_ p: TrainingProgram) {
+        mode = .presets
+        program = p
+        startTapped()
+    }
 
     private func startTapped() {
         if !bike.isConnected { showPicker = true }
@@ -474,7 +488,7 @@ struct ConnectView: View {
 
     private var startPill: some View {
         Button(action: startTapped) {
-            Label(bike.isConnected ? "START" : "Bike wählen", glyph: bike.isConnected ? "play.fill" : "figure.indoor.cycle", size: 18)
+            Label(bike.isConnected ? "START" : "Gerät wählen", glyph: bike.isConnected ? "play.fill" : kind.icon, size: 18)
                 .font(Theme.label(17)).tracking(1.5)
                 .foregroundStyle(.black)
                 .frame(maxWidth: .infinity).frame(height: 56)
@@ -505,7 +519,7 @@ struct ConnectView: View {
             .animation(.spring, value: bike.isConnected)
             if !bike.isConnected {
                 // The dimmed button looks disabled; say what a tap does (bike list + demo).
-                Text("Antippen: Bike wählen oder ohne Bike ausprobieren")
+                Text("Antippen: Gerät wählen oder ohne Gerät ausprobieren")
                     .font(.footnote).foregroundStyle(Theme.dim)
                     .multilineTextAlignment(.center)
                     .transition(.opacity)
@@ -617,7 +631,8 @@ struct ProgramCard: View {
                     .background(.white.opacity(0.12), in: Capsule())
                 Spacer()
                 if locked {
-                    Image(systemName: "lock.fill").font(.footnote).foregroundStyle(Theme.dim)
+                    Text(verbatim: "PRO").font(Theme.label(11)).tracking(1).foregroundStyle(Theme.accent).padding(.horizontal, 7).padding(.vertical, 3).overlay(Capsule().strokeBorder(Theme.accent.opacity(0.7), lineWidth: 1))
+                        .accessibilityLabel("Pro")
                 }
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle")
                     .font(.title2)

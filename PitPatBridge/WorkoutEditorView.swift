@@ -72,7 +72,7 @@ struct WorkoutEditorView: View {
                     HStack(spacing: 10) {
                         quickAdd("Hart", EditableStep(name: String(localized: "Hart"), seconds: 60, kind: .resistance, value: 6), Theme.zones[5])
                         quickAdd("Locker", EditableStep(name: String(localized: "Locker"), seconds: 120, kind: .resistance, value: -2), Theme.zones[1])
-                        quickAdd("ERG", EditableStep(name: String(localized: "Schwelle"), seconds: 300, kind: .ftp, value: 95), Theme.accent)
+                        quickAdd("Auto-Watt", EditableStep(name: String(localized: "Schwelle"), seconds: 300, kind: .ftp, value: 95), Theme.accent)
                         quickAdd("Frei", EditableStep(name: String(localized: "Frei"), seconds: 300, kind: .free, value: 0), .white)
                     }
                     .buttonStyle(.plain)
@@ -215,7 +215,7 @@ struct EditableStep: Identifiable, Hashable {
     var summary: String {
         switch kind {
         case .resistance: return value == 0 ? String(localized: "Widerstand flach") : String(localized: "Widerstand \(value > 0 ? "+" : "")\(value)")
-        case .ftp: return String(localized: "ERG \(value) % FTP")
+        case .ftp: return String(localized: "Auto-Watt \(value) %")
         case .free: return String(localized: "Frei")
         }
     }

@@ -5,7 +5,7 @@ import Foundation
 
 /// One medal. Ids match `Tools/badges/badges.json` and the assets `Badges/badge-<id>`.
 struct Achievement: Identifiable, Hashable, Sendable {
-    enum Kind: Sendable { case rides, km, hours, nonstop, earlyBird, nightOwl, firstProgram, allPrograms, ftp, bridge, watch, streak, winter }
+    enum Kind: Sendable { case rides, km, hours, nonstop, earlyBird, nightOwl, firstProgram, allPrograms, ftp, bridge, watch, streak, winter, runs, runKm, rows, rowKm }
     enum Tier: Sendable { case bronze, silver, gold, lime }
     let id: String
     let kind: Kind
@@ -48,7 +48,22 @@ enum Achievements {
         .init(id: "streak-4", kind: .streak, target: 4, tier: .silver),
         .init(id: "streak-8", kind: .streak, target: 8, tier: .gold),
         .init(id: "winter-2026", kind: .winter, target: Double(winterRides), tier: .lime),
+        .init(id: "first-run", kind: .runs, target: 1, tier: .bronze),
+        .init(id: "run-km-10", kind: .runKm, target: 10, tier: .silver),
+        .init(id: "run-km-100", kind: .runKm, target: 100, tier: .gold),
+        .init(id: "first-row", kind: .rows, target: 1, tier: .bronze),
+        .init(id: "row-km-10", kind: .rowKm, target: 10, tier: .silver),
+        .init(id: "row-km-100", kind: .rowKm, target: 100, tier: .gold),
     ]
+
+    /// Treadmill and rower medals: shown only once that machine was used.
+    static func visible(_ a: Achievement, _ s: Stats) -> Bool {
+        switch a.kind {
+        case .runs, .runKm: s.runs > 0
+        case .rows, .rowKm: s.rows > 0
+        default: true
+        }
+    }
 
     /// `TrainingProgram.presets` ids (kept here so widgets can use this file; a test keeps them in sync).
     static let presetIds: Set<String> = ["first-ride", "intervals", "pyramid", "tabata", "hills", "sweetspot", "sprints",
@@ -84,6 +99,7 @@ enum Achievements {
         var ftp = false, bridge = false, watch = false
         var bestStreak = 0, currentStreak = 0
         var winterRides = 0
+        var runs = 0, runKm = 0.0, rows = 0, rowKm = 0.0
     }
 
     struct Result: Sendable {
@@ -110,6 +126,10 @@ enum Achievements {
         case .watch: s.watch ? 1 : 0
         case .streak: Double(s.bestStreak)
         case .winter: Double(s.winterRides)
+        case .runs: Double(s.runs)
+        case .runKm: s.runKm
+        case .rows: Double(s.rows)
+        case .rowKm: s.rowKm
         }
         return (v, a.target)
     }
@@ -154,6 +174,11 @@ enum Achievements {
             if (ride.bridgeSeconds ?? 0) >= 60 { s.bridge = true }
             if ride.watchHeartRate == true { s.watch = true }
             if winter.contains(ride.date), ride.duration >= 300 { s.winterRides += 1 }
+            switch ride.kind {
+            case .treadmill: s.runs += 1; s.runKm += ride.distanceKm
+            case .rower: s.rows += 1; s.rowKm += ride.distanceKm
+            default: break
+            }
             // Streak: consecutive weeks (ending with this ride's week) that reached the goal.
             let week = cal.dateInterval(of: .weekOfYear, for: ride.date)!.start
             weeks[week, default: 0] += 1

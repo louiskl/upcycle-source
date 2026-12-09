@@ -20,7 +20,21 @@ struct RideActivityAttributes: ActivityAttributes {
         var stepName: String?
         /// End of the current step, for a live countdown without per-second updates.
         var stepEnds: Date?
+        /// Machine kind (nil = bike, older states) and the treadmill hill in %.
+        var equipment: String? = nil
+        var incline: Double? = nil
     }
 
     var name: String
+}
+
+extension RideActivityAttributes.ContentState {
+    var kind: Equipment { equipment.flatMap(Equipment.init(rawValue:)) ?? .bike }
+    /// The main number: watts, on a treadmill the speed.
+    var mainValue: String { kind == .treadmill ? Units.speedText(speedKmh) : "\(watts)" }
+    var mainUnit: String { kind == .treadmill ? Units.speedUnit : "W" }
+    /// The level slot: the hill on a treadmill, the resistance level elsewhere.
+    var levelText: String {
+        kind == .treadmill ? "\((incline ?? 0).formatted(.number.precision(.fractionLength(1)))) %" : String(localized: "Stufe \(resistance)")
+    }
 }

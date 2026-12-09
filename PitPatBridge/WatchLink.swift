@@ -37,7 +37,7 @@ final class WatchLink: NSObject, ObservableObject {
     var isBikeConnected: () -> Bool = { false }
 
     private let healthStore = HKHealthStore()
-    /// The watch ran its workout during this ride, so it saves the ride to Health itself.
+    /// The watch measured heart rate during this ride (its samples are already in Health).
     private var watchRecordedRide = false
     private var desired = Desired.idle
     /// When `desired` was last set. Never at launch: a ride started on the watch alone must
@@ -95,12 +95,15 @@ final class WatchLink: NSObject, ObservableObject {
               WCSession.default.isPaired, WCSession.default.isWatchAppInstalled else { return }
         lastStartAttempt = Date()
         let config = HKWorkoutConfiguration()
-        config.activityType = .cycling
+        config.activityType = equipment().activityType
         config.locationType = .indoor
         healthStore.startWatchApp(with: config) { _, error in
             if let error { print("[Watch] startWatchApp failed: \(error)") }
         }
     }
+
+    /// The machine in use: the watch workout's sport, its labels, and where the ride lands in Health.
+    var equipment: () -> Equipment = { .bike }
 
     func startWorkout() {
         watchRecordedRide = false
@@ -114,7 +117,8 @@ final class WatchLink: NSObject, ObservableObject {
     private func setDesired(_ value: Desired) {
         desired = value
         desiredAt = Date()
-        let payload: [String: Any] = ["desired": value.rawValue, "at": desiredAt.timeIntervalSince1970]
+        let payload: [String: Any] = ["desired": value.rawValue, "at": desiredAt.timeIntervalSince1970,
+                                      "equipment": equipment().rawValue]
             .merging(HeartZones.message) { a, _ in a }
         try? WCSession.default.updateApplicationContext(payload)
         send(payload)
@@ -132,7 +136,6 @@ final class WatchLink: NSObject, ObservableObject {
         healthStore.requestAuthorization(toShare: HealthAccess.share, read: HealthAccess.read) { [weak self] _, _ in
             DispatchQueue.main.async {
                 self?.refreshAgeMaxHeartRate()
-                self?.openWatchApp()
                 done()
             }
         }
@@ -145,32 +148,30 @@ final class WatchLink: NSObject, ObservableObject {
         if let max = HealthAccess.ageMaxHeartRate(healthStore) { HeartZones.defaults.set(max, forKey: HeartZones.ageMaxKey) }
     }
 
-    /// Without a watch workout, the iPhone saves the ride to Apple Health itself: an indoor
-    /// cycling workout with active calories and distance (no double entry when the watch ran).
+    /// The iPhone saves every ride to Apple Health: exactly from START to the end, pauses marked,
+    /// with calories, distance, power, cadence, speed and heart rate. The watch only measures
+    /// (its own workout is discarded), so time spent in the app before START never counts.
     func saveToHealth(_ ride: Ride) {
-        guard !watchRecordedRide, HKHealthStore.isHealthDataAvailable(),
+        guard HKHealthStore.isHealthDataAvailable(),
               healthStore.authorizationStatus(for: HKQuantityType.workoutType()) == .sharingAuthorized else { return }
-        let start = ride.date
-        let end = start.addingTimeInterval(Double(ride.samples.last?.t ?? ride.duration))
+        let plan = Self.healthPlan(for: ride)
         let config = HKWorkoutConfiguration()
-        config.activityType = .cycling
+        config.activityType = ride.kind.activityType
         config.locationType = .indoor
         let builder = HKWorkoutBuilder(healthStore: healthStore, configuration: config, device: .local())
-        var samples: [HKSample] = []
-        if ride.kcal > 0, healthStore.authorizationStatus(for: HKQuantityType(.activeEnergyBurned)) == .sharingAuthorized {
-            samples.append(HKQuantitySample(type: HKQuantityType(.activeEnergyBurned),
-                                            quantity: HKQuantity(unit: .kilocalorie(), doubleValue: ride.kcal), start: start, end: end))
-        }
-        if ride.distanceKm > 0, healthStore.authorizationStatus(for: HKQuantityType(.distanceCycling)) == .sharingAuthorized {
-            samples.append(HKQuantitySample(type: HKQuantityType(.distanceCycling),
-                                            quantity: HKQuantity(unit: .meterUnit(with: .kilo), doubleValue: ride.distanceKm), start: start, end: end))
+        // Heart rate measured by the watch is already in Health (the watch's own samples).
+        let skip: Set<HKQuantityType> = watchRecordedRide ? [HKQuantityType(.heartRate)] : []
+        let samples = plan.samples.filter {
+            let type = $0.quantityType
+            return !skip.contains(type) && healthStore.authorizationStatus(for: type) == .sharingAuthorized
         }
         Task {
             do {
-                try await builder.beginCollection(at: start)
+                try await builder.beginCollection(at: plan.start)
                 if !samples.isEmpty { try await builder.addSamples(samples) }
+                if !plan.events.isEmpty { try await builder.addWorkoutEvents(plan.events) }
                 try await builder.addMetadata([HKMetadataKeyIndoorWorkout: true])
-                try await builder.endCollection(at: end)
+                try await builder.endCollection(at: plan.end)
                 _ = try await builder.finishWorkout()
             } catch {
                 print("[Health] save failed: \(error)")
@@ -178,11 +179,67 @@ final class WatchLink: NSObject, ObservableObject {
         }
     }
 
+    struct HealthPlan {
+        let start: Date
+        let end: Date
+        let samples: [HKQuantitySample]
+        let events: [HKWorkoutEvent]
+    }
+
+    /// What goes into Health for a ride. Samples every 5 s (heart rate, and power, cadence, speed
+    /// where Health has them for the machine); a gap of more than 5 s in the ride's seconds is a pause.
+    static func healthPlan(for ride: Ride) -> HealthPlan {
+        let kind = ride.kind
+        let start = ride.date
+        let end = start.addingTimeInterval(Double(ride.samples.last?.t ?? ride.duration))
+        var samples: [HKQuantitySample] = []
+        func add(_ type: HKQuantityType?, _ unit: HKUnit, _ value: Double, _ from: Date, _ to: Date) {
+            guard let type else { return }
+            samples.append(HKQuantitySample(type: type, quantity: HKQuantity(unit: unit, doubleValue: value), start: from, end: to))
+        }
+        // Calories and distance in 5 s pieces of riding time: one sample over the whole ride
+        // would be cut by Health in proportion to the pauses (3.59 km showed as 3.04).
+        let speedSum = ride.samples.reduce(0) { $0 + $1.speed }
+        var piece: [Ride.Sample] = []
+        func flush() {
+            guard let first = piece.first, let lastS = piece.last else { return }
+            let from = start.addingTimeInterval(Double(first.t - 1)), to = start.addingTimeInterval(Double(lastS.t))
+            let kcal = Double(piece.reduce(0) { $0 + $1.watts }) / 1000
+            let share = speedSum > 0 ? piece.reduce(0) { $0 + $1.speed } / speedSum : Double(piece.count) / Double(ride.samples.count)
+            if kcal > 0 { add(HKQuantityType(.activeEnergyBurned), .kilocalorie(), kcal, from, to) }
+            if ride.distanceKm * share > 0 { add(kind.distanceType, .meterUnit(with: .kilo), ride.distanceKm * share, from, to) }
+            piece = []
+        }
+        for s in ride.samples {
+            if let lastS = piece.last, s.t - lastS.t > 1 || piece.count == 5 { flush() }
+            piece.append(s)
+        }
+        flush()
+        let perMinute = HKUnit.count().unitDivided(by: .minute())
+        var events: [HKWorkoutEvent] = []
+        var last: Int?
+        for s in ride.samples {
+            let at = start.addingTimeInterval(Double(s.t))
+            if let last, s.t - last > 5 {
+                events.append(HKWorkoutEvent(type: .pause, dateInterval: DateInterval(start: start.addingTimeInterval(Double(last)), duration: 0), metadata: nil))
+                // Sample t covers the second (t-1, t]: riding starts again one second before it.
+                events.append(HKWorkoutEvent(type: .resume, dateInterval: DateInterval(start: at.addingTimeInterval(-1), duration: 0), metadata: nil))
+            }
+            last = s.t
+            guard s.t % 5 == 0 else { continue }
+            if s.heartRate > 0 { add(HKQuantityType(.heartRate), perMinute, Double(s.heartRate), at, at) }
+            add(kind.powerType, .watt(), Double(s.watts), at, at)
+            if kind == .bike { add(HKQuantityType(.cyclingCadence), perMinute, Double(s.cadence), at, at) }
+            add(kind.speedType, .meter().unitDivided(by: .second()), s.speed / 3.6, at, at)
+        }
+        return HealthPlan(start: start, end: end, samples: samples, events: events)
+    }
+
     /// Forwards bike telemetry (and the current program step) to the watch.
-    func sendBikeData(cadence: Int, watts: Int, speedKmh: Double, distanceKm: Double, resistance: Int,
+    func sendBikeData(cadence: Int, watts: Int, speedKmh: Double, distanceKm: Double, resistance: Int, incline: Double = 0,
                       step: String?, stepName: String?) {
-        var message: [String: Any] = ["cadence": cadence, "watts": watts, "speed": speedKmh,
-                                      "distance": distanceKm, "resistance": resistance, "bikeConnected": true,
+        var message: [String: Any] = ["cadence": cadence, "watts": watts, "speed": speedKmh, "equipment": equipment().rawValue,
+                                      "distance": distanceKm, "resistance": resistance, "incline": incline, "bikeConnected": true,
                                       "units": Units.imperial ? Units.Choice.imperial.rawValue : Units.Choice.metric.rawValue,
                                       "zones": HeartZones.limits]
         if let step { message["step"] = step }
@@ -223,7 +280,6 @@ extension WatchLink: WCSessionDelegate {
             self.isPaired = session.isPaired && session.isWatchAppInstalled
             self.isReachable = session.isReachable
             self.handleWatchState(session.receivedApplicationContext, canAct: false)
-            if state == .activated { self.openWatchApp() }
         }
     }
 

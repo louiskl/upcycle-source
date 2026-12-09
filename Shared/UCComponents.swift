@@ -69,7 +69,7 @@ struct UCMetricTile: View {
 struct UCProgressRing: View {
     let progress: Double          // 0...1
     let value: String             // "3/4"
-    let label: LocalizedStringKey // "FAHRTEN"
+    let label: LocalizedStringKey // "TRAININGS"
     var size: CGFloat = 168
 
     var body: some View {
@@ -101,6 +101,7 @@ struct UCBannerItem: Equatable, Identifiable {
     let title: String
     var subtitle: String = ""
     var trailing: String = ""
+    var seconds = 2.5              // how long it stays
 }
 
 struct UCBanner: View {
@@ -141,7 +142,7 @@ extension View {
                     .fixedSize(horizontal: false, vertical: true)   // may grow taller than the view it's attached to
                     .transition(.move(edge: .top).combined(with: .opacity))
                     .task(id: value.id) {
-                        try? await Task.sleep(for: .seconds(2.5))
+                        try? await Task.sleep(for: .seconds(value.seconds))
                         withAnimation(.smooth) { item.wrappedValue = nil }
                     }
             }
@@ -195,7 +196,7 @@ struct UCActivityCalendar: View {
 
     private func level(_ m: Int) -> Color {
         switch m {
-        case 0: UC.surface
+        case 0: UC.surfaceRaised   // on a `surface` card: empty days still visible
         case ..<20: UC.lime.opacity(0.2)
         case ..<40: UC.lime.opacity(0.4)
         case ..<60: UC.lime.opacity(0.67)

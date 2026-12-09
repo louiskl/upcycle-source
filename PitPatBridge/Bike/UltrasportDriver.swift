@@ -3,6 +3,7 @@
 
 import CoreBluetooth
 import Foundation
+import UpcycleCore
 
 /// Ultrasport X-Bike: real power, read-only. Cadence byte 10 is unconfirmed (QZ leaves it
 /// commented out). Spec: docs/protocols/ultrasport.md.
@@ -27,8 +28,6 @@ final class UltrasportDriver: SerialBikeDriver, BikeDriver {
 
     /// 18 bytes: power BE (5-6), cadence (10, unconfirmed).
     static func parse(_ data: Data) -> BikeReading? {
-        guard data.count == 18 else { return nil }
-        let cadence = data.byte(10)
-        return BikeReading(cadence: cadence, watts: cadence == 0 ? 0 : data.u16be(5), speedKmh: nil, level: nil, distanceKm: nil)
+        BikeReading(Ultrasport.shared.parse(d: data.kotlin))   // Kotlin core
     }
 }

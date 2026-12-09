@@ -28,7 +28,7 @@ struct PulseView: View {
             } header: {
                 Text("Apple Watch")
             } footer: {
-                Text("Watch tragen und entsperren. Zum Start öffnet sich die Watch-App von selbst und die Fahrt landet mit Kalorien und Puls in Apple Health.")
+                Text("Watch tragen und entsperren. Zum Start öffnet sich die Watch-App von selbst und das Training landet mit Kalorien und Puls in Apple Health.")
             }
 
             Section {
@@ -79,17 +79,79 @@ private struct SourceRow: View {
     }
 }
 
-/// "Rad-App": what the bridge does, that it's optional, and how to pair it.
+extension Equipment {
+    /// The kind of app the bridge talks to.
+    var appTitle: LocalizedStringKey { self == .treadmill ? "Lauf-App" : self == .rower ? "Ruder-App" : "Rad-App" }
+    var bridgeTitle: LocalizedStringKey { self == .treadmill ? "Lauf-App-Brücke" : self == .rower ? "Ruder-App-Brücke" : "Rad-App-Brücke" }
+    var appNoLimit: LocalizedStringKey {
+        self == .treadmill ? "Deine Lauf-App.\nOhne Zeitlimit." : self == .rower ? "Deine Ruder-App.\nOhne Zeitlimit." : "Deine Rad-App.\nOhne Zeitlimit."
+    }
+    var appPaused: LocalizedStringKey { self == .treadmill ? "Lauf-App pausiert" : self == .rower ? "Ruder-App pausiert" : "Rad-App pausiert" }
+    var appUnlock: LocalizedStringKey { self == .treadmill ? "Lauf-App freischalten" : self == .rower ? "Ruder-App freischalten" : "Rad-App freischalten" }
+    func appFreeLeft(_ time: String) -> LocalizedStringKey {
+        self == .treadmill ? "Lauf-App: noch \(time) gratis" : self == .rower ? "Ruder-App: noch \(time) gratis" : "Rad-App: noch \(time) gratis"
+    }
+    func appRan(_ minutes: Int, of total: Int) -> LocalizedStringKey {
+        self == .treadmill ? "Deine Lauf-App lief \(minutes) von \(total) Minuten."
+            : self == .rower ? "Deine Ruder-App lief \(minutes) von \(total) Minuten." : "Deine Rad-App lief \(minutes) von \(total) Minuten."
+    }
+}
+
+/// "Rad-App" / "Lauf-App" / "Ruder-App": what the bridge does for this machine, that it's optional, and how to pair it.
 struct BridgeInfoView: View {
     @ObservedObject var ftms: FTMSPeripheralManager
     @ObservedObject var store: ProStore
+    var kind = Equipment.bike
 
-    private let steps: [LocalizedStringKey] = [
-        "Upcycle offen lassen, Bike verbunden.",
-        "Rad-App öffnen, z. B. auf iPad, Mac oder Apple TV.",
-        "In der App nach einem Smart-Trainer suchen und Upcycle wählen – je nach App als „Upcycle Bike“ oder unter dem Namen deines iPhones. Für Leistung, Trittfrequenz, Steuerung und Puls.",
-        "Losfahren. Die App regelt jetzt den Widerstand, z. B. am Berg.",
-    ]
+    private var title: LocalizedStringKey { kind.appTitle }
+
+    private var steps: [LocalizedStringKey] {
+        switch kind {
+        case .treadmill: [
+            "Upcycle offen lassen, Laufband verbunden.",
+            "Lauf-App öffnen, z. B. MyWhoosh oder Zwift (Laufen), auf iPad, Mac oder Apple TV.",
+            "In der App nach einem Laufband oder Laufsensor suchen und Upcycle oder dein Handy wählen.",
+            "Loslaufen. Die App stellt die Steigung passend zur Strecke, das Tempo bestimmst du.",
+        ]
+        case .rower: [
+            "Upcycle offen lassen, Rudergerät verbunden.",
+            "Ruder-App öffnen, z. B. MyWhoosh (Rudern), auf iPad, Mac oder Apple TV.",
+            "In der App nach einem Rudergerät suchen und Upcycle oder dein Handy wählen.",
+            "Losrudern. Die App bekommt Schlagzahl, Pace, Strecke und Watt.",
+        ]
+        default: [
+            "Upcycle offen lassen, Bike verbunden.",
+            "Rad-App öffnen, z. B. auf iPad, Mac oder Apple TV.",
+            "In der App nach einem Smart-Trainer suchen und Upcycle wählen – je nach App als „Upcycle Bike“ oder unter dem Namen deines iPhones. Für Leistung, Trittfrequenz, Steuerung und Puls.",
+            "Losfahren. Die App regelt jetzt den Widerstand, z. B. am Berg.",
+        ]
+        }
+    }
+
+    private var how: LocalizedStringKey {
+        switch kind {
+        case .treadmill: "Upcycle meldet dein Laufband bei Lauf-Apps an. Die App bekommt Tempo, Strecke, Steigung und Puls und kann am Berg die Steigung stellen. Das Tempo stellt nie die App – nur du."
+        case .rower: "Upcycle meldet dein Rudergerät bei Ruder-Apps als Standard-Rudergerät an. Die App bekommt Schlagzahl, Pace, Watt und Puls."
+        default: "Upcycle meldet dein Bike bei Trainings-Apps als Smart-Trainer an. Die App bekommt Watt, Trittfrequenz und Puls und kann den Widerstand steuern – wie bei einem teuren Smart-Bike."
+        }
+    }
+
+    private var works: LocalizedStringKey {
+        switch kind {
+        case .treadmill: "Für Apps mit Bluetooth-Laufband, z. B. MyWhoosh und Zwift. Beta: noch nicht mit jeder App getestet."
+        case .rower: "Für Apps mit Bluetooth-Rudergerät, z. B. MyWhoosh. Beta: noch nicht mit jeder App getestet."
+        default: "Funktioniert z. B. mit MyWhoosh (kostenlos), Zwift, Rouvy und anderen Apps, die Smart-Trainer per Bluetooth unterstützen."
+        }
+    }
+
+    private var status: LocalizedStringKey {
+        let on = ftms.subscriberCount > 0
+        switch kind {
+        case .treadmill: return on ? "Lauf-App verbunden" : "Wartet auf eine Lauf-App"
+        case .rower: return on ? "Ruder-App verbunden" : "Wartet auf eine Ruder-App"
+        default: return on ? "Rad-App verbunden" : "Wartet auf eine Rad-App"
+        }
+    }
 
     var body: some View {
         List {
@@ -100,9 +162,11 @@ struct BridgeInfoView: View {
                         .frame(width: 42, height: 42)
                         .background(ftms.subscriberCount > 0 ? Theme.accent : Theme.accent.opacity(0.15), in: Circle())
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(ftms.subscriberCount > 0 ? "Rad-App verbunden" : "Wartet auf eine Rad-App")
+                        Text(status)
                             .font(.system(size: 17, weight: .semibold))
-                        Text("Sichtbar als „Upcycle Bike“ oder unter dem Namen deines iPhones").font(.caption).foregroundStyle(Theme.dim)
+                        Text(kind == .treadmill ? "Sichtbar als „Upcycle Run“ oder unter dem Namen deines iPhones"
+                             : kind == .rower ? "Sichtbar als „Upcycle Row“ oder unter dem Namen deines iPhones"
+                             : "Sichtbar als „Upcycle Bike“ oder unter dem Namen deines iPhones").font(.caption).foregroundStyle(Theme.dim)
                     }
                 }
             } footer: {
@@ -110,10 +174,8 @@ struct BridgeInfoView: View {
             }
 
             Section("So funktioniert’s") {
-                Text("Upcycle meldet dein Bike bei Trainings-Apps als Smart-Trainer an. Die App bekommt Watt, Trittfrequenz und Puls und kann den Widerstand steuern – wie bei einem teuren Smart-Bike.")
-                    .font(.subheadline)
-                Text("Funktioniert z. B. mit MyWhoosh (kostenlos), Zwift, Rouvy und anderen Apps, die Smart-Trainer per Bluetooth unterstützen.")
-                    .font(.subheadline).foregroundStyle(Theme.dim)
+                Text(how).font(.subheadline)
+                Text(works).font(.subheadline).foregroundStyle(Theme.dim)
             }
 
             Section("Anleitung") {
@@ -128,12 +190,12 @@ struct BridgeInfoView: View {
 
             if !store.isPro {
                 Section {
-                    Label("Kostenlos \(ProStore.FreeLimit.bridgeMinutes) Minuten pro App-Start, mit Pro ohne Limit.", systemImage: "clock")
+                    Label("Kostenlos \(ProStore.FreeLimit.bridgeMinutes) Minuten pro Tag, mit Pro ohne Limit.", systemImage: "clock")
                         .font(.subheadline).foregroundStyle(Theme.dim)
                 }
             }
         }
-        .navigationTitle("Rad-App")
+        .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
     }
 }

@@ -7,6 +7,18 @@
 - Installed iOS and watchOS simulator runtimes for simulator builds
 - No app API account is required for the default configuration
 
+## Build the Kotlin core first
+
+The app links the shared Kotlin core as an XCFramework. Build it once before the first Xcode build
+(needs a JDK 17+, e.g. `brew install openjdk`):
+
+```sh
+cd core && ./gradlew assembleUpcycleCoreReleaseXCFramework && cd ..
+```
+
+The Xcode pre-build script rebuilds it afterwards. The core has no x86_64 slice: build the Watch
+target for the simulator with `ARCHS=arm64`.
+
 ## Generate the project
 
 ```sh

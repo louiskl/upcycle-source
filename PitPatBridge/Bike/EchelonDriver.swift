@@ -34,10 +34,11 @@ final class EchelonDriver: SerialBikeDriver, BikeDriver {
     private var reportedLevel: UInt8?
     private var sentLevel: UInt8?
 
-    override var initSequence: [[UInt8]] {
-        Array(repeating: [0xF0, 0xA1, 0x00, 0x91], count: 4)
-            + [[0xF0, 0xA3, 0x00, 0x93], [0xF0, 0xA1, 0x00, 0x91], [0xF0, 0xB0, 0x01, 0x01, 0xA2]]
-    }
+    /// Shared with the Echelon rower (same frames).
+    static let initCommands: [[UInt8]] = Array(repeating: [0xF0, 0xA1, 0x00, 0x91], count: 4)
+        + [[0xF0, 0xA3, 0x00, 0x93], [0xF0, 0xA1, 0x00, 0x91], [0xF0, 0xB0, 0x01, 0x01, 0xA2]]
+
+    override var initSequence: [[UInt8]] { Self.initCommands }
 
     override func poll() -> [UInt8]? {
         counter = counter == 255 ? 1 : counter + 1

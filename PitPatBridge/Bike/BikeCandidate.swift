@@ -10,6 +10,7 @@ struct BikeCandidate: Identifiable, Equatable {
     let driverName: String
     let isBeta: Bool
     var rssi: Int
+    var equipment: Equipment = .bike
 
     /// 0...3 bars from the signal strength (RSSI in dBm).
     var signalBars: Int {

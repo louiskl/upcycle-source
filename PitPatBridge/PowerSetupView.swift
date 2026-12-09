@@ -17,23 +17,26 @@ struct PowerSetupView: View {
         NavigationStack {
             Form {
                 Section {
-                    Stepper(value: $ftp, in: 50...500, step: 5) {
-                        LabeledContent("FTP", value: "\(ftp) W")
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(verbatim: "\(ftp) W").font(UC.display(56)).monospacedDigit().foregroundStyle(UC.ink)
+                        Text(status).font(.subheadline.weight(.semibold)).foregroundStyle(retestDue || testedAt == nil ? UC.lime : UC.inkMuted)
                     }
+                    .padding(.vertical, 4)
+                    Stepper(value: $ftp, in: 50...500, step: 5) { Text("Von Hand ändern") }
                 } footer: {
-                    Text("Deine Dauerleistung für etwa eine Stunde. Am genauesten mit dem Programm „FTP-Test“.")
+                    Text("So viele Watt hältst du etwa eine Stunde lang (Profis sagen FTP). Trainings mit Watt-Zielen und Auto-Watt richten sich danach. Genau wird der Wert mit dem Programm „Leistungstest“ – am besten alle 6 Wochen.")
                 }
 
                 if bike.capabilities.measuresPower {
                     Section("Kalibrierung") {
-                        Label("Dein Bike misst die Leistung selbst.", systemImage: "checkmark.seal.fill")
+                        Label("Dein Gerät misst die Leistung selbst.", systemImage: "checkmark.seal.fill")
                             .foregroundStyle(Theme.accent)
                     }
                 } else {
                     calibration
                 }
             }
-            .navigationTitle("Leistung")
+            .navigationTitle("Deine Leistung")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Fertig") { dismiss() } }
@@ -41,6 +44,14 @@ struct PowerSetupView: View {
         }
         .preferredColorScheme(.dark)
         .presentationDetents([.medium, .large])
+    }
+
+    private var testedAt: Date? { UserDefaults.standard.object(forKey: SettingsKey.ftpTestedAt) as? Date }
+    private var retestDue: Bool { Power.retestDue(testedAt: testedAt) }
+    private var status: LocalizedStringKey {
+        guard let testedAt else { return "Geschätzt – mach den Leistungstest für deinen echten Wert" }
+        if retestDue { return "Zeit für einen neuen Test – du bist sicher stärker geworden" }
+        return "Gemessen am \(testedAt.formatted(date: .abbreviated, time: .omitted))"
     }
 
     @ViewBuilder private var calibration: some View {

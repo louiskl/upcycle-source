@@ -120,7 +120,7 @@ struct ReadyView: View {
                     .foregroundStyle(WTheme.accent)
                     .frame(width: 76, height: 76)
                     .background(WTheme.accent.opacity(0.15), in: Circle())
-                Text("Starte deine Fahrt auf dem iPhone")
+                Text("Starte dein Training auf dem iPhone")
                     .font(.footnote)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -261,21 +261,28 @@ struct OverviewView: View {
             HStack {
                 ElapsedTimeView(builder: workout.builder)
                 Spacer()
-                LinkIcon(icon: "figure.indoor.cycle", ok: workout.bikeConnected && workout.phoneAlive)
+                LinkIcon(icon: workout.equipment.symbol, ok: workout.bikeConnected && workout.phoneAlive)
             }
             if let step = workout.programStep {
                 Text(step).font(WTheme.label(12)).foregroundStyle(WTheme.accent).lineLimit(1)
             }
             HStack(alignment: .firstTextBaseline, spacing: 3) {
-                Text("\(workout.watts)")
+                // Treadmill: speed is what you run by (watts are an estimate); the hill sits where the level would.
+                let treadmill = workout.equipment == .treadmill
+                Text(treadmill ? Units.speedText(workout.speedKmh) : "\(workout.watts)")
                     .font(WTheme.number(52))
                     .monospacedDigit()
                     .contentTransition(.numericText())
-                Text("W").font(WTheme.label(14)).foregroundStyle(WTheme.accent)
+                Text(verbatim: treadmill ? Units.speedUnit : "W").font(WTheme.label(14)).foregroundStyle(WTheme.accent)
                 Spacer()
                 VStack(alignment: .trailing, spacing: 0) {
-                    Text("\(workout.resistance)").font(WTheme.number(26)).foregroundStyle(WTheme.resistance)
-                    Image(systemName: "dial.high.fill").font(.system(size: 10)).foregroundStyle(WTheme.resistance)
+                    if treadmill {
+                        Text(workout.incline.formatted(.number.precision(.fractionLength(1)))).font(WTheme.number(26)).foregroundStyle(WTheme.resistance)
+                        Text(verbatim: "%").font(WTheme.label(10)).foregroundStyle(WTheme.resistance)
+                    } else {
+                        Text("\(workout.resistance)").font(WTheme.number(26)).foregroundStyle(WTheme.resistance)
+                        Image(systemName: "dial.high.fill").font(.system(size: 10)).foregroundStyle(WTheme.resistance)
+                    }
                 }
             }
             HStack(alignment: .center, spacing: 6) {
@@ -343,7 +350,7 @@ struct BikeView: View {
     var body: some View {
         Grid(horizontalSpacing: 6, verticalSpacing: 6) {
             GridRow {
-                Tile(value: "\(workout.cadence)", unit: "RPM", color: WTheme.cadence)
+                Tile(value: "\(workout.cadence)", unit: LocalizedStringKey(workout.equipment.cadenceUnit.uppercased()), color: WTheme.cadence)
                 Tile(value: Units.speedText(workout.speedKmh), unit: LocalizedStringKey(Units.speedUnit.uppercased()), color: WTheme.speed)
             }
             GridRow {
@@ -351,8 +358,13 @@ struct BikeView: View {
                 Tile(value: "\(Int(workout.activeKcal))", unit: "KCAL", color: WTheme.heart)
             }
             GridRow {
-                Tile(value: "\(workout.avgWatts)", unit: "Ø W", color: WTheme.accent)
-                Tile(value: "\(workout.maxWatts)", unit: "MAX W", color: WTheme.resistance)
+                if workout.equipment == .treadmill {
+                    Tile(value: Units.paceText(workout.speedKmh), unit: LocalizedStringKey(Units.paceUnit.uppercased()), color: WTheme.accent)
+                    Tile(value: "\(workout.watts)", unit: "≈ W", color: WTheme.resistance)
+                } else {
+                    Tile(value: "\(workout.avgWatts)", unit: "Ø W", color: WTheme.accent)
+                    Tile(value: "\(workout.maxWatts)", unit: "MAX W", color: WTheme.resistance)
+                }
             }
         }
     }

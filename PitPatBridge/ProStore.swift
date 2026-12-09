@@ -19,7 +19,7 @@ final class ProStore: ObservableObject {
 
     /// What the free version can do - one place, so the gates stay consistent.
     enum FreeLimit {
-        /// Minutes per ride the bridge to Zwift/MyWhoosh runs without Pro.
+        /// Minutes per day the bridge to Zwift/MyWhoosh runs without Pro (was per app launch – too easy to get around).
         static let bridgeMinutes = 10
         /// Presets available without Pro (the first ones in `TrainingProgram.presets`).
         static let presets = 2
@@ -42,8 +42,30 @@ final class ProStore: ObservableObject {
         #endif
         return !ownsPro && winterProduct != nil && (winterOfferEnds ?? .distantPast) > Date()
     }
+    /// After the free trial: 48 hours of Pro at the offer price (same product as the Winter-Challenge reward).
+    nonisolated static let trialOfferHours = 48
+    @Published private(set) var trialOfferEnds: Date?
+    var trialOfferActive: Bool {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-trialOffer") { return true }
+        #endif
+        return !ownsPro && winterProduct != nil && (trialOfferEnds ?? .distantPast) > Date()
+    }
+
+    enum Offer { case winter, afterTrial }
+    /// The time-limited offer running now, if any (the Winter-Challenge one wins: it lasts longer).
+    var offer: Offer? { winterOfferActive ? .winter : trialOfferActive ? .afterTrial : nil }
+    var offerEnds: Date? {
+        switch offer {
+        case .winter: winterOfferEnds
+        case .afterTrial:
+            trialOfferEnds ?? Date().addingTimeInterval(Double(Self.trialOfferHours) * 3600)   // DEBUG preview has no date
+        case nil: nil
+        }
+    }
+
     /// What the buy button sells right now.
-    var offerProduct: Product? { winterOfferActive ? winterProduct : product }
+    var offerProduct: Product? { offer != nil ? winterProduct : product }
     /// Set while the trial runs (and Pro isn't bought): when it ends.
     @Published private(set) var trialEnds: Date?
     /// The trial was taken once - it can't be started again.
@@ -58,15 +80,34 @@ final class ProStore: ObservableObject {
     }
     @Published private(set) var isPurchasing = false
     @Published var lastError: String?
-    /// Seconds the bridge has sent data without Pro in this app session.
+    /// Seconds the bridge has sent data without Pro today (kept across launches, starts over each day).
     @Published private(set) var bridgeSeconds = 0
+    private static let bridgeKey = "bridgeUsedSeconds", bridgeDayKey = "bridgeUsedDay"
 
     var bridgeLocked: Bool { !isPro && bridgeSeconds >= FreeLimit.bridgeMinutes * 60 }
 
+    nonisolated static func dayKey(_ date: Date, _ cal: Calendar = .current) -> String {
+        let c = cal.dateComponents([.year, .month, .day], from: date)
+        return "\(c.year!)-\(c.month!)-\(c.day!)"
+    }
+
+    /// Today's bridge seconds from what was stored: a stored count from another day doesn't count.
+    nonisolated static func bridgeUsedToday(stored: Int, storedDay: String?, today: String) -> Int {
+        storedDay == today ? stored : 0
+    }
+
     /// Counts bridge time while someone is connected and pedalling.
     func countBridgeSecond() {
-        guard !isPro, !bridgeLocked else { return }
+        guard !isPro else { return }
+        let today = Self.dayKey(Date())
+        let d = UserDefaults.standard
+        if d.string(forKey: Self.bridgeDayKey) != today {   // a new day: the free minutes start over
+            bridgeSeconds = 0
+            d.set(today, forKey: Self.bridgeDayKey)
+        }
+        guard !bridgeLocked else { return }
         bridgeSeconds += 1
+        d.set(bridgeSeconds, forKey: Self.bridgeKey)
     }
 
     /// Which trainings need Pro: presets after the first few, random, ERG and the FTP test.
@@ -74,7 +115,8 @@ final class ProStore: ObservableObject {
         guard !isPro, let program else { return false }
         if program.id.hasPrefix("random") || program.id.hasPrefix("custom") { return true }
         if program.steps.contains(where: { $0.ftpPercent != nil || $0.measuresFTP }) { return true }
-        if let i = TrainingProgram.presets.firstIndex(of: program), i >= FreeLimit.presets { return true }
+        if let i = TrainingProgram.presets.firstIndex(of: program) ?? TrainingProgram.treadmillPresets.firstIndex(of: program),
+           i >= FreeLimit.presets { return true }
         return false
     }
 
@@ -87,6 +129,11 @@ final class ProStore: ObservableObject {
         if ProcessInfo.processInfo.arguments.contains("-pro") { isPro = true }
         // UI check of the free-limit banner: `-bridgeUsed 600` = free bridge time used up.
         if UserDefaults.standard.object(forKey: "bridgeUsed") != nil { bridgeSeconds = UserDefaults.standard.integer(forKey: "bridgeUsed") }
+        else { bridgeSeconds = Self.bridgeUsedToday(stored: UserDefaults.standard.integer(forKey: Self.bridgeKey),
+                                                    storedDay: UserDefaults.standard.string(forKey: Self.bridgeDayKey), today: Self.dayKey(Date())) }
+        #else
+        bridgeSeconds = Self.bridgeUsedToday(stored: UserDefaults.standard.integer(forKey: Self.bridgeKey),
+                                             storedDay: UserDefaults.standard.string(forKey: Self.bridgeDayKey), today: Self.dayKey(Date()))
         #endif
         // Purchases from other devices, Ask to Buy approvals, refunds.
         updates = Task { [weak self] in
@@ -129,7 +176,9 @@ final class ProStore: ObservableObject {
         ownsPro = owned
         trialUsed = trialStart != nil
         trialEnds = Self.trialEnd(start: trialStart, owned: owned, now: Date())
+        trialOfferEnds = Self.trialOfferEnd(start: trialStart, owned: owned, now: Date())
         isPro = owned || trialEnds != nil
+        AppIconChoice.resetIfNotPro(isPro)
         // End the trial on time even if the app stays open.
         expiry?.cancel()
         if let trialEnds {
@@ -139,6 +188,13 @@ final class ProStore: ObservableObject {
                 await self?.refresh()
             }
         }
+    }
+
+    /// The offer right after the trial: from its end for `trialOfferHours`; nil before, after, or once Pro is bought.
+    nonisolated static func trialOfferEnd(start: Date?, owned: Bool, now: Date) -> Date? {
+        guard !owned, let trialEnd = start?.addingTimeInterval(Double(trialDays) * 86_400) else { return nil }
+        let end = trialEnd.addingTimeInterval(Double(trialOfferHours) * 3600)
+        return now >= trialEnd && now < end ? end : nil
     }
 
     /// When a running trial ends; nil if there's none, it's over, or Pro is bought.

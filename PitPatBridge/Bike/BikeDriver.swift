@@ -34,6 +34,21 @@ protocol BikeDriver: AnyObject, CBPeripheralDelegate {
     func setLevel(_ level: UInt8)
     /// ERG: hold this power. Returns false if the bike can't do it itself.
     func setTargetPower(_ watts: Int) -> Bool
+
+    /// What the machine is (a generic FTMS machine learns it from its first data packet).
+    var equipment: Equipment { get }
+    /// Treadmills: belt speed. Only ever called on the rider's tap (safety). False = not supported.
+    func setSpeed(_ kmh: Double) -> Bool
+    func setIncline(_ percent: Double) -> Bool
+    /// Start or stop the belt (treadmills); start only on the rider's tap.
+    func startStop(_ start: Bool)
+}
+
+extension BikeDriver {
+    var equipment: Equipment { .bike }
+    func setSpeed(_ kmh: Double) -> Bool { false }
+    func setIncline(_ percent: Double) -> Bool { false }
+    func startStop(_ start: Bool) {}
 }
 
 /// What a driver can tell the manager.
@@ -54,6 +69,11 @@ struct BikeReading: Equatable {
     var level: UInt8?
     /// The bike's own odometer in km (the manager makes it start at 0 per ride).
     var distanceKm: Double?
+    var equipment: Equipment = .bike
+    /// Treadmill/cross trainer hill in percent.
+    var inclinePercent: Double? = nil
+    /// Rower stroke count.
+    var strokes: Int? = nil
 }
 
 struct BikeCapabilities: Equatable {
@@ -62,6 +82,11 @@ struct BikeCapabilities: Equatable {
     var canSetResistance = true
     /// ERG handled by the bike (FTMS "set target power").
     var canSetTargetPower = false
+    /// Treadmills: belt speed and hill can be set from the app.
+    var canSetSpeed = false
+    var canSetIncline = false
+    var speedRange: ClosedRange<Double> = 1...16
+    var inclineRange: ClosedRange<Double> = 0...15
 }
 
 /// All drivers, in matching order: specific protocols first (some proprietary bikes also
@@ -69,6 +94,8 @@ struct BikeCapabilities: Equatable {
 /// and cadence sensors.
 enum BikeDrivers {
     static let all: [BikeDriver.Type] = [
+        // Treadmills first: a PitPat treadmill also advertises FBA0 like the PitPat bike.
+        PitPatTreadmillDriver.self, KingsmithDriver.self, EchelonRowerDriver.self,
         PitPatDriver.self,
         // Beta, from docs/protocols (not yet confirmed on a real bike).
         DomyosDriver.self, EchelonDriver.self, SportstechDriver.self, YesoulDriver.self,

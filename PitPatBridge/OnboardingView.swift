@@ -19,6 +19,8 @@ struct OnboardingView: View {
     /// Two quick questions, kept on this iPhone: what the rider wants, and how fit they are now.
     @AppStorage("riderAim") private var aim = ""
     @AppStorage("riderLevel") private var level = ""
+    /// The machine at home: sets the words, the hints and the start program until a real one connects.
+    @AppStorage("homeEquipment") private var homeKind: Equipment = .bike
     private let pages = 7
     private let healthPage = 5
 
@@ -87,16 +89,33 @@ struct OnboardingView: View {
     // MARK: - Pages
 
     private var welcome: some View {
-        OnboardingPage(title: "Dein Bike.\nSmart.", text: "Upcycle macht dein Spinning-Bike zum Smart-Trainer – mit Trainings, Puls, Verlauf und Brücke zu deiner Rad-App.") {
-            AnimatedBikeHero()
+        OnboardingPage(title: "Dein Gerät.\nSmart.", text: "Upcycle macht dein Bluetooth-Bike, Laufband oder Rudergerät smart – mit Trainings, Puls, Verlauf und Medaillen.") {
+            VStack(spacing: UC.Space.s4) {
+                AnimatedBikeHero().frame(height: 240).scaleEffect(0.8)
+                HStack(spacing: UC.Space.s3) {
+                    ForEach(Equipment.allCases, id: \.self) { k in
+                        VStack(spacing: 6) {
+                            UCIcon(name: k.icon, size: 30).foregroundStyle(UC.lime)
+                                .frame(width: 60, height: 60)
+                                .background(UC.limeSoft, in: Circle())
+                            Text(k.title).font(.caption2.weight(.semibold)).foregroundStyle(UC.inkMuted)
+                                .lineLimit(1).minimumScaleFactor(0.7)
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                }
+            }
         }
     }
 
     enum Aim: String, CaseIterable { case lose, fit, race, fun }
     enum Level: String, CaseIterable { case new, regular, sporty }
 
-    private func aimTitle(_ a: Aim) -> LocalizedStringKey {
-        switch a { case .lose: "Abnehmen"; case .fit: "Fitter werden"; case .race: "Für einen Wettkampf"; case .fun: "Spaß & Gewohnheit" }
+    private func aimTitle(_ a: Aim) -> LocalizedStringKey { Self.aimTitle(a.rawValue) }
+    static func aimTitle(_ raw: String) -> LocalizedStringKey {
+        switch Aim(rawValue: raw) {
+        case .lose: "Abnehmen"; case .fit: "Fitter werden"; case .race: "Für einen Wettkampf"; case .fun, nil: "Spaß & Gewohnheit"
+        }
     }
     private func aimIcon(_ a: Aim) -> String {
         switch a { case .lose: "flame.fill"; case .fit: "heart.fill"; case .race: "trophy.fill"; case .fun: "sparkles" }
@@ -106,9 +125,14 @@ struct OnboardingView: View {
     }
 
     /// The first program that fits the answers (beginners always start easy).
-    static func startProgram(aim: String, level: String) -> TrainingProgram {
-        let id = level == Level.new.rawValue || aim == Aim.fun.rawValue || aim.isEmpty ? "first-ride"
-            : aim == Aim.lose.rawValue ? "endurance" : aim == Aim.race.rawValue ? "ftp-test" : "intervals"
+    static func startProgram(aim: String, level: String, kind: Equipment = Equipment.home) -> TrainingProgram {
+        let easy = level == Level.new.rawValue || aim == Aim.fun.rawValue || aim.isEmpty
+        if kind == .treadmill {
+            let id = easy ? "tm-walk-intervals" : aim == Aim.lose.rawValue ? "tm-endurance-walk"
+                : aim == Aim.race.rawValue ? "tm-run-intervals" : "tm-hill-walk"
+            return TrainingProgram.treadmillPresets.first { $0.id == id } ?? TrainingProgram.treadmillPresets[0]
+        }
+        let id = easy ? "first-ride" : aim == Aim.lose.rawValue ? "endurance" : aim == Aim.race.rawValue ? "ftp-test" : "intervals"
         return TrainingProgram.presets.first { $0.id == id } ?? TrainingProgram.presets[0]
     }
 
@@ -150,6 +174,10 @@ struct OnboardingView: View {
                                 level = l.rawValue
                                 // Suggest a weekly goal that fits – the goal page lets the rider change it.
                                 if !goalSet { goal = l == .new ? 2 : l == .regular ? 3 : 4 }
+                                // A starting power that fits, until the rider takes the test.
+                                if UserDefaults.standard.object(forKey: SettingsKey.ftpTestedAt) == nil {
+                                    UserDefaults.standard.set(Power.startValue(level: l.rawValue), forKey: SettingsKey.ftp)
+                                }
                             }
                         } label: {
                             Text(levelTitle(l)).font(.subheadline.weight(.semibold))
@@ -166,17 +194,37 @@ struct OnboardingView: View {
         }
     }
 
-    /// The real bike search, right in the onboarding: tap your bike, or try the demo.
+    /// What's at home, then the real search right in the onboarding: tap your machine, or try the demo.
     private var connect: some View {
-        OnboardingPage(title: "Wähle dein\nBike", text: "Upcycle merkt sich dein Bike und verbindet sich künftig von selbst.") {
+        OnboardingPage(title: "Was hast du\nzu Hause?", text: "Tipp dein Gerät an. Upcycle merkt es sich und verbindet sich künftig von selbst.") {
             VStack(spacing: 10) {
+                HStack(spacing: 8) {
+                    ForEach(Equipment.allCases, id: \.self) { k in
+                        let on = homeKind == k
+                        Button {
+                            withAnimation(.snappy) { homeKind = k }
+                            if bike.isDemo { bike.startDemo(k) } else if !bike.isConnected { bike.equipment = k }
+                        } label: {
+                            VStack(spacing: 6) {
+                                UCIcon(name: k.icon, size: 30).foregroundStyle(on ? .black : UC.lime)
+                                Text(k.title).font(.caption2.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
+                                    .foregroundStyle(on ? .black : UC.ink)
+                            }
+                            .frame(maxWidth: .infinity, minHeight: 74)
+                            .background(on ? UC.lime : Theme.card, in: RoundedRectangle(cornerRadius: UC.Radius.md, style: .continuous))
+                        }
+                        .buttonStyle(PressScaleStyle())
+                        .accessibilityAddTraits(on ? .isSelected : [])
+                    }
+                }
+                .sensoryFeedback(.selection, trigger: homeKind)
                 if bike.candidates.isEmpty, !bike.isDemo {
-                    SearchingRow()
+                    SearchingRow(kind: homeKind)
                         .padding(14)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .background(Theme.card, in: RoundedRectangle(cornerRadius: UC.Radius.md, style: .continuous))
                 }
-                ForEach(bike.candidates.prefix(4)) { c in
+                ForEach(bike.candidates.prefix(3)) { c in
                     Button { bike.connect(to: c.id) } label: {
                         BikeCandidateRow(candidate: c, bike: bike)
                             .padding(12)
@@ -184,7 +232,7 @@ struct OnboardingView: View {
                     }
                     .buttonStyle(.plain)
                 }
-                DemoRow(bike: bike)
+                DemoRow(bike: bike, showOthers: false)
                     .padding(12)
                     .background(Theme.card, in: RoundedRectangle(cornerRadius: UC.Radius.md, style: .continuous))
             }
@@ -193,12 +241,16 @@ struct OnboardingView: View {
     }
 
     private var gestures: some View {
-        OnboardingPage(title: "Fahren ohne\nKnöpfe-Suchen", text: "Große Flächen statt kleiner Buttons – auch mitten im Sprint.") {
+        OnboardingPage(title: "Trainieren ohne\nKnöpfe-Suchen", text: "Große Flächen statt kleiner Buttons – auch mitten im Sprint.") {
             VStack(alignment: .leading, spacing: 14) {
-                GestureHint(icon: "dial.high.fill", title: "Ring ziehen", text: "Widerstand hoch und runter")
+                if homeKind == .treadmill {
+                    GestureHint(icon: "speedometer", title: "Tempo & Steigung ziehen", text: "Ziehen oder + und − tippen")
+                } else {
+                    GestureHint(icon: "dial.high.fill", title: "Ring ziehen", text: "Widerstand hoch und runter")
+                }
                 GestureHint(icon: "pause.fill", title: "Doppeltippen", text: "Pause und weiter")
                 GestureHint(icon: "list.bullet.rectangle.fill", title: "Lange drücken", text: "Intervall überspringen")
-                GestureHint(icon: "applewatch", title: "Krone drehen", text: "Widerstand an der Watch")
+                GestureHint(icon: "applewatch", title: "Krone drehen", text: homeKind == .treadmill ? "Steigung an der Watch" : "Widerstand an der Watch")
             }
             .padding(.horizontal, 8)
         }
@@ -206,14 +258,14 @@ struct OnboardingView: View {
 
     /// A promise to yourself: the weekly goal, and the first medals it leads to.
     private var goalPage: some View {
-        OnboardingPage(title: "Dein\nWochenziel", text: "Wie oft willst du pro Woche fahren? Schaffst du das Woche für Woche, wächst deine Serie – und die Medaillen kommen.") {
+        OnboardingPage(title: "Dein\nWochenziel", text: "Wie oft willst du pro Woche trainieren? Schaffst du das Woche für Woche, wächst deine Serie – und die Medaillen kommen.") {
             VStack(spacing: UC.Space.s6) {
                 HStack(spacing: UC.Space.s6) {
                     goalButton("minus", -1)
                     VStack(spacing: 0) {
                         Text("\(goal)").font(UC.display(96)).monospacedDigit().foregroundStyle(UC.lime)
                             .contentTransition(.numericText())
-                        Text("Fahrten pro Woche").font(UC.caption).foregroundStyle(UC.inkMuted)
+                        Text("Trainings pro Woche").font(UC.caption).foregroundStyle(UC.inkMuted)
                     }
                     .frame(minWidth: 150)
                     goalButton("plus", 1)
@@ -242,7 +294,7 @@ struct OnboardingView: View {
     }
 
     private var health: some View {
-        OnboardingPage(title: "Puls &\nTrainings", text: "Mit Health-Zugriff misst deine Apple Watch den Puls live und jede Fahrt landet mit Kalorien in Fitness. Einmal hier erlauben – das gilt auch für die Watch.") {
+        OnboardingPage(title: "Puls &\nTrainings", text: "Mit Health-Zugriff misst deine Apple Watch den Puls live und jedes Training landet mit Kalorien in Fitness. Einmal hier erlauben – das gilt auch für die Watch.") {
             VStack(spacing: 22) {
                 ZStack {
                     Circle().fill(Theme.heart.opacity(0.15)).frame(width: 170)
@@ -268,8 +320,8 @@ struct OnboardingView: View {
 
     /// The finish line: the first medal waiting, the program to start with, and what's still missing.
     private var ready: some View {
-        let start = Self.startProgram(aim: aim, level: level)
-        return OnboardingPage(title: progress >= 1 ? "Startklar!" : "Fast startklar", text: "Deine erste Medaille wartet schon. Starte deine erste Fahrt und hol sie dir.") {
+        let start = Self.startProgram(aim: aim, level: level, kind: homeKind)
+        return OnboardingPage(title: progress >= 1 ? "Startklar!" : "Fast startklar", text: "Deine erste Medaille wartet schon. Starte dein erstes Training und hol sie dir.") {
             VStack(spacing: UC.Space.s4) {
                 Image("Badges/badge-first-ride").resizable().frame(width: 140, height: 140)
                     .saturation(0.15).brightness(-0.1)

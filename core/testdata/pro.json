@@ -1,0 +1,2486 @@
+[
+ {
+  "fn": "ride.longestNonstop",
+  "args": {
+   "ride": "00000000-0000-0000-0000-000000000001"
+  },
+  "out": 700
+ },
+ {
+  "fn": "ride.longestNonstop",
+  "args": {
+   "ride": "00000000-0000-0000-0000-000000000002"
+  },
+  "out": 1900
+ },
+ {
+  "fn": "ride.longestNonstop",
+  "args": {
+   "ride": "00000000-0000-0000-0000-000000000003"
+  },
+  "out": 650
+ },
+ {
+  "fn": "ride.longestNonstop",
+  "args": {
+   "ride": "00000000-0000-0000-0000-000000000004"
+  },
+  "out": 1250
+ },
+ {
+  "fn": "ride.longestNonstop",
+  "args": {
+   "ride": "00000000-0000-0000-0000-000000000005"
+  },
+  "out": 49
+ },
+ {
+  "fn": "ride.longestNonstop",
+  "args": {
+   "ride": "00000000-0000-0000-0000-000000000006"
+  },
+  "out": 1300
+ },
+ {
+  "fn": "ride.longestNonstop",
+  "args": {
+   "ride": "00000000-0000-0000-0000-000000000007"
+  },
+  "out": 900
+ },
+ {
+  "fn": "ride.longestNonstop",
+  "args": {
+   "ride": "00000000-0000-0000-0000-000000000008"
+  },
+  "out": 1700
+ },
+ {
+  "fn": "ride.longestNonstop",
+  "args": {
+   "samples": [
+    [
+     1,
+     100,
+     80,
+     30,
+     0,
+     1
+    ],
+    [
+     2,
+     0,
+     0,
+     0,
+     0,
+     1
+    ],
+    [
+     3,
+     100,
+     80,
+     30,
+     0,
+     1
+    ],
+    [
+     7,
+     100,
+     80,
+     30,
+     0,
+     1
+    ],
+    [
+     8,
+     100,
+     80,
+     30,
+     0,
+     1
+    ]
+   ]
+  },
+  "out": 2
+ },
+ {
+  "fn": "ride.zoneSeconds",
+  "args": {
+   "ride": "00000000-0000-0000-0000-000000000001",
+   "limits": [
+    114,
+    133,
+    152,
+    171
+   ]
+  },
+  "out": [
+   0,
+   393,
+   307,
+   0,
+   0
+  ]
+ },
+ {
+  "fn": "ride.zoneSeconds",
+  "args": {
+   "ride": "00000000-0000-0000-0000-000000000002",
+   "limits": [
+    114,
+    133,
+    152,
+    171
+   ]
+  },
+  "out": [
+   0,
+   1116,
+   784,
+   0,
+   0
+  ]
+ },
+ {
+  "fn": "ride.zoneSeconds",
+  "args": {
+   "ride": "00000000-0000-0000-0000-000000000003",
+   "limits": [
+    114,
+    133,
+    152,
+    171
+   ]
+  },
+  "out": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ {
+  "fn": "ride.zoneSeconds",
+  "args": {
+   "ride": "00000000-0000-0000-0000-000000000004",
+   "limits": [
+    114,
+    133,
+    152,
+    171
+   ]
+  },
+  "out": [
+   0,
+   705,
+   545,
+   0,
+   0
+  ]
+ },
+ {
+  "fn": "ride.splits",
+  "args": {
+   "ride": "00000000-0000-0000-0000-000000000001",
+   "unitKm": 1.0
+  },
+  "out": [
+   {
+    "avgHeartRate": 130,
+    "avgWatts": 151,
+    "id": 1,
+    "seconds": 113
+   },
+   {
+    "avgHeartRate": 130,
+    "avgWatts": 149,
+    "id": 2,
+    "seconds": 113
+   },
+   {
+    "avgHeartRate": 130,
+    "avgWatts": 151,
+    "id": 3,
+    "seconds": 112
+   },
+   {
+    "avgHeartRate": 129,
+    "avgWatts": 149,
+    "id": 4,
+    "seconds": 113
+   },
+   {
+    "avgHeartRate": 131,
+    "avgWatts": 150,
+    "id": 5,
+    "seconds": 113
+   },
+   {
+    "avgHeartRate": 130,
+    "avgWatts": 152,
+    "id": 6,
+    "seconds": 113
+   }
+  ]
+ },
+ {
+  "fn": "ride.splits",
+  "args": {
+   "ride": "00000000-0000-0000-0000-000000000001",
+   "unitKm": 1.609344
+  },
+  "out": [
+   {
+    "avgHeartRate": 130,
+    "avgWatts": 150,
+    "id": 1,
+    "seconds": 183
+   },
+   {
+    "avgHeartRate": 130,
+    "avgWatts": 149,
+    "id": 2,
+    "seconds": 180
+   },
+   {
+    "avgHeartRate": 130,
+    "avgWatts": 150,
+    "id": 3,
+    "seconds": 182
+   }
+  ]
+ },
+ {
+  "fn": "ride.splits",
+  "args": {
+   "ride": "00000000-0000-0000-0000-000000000002",
+   "unitKm": 1.0
+  },
+  "out": [
+   {
+    "avgHeartRate": 128,
+    "avgWatts": 152,
+    "id": 1,
+    "seconds": 114
+   },
+   {
+    "avgHeartRate": 129,
+    "avgWatts": 150,
+    "id": 2,
+    "seconds": 113
+   },
+   {
+    "avgHeartRate": 129,
+    "avgWatts": 149,
+    "id": 3,
+    "seconds": 113
+   },
+   {
+    "avgHeartRate": 129,
+    "avgWatts": 149,
+    "id": 4,
+    "seconds": 113
+   },
+   {
+    "avgHeartRate": 130,
+    "avgWatts": 149,
+    "id": 5,
+    "seconds": 112
+   },
+   {
+    "avgHeartRate": 129,
+    "avgWatts": 147,
+    "id": 6,
+    "seconds": 113
+   },
+   {
+    "avgHeartRate": 130,
+    "avgWatts": 151,
+    "id": 7,
+    "seconds": 114
+   },
+   {
+    "avgHeartRate": 130,
+    "avgWatts": 149,
+    "id": 8,
+    "seconds": 113
+   },
+   {
+    "avgHeartRate": 129,
+    "avgWatts": 145,
+    "id": 9,
+    "seconds": 112
+   },
+   {
+    "avgHeartRate": 131,
+    "avgWatts": 149,
+    "id": 10,
+    "seconds": 112
+   },
+   {
+    "avgHeartRate": 130,
+    "avgWatts": 149,
+    "id": 11,
+    "seconds": 113
+   },
+   {
+    "avgHeartRate": 130,
+    "avgWatts": 152,
+    "id": 12,
+    "seconds": 112
+   },
+   {
+    "avgHeartRate": 130,
+    "avgWatts": 148,
+    "id": 13,
+    "seconds": 113
+   },
+   {
+    "avgHeartRate": 129,
+    "avgWatts": 149,
+    "id": 14,
+    "seconds": 113
+   },
+   {
+    "avgHeartRate": 128,
+    "avgWatts": 147,
+    "id": 15,
+    "seconds": 111
+   },
+   {
+    "avgHeartRate": 129,
+    "avgWatts": 149,
+    "id": 16,
+    "seconds": 113
+   }
+  ]
+ },
+ {
+  "fn": "ride.splits",
+  "args": {
+   "ride": "00000000-0000-0000-0000-000000000002",
+   "unitKm": 1.609344
+  },
+  "out": [
+   {
+    "avgHeartRate": 129,
+    "avgWatts": 151,
+    "id": 1,
+    "seconds": 183
+   },
+   {
+    "avgHeartRate": 129,
+    "avgWatts": 150,
+    "id": 2,
+    "seconds": 182
+   },
+   {
+    "avgHeartRate": 130,
+    "avgWatts": 148,
+    "id": 3,
+    "seconds": 180
+   },
+   {
+    "avgHeartRate": 128,
+    "avgWatts": 148,
+    "id": 4,
+    "seconds": 182
+   },
+   {
+    "avgHeartRate": 131,
+    "avgWatts": 150,
+    "id": 5,
+    "seconds": 183
+   },
+   {
+    "avgHeartRate": 130,
+    "avgWatts": 147,
+    "id": 6,
+    "seconds": 181
+   },
+   {
+    "avgHeartRate": 130,
+    "avgWatts": 150,
+    "id": 7,
+    "seconds": 181
+   },
+   {
+    "avgHeartRate": 130,
+    "avgWatts": 150,
+    "id": 8,
+    "seconds": 180
+   },
+   {
+    "avgHeartRate": 128,
+    "avgWatts": 148,
+    "id": 9,
+    "seconds": 181
+   },
+   {
+    "avgHeartRate": 128,
+    "avgWatts": 149,
+    "id": 10,
+    "seconds": 182
+   }
+  ]
+ },
+ {
+  "fn": "ride.splits",
+  "args": {
+   "ride": "00000000-0000-0000-0000-000000000003",
+   "unitKm": 1.0
+  },
+  "out": [
+   {
+    "avgHeartRate": 0,
+    "avgWatts": 150,
+    "id": 1,
+    "seconds": 112
+   },
+   {
+    "avgHeartRate": 0,
+    "avgWatts": 147,
+    "id": 2,
+    "seconds": 113
+   },
+   {
+    "avgHeartRate": 0,
+    "avgWatts": 150,
+    "id": 3,
+    "seconds": 113
+   },
+   {
+    "avgHeartRate": 0,
+    "avgWatts": 151,
+    "id": 4,
+    "seconds": 112
+   },
+   {
+    "avgHeartRate": 0,
+    "avgWatts": 146,
+    "id": 5,
+    "seconds": 114
+   }
+  ]
+ },
+ {
+  "fn": "ride.splits",
+  "args": {
+   "ride": "00000000-0000-0000-0000-000000000003",
+   "unitKm": 1.609344
+  },
+  "out": [
+   {
+    "avgHeartRate": 0,
+    "avgWatts": 149,
+    "id": 1,
+    "seconds": 181
+   },
+   {
+    "avgHeartRate": 0,
+    "avgWatts": 149,
+    "id": 2,
+    "seconds": 181
+   },
+   {
+    "avgHeartRate": 0,
+    "avgWatts": 148,
+    "id": 3,
+    "seconds": 183
+   }
+  ]
+ },
+ {
+  "fn": "ride.splits",
+  "args": {
+   "ride": "00000000-0000-0000-0000-000000000004",
+   "unitKm": 1.0
+  },
+  "out": [
+   {
+    "avgHeartRate": 130,
+    "avgWatts": 149,
+    "id": 1,
+    "seconds": 114
+   },
+   {
+    "avgHeartRate": 129,
+    "avgWatts": 151,
+    "id": 2,
+    "seconds": 112
+   },
+   {
+    "avgHeartRate": 130,
+    "avgWatts": 152,
+    "id": 3,
+    "seconds": 114
+   },
+   {
+    "avgHeartRate": 130,
+    "avgWatts": 150,
+    "id": 4,
+    "seconds": 114
+   },
+   {
+    "avgHeartRate": 130,
+    "avgWatts": 151,
+    "id": 5,
+    "seconds": 113
+   },
+   {
+    "avgHeartRate": 129,
+    "avgWatts": 150,
+    "id": 6,
+    "seconds": 112
+   },
+   {
+    "avgHeartRate": 130,
+    "avgWatts": 151,
+    "id": 7,
+    "seconds": 113
+   },
+   {
+    "avgHeartRate": 130,
+    "avgWatts": 152,
+    "id": 8,
+    "seconds": 113
+   },
+   {
+    "avgHeartRate": 129,
+    "avgWatts": 148,
+    "id": 9,
+    "seconds": 114
+   },
+   {
+    "avgHeartRate": 130,
+    "avgWatts": 150,
+    "id": 10,
+    "seconds": 114
+   },
+   {
+    "avgHeartRate": 130,
+    "avgWatts": 151,
+    "id": 11,
+    "seconds": 114
+   }
+  ]
+ },
+ {
+  "fn": "ride.splits",
+  "args": {
+   "ride": "00000000-0000-0000-0000-000000000004",
+   "unitKm": 1.609344
+  },
+  "out": [
+   {
+    "avgHeartRate": 130,
+    "avgWatts": 150,
+    "id": 1,
+    "seconds": 182
+   },
+   {
+    "avgHeartRate": 130,
+    "avgWatts": 151,
+    "id": 2,
+    "seconds": 183
+   },
+   {
+    "avgHeartRate": 130,
+    "avgWatts": 151,
+    "id": 3,
+    "seconds": 182
+   },
+   {
+    "avgHeartRate": 130,
+    "avgWatts": 149,
+    "id": 4,
+    "seconds": 182
+   },
+   {
+    "avgHeartRate": 130,
+    "avgWatts": 151,
+    "id": 5,
+    "seconds": 181
+   },
+   {
+    "avgHeartRate": 130,
+    "avgWatts": 148,
+    "id": 6,
+    "seconds": 184
+   }
+  ]
+ },
+ {
+  "fn": "ride.minutesPerDay",
+  "args": {
+   "rides": "hist"
+  },
+  "out": {
+   "1793491200": 11,
+   "1794096000": 31,
+   "1794182400": 10,
+   "1794700800": 20,
+   "1794787200": 6,
+   "1794873600": 21,
+   "1795305600": 30,
+   "1795392000": 28,
+   "1795910400": 29,
+   "1796083200": 30,
+   "1797379200": 5,
+   "1797465600": 5
+  }
+ },
+ {
+  "fn": "ach.evaluate",
+  "args": {
+   "rides": "hist",
+   "count": 12,
+   "goal": 1
+  },
+  "out": {
+   "byRide": {
+    "00000000-0000-0000-0000-000000000001": [
+     "first-ride",
+     "early-bird",
+     "first-watch"
+    ],
+    "00000000-0000-0000-0000-000000000002": [
+     "km-10",
+     "nonstop-30",
+     "first-program",
+     "streak-2"
+    ],
+    "00000000-0000-0000-0000-000000000003": [
+     "night-owl",
+     "first-bridge"
+    ],
+    "00000000-0000-0000-0000-000000000004": [
+     "hours-1"
+    ],
+    "00000000-0000-0000-0000-000000000005": [
+     "rides-5",
+     "streak-4"
+    ],
+    "00000000-0000-0000-0000-000000000006": [
+     "ftp-test"
+    ],
+    "00000000-0000-0000-0000-000000000007": [
+     "km-50"
+    ],
+    "00000000-0000-0000-0000-000000000010": [
+     "rides-10"
+    ],
+    "00000000-0000-0000-0000-000000000012": [
+     "km-100"
+    ]
+   },
+   "stats": {
+    "bestNonstop": 1900,
+    "bestStreak": 6,
+    "bridge": true,
+    "completedPrograms": [
+     "first-ride",
+     "ftp-test",
+     "intervals"
+    ],
+    "currentStreak": 1,
+    "earlyBird": true,
+    "ftp": true,
+    "km": 101.89999999999999,
+    "nightOwl": true,
+    "rides": 12,
+    "seconds": 13892,
+    "watch": true,
+    "winterRides": 2
+   },
+   "unlocked": {
+    "early-bird": 1793512800,
+    "first-bridge": 1794265200,
+    "first-program": 1794160800,
+    "first-ride": 1793512800,
+    "first-watch": 1793512800,
+    "ftp-test": 1794938400,
+    "hours-1": 1794765600,
+    "km-10": 1794160800,
+    "km-50": 1795370400,
+    "km-100": 1797530400,
+    "night-owl": 1794265200,
+    "nonstop-30": 1794160800,
+    "rides-5": 1794855600,
+    "rides-10": 1796148000,
+    "streak-2": 1794160800,
+    "streak-4": 1794855600
+   }
+  }
+ },
+ {
+  "fn": "ach.evaluate",
+  "args": {
+   "rides": "hist",
+   "count": 12,
+   "goal": 2
+  },
+  "out": {
+   "byRide": {
+    "00000000-0000-0000-0000-000000000001": [
+     "first-ride",
+     "early-bird",
+     "first-watch"
+    ],
+    "00000000-0000-0000-0000-000000000002": [
+     "km-10",
+     "nonstop-30",
+     "first-program"
+    ],
+    "00000000-0000-0000-0000-000000000003": [
+     "night-owl",
+     "first-bridge"
+    ],
+    "00000000-0000-0000-0000-000000000004": [
+     "hours-1"
+    ],
+    "00000000-0000-0000-0000-000000000005": [
+     "rides-5"
+    ],
+    "00000000-0000-0000-0000-000000000006": [
+     "ftp-test",
+     "streak-2"
+    ],
+    "00000000-0000-0000-0000-000000000007": [
+     "km-50"
+    ],
+    "00000000-0000-0000-0000-000000000010": [
+     "rides-10"
+    ],
+    "00000000-0000-0000-0000-000000000012": [
+     "km-100"
+    ]
+   },
+   "stats": {
+    "bestNonstop": 1900,
+    "bestStreak": 3,
+    "bridge": true,
+    "completedPrograms": [
+     "first-ride",
+     "ftp-test",
+     "intervals"
+    ],
+    "currentStreak": 1,
+    "earlyBird": true,
+    "ftp": true,
+    "km": 101.89999999999999,
+    "nightOwl": true,
+    "rides": 12,
+    "seconds": 13892,
+    "watch": true,
+    "winterRides": 2
+   },
+   "unlocked": {
+    "early-bird": 1793512800,
+    "first-bridge": 1794265200,
+    "first-program": 1794160800,
+    "first-ride": 1793512800,
+    "first-watch": 1793512800,
+    "ftp-test": 1794938400,
+    "hours-1": 1794765600,
+    "km-10": 1794160800,
+    "km-50": 1795370400,
+    "km-100": 1797530400,
+    "night-owl": 1794265200,
+    "nonstop-30": 1794160800,
+    "rides-5": 1794855600,
+    "rides-10": 1796148000,
+    "streak-2": 1794938400
+   }
+  }
+ },
+ {
+  "fn": "ach.evaluate",
+  "args": {
+   "rides": "hist",
+   "count": 3,
+   "goal": 3
+  },
+  "out": {
+   "byRide": {
+    "00000000-0000-0000-0000-000000000001": [
+     "first-ride",
+     "early-bird",
+     "first-watch"
+    ],
+    "00000000-0000-0000-0000-000000000002": [
+     "km-10",
+     "nonstop-30",
+     "first-program"
+    ],
+    "00000000-0000-0000-0000-000000000003": [
+     "night-owl",
+     "first-bridge"
+    ]
+   },
+   "stats": {
+    "bestNonstop": 1900,
+    "bestStreak": 0,
+    "bridge": true,
+    "completedPrograms": [
+     "first-ride"
+    ],
+    "currentStreak": 0,
+    "earlyBird": true,
+    "ftp": false,
+    "km": 20.599999999999998,
+    "nightOwl": true,
+    "rides": 3,
+    "seconds": 3250,
+    "watch": true,
+    "winterRides": 0
+   },
+   "unlocked": {
+    "early-bird": 1793512800,
+    "first-bridge": 1794265200,
+    "first-program": 1794160800,
+    "first-ride": 1793512800,
+    "first-watch": 1793512800,
+    "km-10": 1794160800,
+    "night-owl": 1794265200,
+    "nonstop-30": 1794160800
+   }
+  }
+ },
+ {
+  "fn": "ach.evaluate",
+  "args": {
+   "rides": "hist",
+   "count": 8,
+   "goal": 1
+  },
+  "out": {
+   "byRide": {
+    "00000000-0000-0000-0000-000000000001": [
+     "first-ride",
+     "early-bird",
+     "first-watch"
+    ],
+    "00000000-0000-0000-0000-000000000002": [
+     "km-10",
+     "nonstop-30",
+     "first-program",
+     "streak-2"
+    ],
+    "00000000-0000-0000-0000-000000000003": [
+     "night-owl",
+     "first-bridge"
+    ],
+    "00000000-0000-0000-0000-000000000004": [
+     "hours-1"
+    ],
+    "00000000-0000-0000-0000-000000000005": [
+     "rides-5",
+     "streak-4"
+    ],
+    "00000000-0000-0000-0000-000000000006": [
+     "ftp-test"
+    ],
+    "00000000-0000-0000-0000-000000000007": [
+     "km-50"
+    ]
+   },
+   "stats": {
+    "bestNonstop": 1900,
+    "bestStreak": 5,
+    "bridge": true,
+    "completedPrograms": [
+     "first-ride",
+     "ftp-test",
+     "intervals"
+    ],
+    "currentStreak": 5,
+    "earlyBird": true,
+    "ftp": true,
+    "km": 69,
+    "nightOwl": true,
+    "rides": 8,
+    "seconds": 9692,
+    "watch": true,
+    "winterRides": 0
+   },
+   "unlocked": {
+    "early-bird": 1793512800,
+    "first-bridge": 1794265200,
+    "first-program": 1794160800,
+    "first-ride": 1793512800,
+    "first-watch": 1793512800,
+    "ftp-test": 1794938400,
+    "hours-1": 1794765600,
+    "km-10": 1794160800,
+    "km-50": 1795370400,
+    "night-owl": 1794265200,
+    "nonstop-30": 1794160800,
+    "rides-5": 1794855600,
+    "streak-2": 1794160800,
+    "streak-4": 1794855600
+   }
+  }
+ },
+ {
+  "fn": "ach.week",
+  "args": {
+   "rides": "hist",
+   "goal": 1,
+   "now": 1796083200
+  },
+  "out": [
+   1,
+   6
+  ]
+ },
+ {
+  "fn": "ach.week",
+  "args": {
+   "rides": "hist",
+   "goal": 1,
+   "now": 1796342400
+  },
+  "out": [
+   1,
+   6
+  ]
+ },
+ {
+  "fn": "ach.week",
+  "args": {
+   "rides": "hist",
+   "goal": 1,
+   "now": 1796860800
+  },
+  "out": [
+   0,
+   6
+  ]
+ },
+ {
+  "fn": "ach.week",
+  "args": {
+   "rides": "hist",
+   "goal": 1,
+   "now": 1797465600
+  },
+  "out": [
+   2,
+   1
+  ]
+ },
+ {
+  "fn": "ach.week",
+  "args": {
+   "rides": "hist",
+   "goal": 1,
+   "now": 1798675200
+  },
+  "out": [
+   0,
+   0
+  ]
+ },
+ {
+  "fn": "ach.week",
+  "args": {
+   "rides": "hist",
+   "goal": 2,
+   "now": 1796083200
+  },
+  "out": [
+   1,
+   3
+  ]
+ },
+ {
+  "fn": "ach.week",
+  "args": {
+   "rides": "hist",
+   "goal": 2,
+   "now": 1796342400
+  },
+  "out": [
+   1,
+   3
+  ]
+ },
+ {
+  "fn": "ach.week",
+  "args": {
+   "rides": "hist",
+   "goal": 2,
+   "now": 1796860800
+  },
+  "out": [
+   0,
+   0
+  ]
+ },
+ {
+  "fn": "ach.week",
+  "args": {
+   "rides": "hist",
+   "goal": 2,
+   "now": 1797465600
+  },
+  "out": [
+   2,
+   1
+  ]
+ },
+ {
+  "fn": "ach.week",
+  "args": {
+   "rides": "hist",
+   "goal": 2,
+   "now": 1798675200
+  },
+  "out": [
+   0,
+   0
+  ]
+ },
+ {
+  "fn": "ach.winterPhase",
+  "args": {
+   "now": 1795996800
+  },
+  "out": "upcoming"
+ },
+ {
+  "fn": "ach.winterPhase",
+  "args": {
+   "now": 1796083200
+  },
+  "out": "upcoming"
+ },
+ {
+  "fn": "ach.winterPhase",
+  "args": {
+   "now": 1797206400
+  },
+  "out": "running"
+ },
+ {
+  "fn": "ach.winterPhase",
+  "args": {
+   "now": 1797292800
+  },
+  "out": "running"
+ },
+ {
+  "fn": "ach.winterPhase",
+  "args": {
+   "now": 1797811200
+  },
+  "out": "running"
+ },
+ {
+  "fn": "ach.winterPhase",
+  "args": {
+   "now": 1799280000
+  },
+  "out": "hidden"
+ },
+ {
+  "fn": "ach.winterPhase",
+  "args": {
+   "now": 1799366400
+  },
+  "out": "hidden"
+ },
+ {
+  "fn": "ach.winterPhase",
+  "args": {
+   "now": 1801267200
+  },
+  "out": "hidden"
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "lose",
+   "perWeek": 0,
+   "week": 0
+  },
+  "out": [
+   "first-ride"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "lose",
+   "perWeek": 0,
+   "week": 1
+  },
+  "out": [
+   "first-ride"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "lose",
+   "perWeek": 0,
+   "week": 4
+  },
+  "out": [
+   "endurance"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "lose",
+   "perWeek": 0,
+   "week": 6
+  },
+  "out": [
+   "endurance"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "lose",
+   "perWeek": 2,
+   "week": 0
+  },
+  "out": [
+   "first-ride",
+   "endurance"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "lose",
+   "perWeek": 2,
+   "week": 1
+  },
+  "out": [
+   "first-ride",
+   "endurance"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "lose",
+   "perWeek": 2,
+   "week": 4
+  },
+  "out": [
+   "endurance",
+   "hills"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "lose",
+   "perWeek": 2,
+   "week": 6
+  },
+  "out": [
+   "endurance",
+   "hills"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "lose",
+   "perWeek": 5,
+   "week": 0
+  },
+  "out": [
+   "first-ride",
+   "endurance",
+   "recovery",
+   "intervals"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "lose",
+   "perWeek": 5,
+   "week": 1
+  },
+  "out": [
+   "first-ride",
+   "endurance",
+   "recovery",
+   "intervals"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "lose",
+   "perWeek": 5,
+   "week": 4
+  },
+  "out": [
+   "endurance",
+   "hills",
+   "sweetspot",
+   "endurance"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "lose",
+   "perWeek": 5,
+   "week": 6
+  },
+  "out": [
+   "endurance",
+   "hills",
+   "sweetspot",
+   "endurance"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "race",
+   "perWeek": 0,
+   "week": 0
+  },
+  "out": [
+   "ftp-test"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "race",
+   "perWeek": 0,
+   "week": 1
+  },
+  "out": [
+   "ftp-test"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "race",
+   "perWeek": 0,
+   "week": 4
+  },
+  "out": [
+   "recovery"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "race",
+   "perWeek": 0,
+   "week": 6
+  },
+  "out": [
+   "recovery"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "race",
+   "perWeek": 2,
+   "week": 0
+  },
+  "out": [
+   "ftp-test",
+   "endurance"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "race",
+   "perWeek": 2,
+   "week": 1
+  },
+  "out": [
+   "ftp-test",
+   "endurance"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "race",
+   "perWeek": 2,
+   "week": 4
+  },
+  "out": [
+   "recovery",
+   "sweetspot"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "race",
+   "perWeek": 2,
+   "week": 6
+  },
+  "out": [
+   "recovery",
+   "sweetspot"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "race",
+   "perWeek": 5,
+   "week": 0
+  },
+  "out": [
+   "ftp-test",
+   "endurance",
+   "sweetspot",
+   "recovery"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "race",
+   "perWeek": 5,
+   "week": 1
+  },
+  "out": [
+   "ftp-test",
+   "endurance",
+   "sweetspot",
+   "recovery"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "race",
+   "perWeek": 5,
+   "week": 4
+  },
+  "out": [
+   "recovery",
+   "sweetspot",
+   "endurance",
+   "ftp-test"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "race",
+   "perWeek": 5,
+   "week": 6
+  },
+  "out": [
+   "recovery",
+   "sweetspot",
+   "endurance",
+   "ftp-test"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "fun",
+   "perWeek": 0,
+   "week": 0
+  },
+  "out": [
+   "first-ride"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "fun",
+   "perWeek": 0,
+   "week": 1
+  },
+  "out": [
+   "first-ride"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "fun",
+   "perWeek": 0,
+   "week": 4
+  },
+  "out": [
+   "hills"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "fun",
+   "perWeek": 0,
+   "week": 6
+  },
+  "out": [
+   "hills"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "fun",
+   "perWeek": 2,
+   "week": 0
+  },
+  "out": [
+   "first-ride",
+   "hills"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "fun",
+   "perWeek": 2,
+   "week": 1
+  },
+  "out": [
+   "first-ride",
+   "hills"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "fun",
+   "perWeek": 2,
+   "week": 4
+  },
+  "out": [
+   "hills",
+   "sprints"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "fun",
+   "perWeek": 2,
+   "week": 6
+  },
+  "out": [
+   "hills",
+   "sprints"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "fun",
+   "perWeek": 5,
+   "week": 0
+  },
+  "out": [
+   "first-ride",
+   "hills",
+   "pyramid",
+   "tabata"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "fun",
+   "perWeek": 5,
+   "week": 1
+  },
+  "out": [
+   "first-ride",
+   "hills",
+   "pyramid",
+   "tabata"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "fun",
+   "perWeek": 5,
+   "week": 4
+  },
+  "out": [
+   "hills",
+   "sprints",
+   "endurance",
+   "pyramid"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "fun",
+   "perWeek": 5,
+   "week": 6
+  },
+  "out": [
+   "hills",
+   "sprints",
+   "endurance",
+   "pyramid"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "fit",
+   "perWeek": 0,
+   "week": 0
+  },
+  "out": [
+   "first-ride"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "fit",
+   "perWeek": 0,
+   "week": 1
+  },
+  "out": [
+   "first-ride"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "fit",
+   "perWeek": 0,
+   "week": 4
+  },
+  "out": [
+   "hills"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "fit",
+   "perWeek": 0,
+   "week": 6
+  },
+  "out": [
+   "hills"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "fit",
+   "perWeek": 2,
+   "week": 0
+  },
+  "out": [
+   "first-ride",
+   "intervals"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "fit",
+   "perWeek": 2,
+   "week": 1
+  },
+  "out": [
+   "first-ride",
+   "intervals"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "fit",
+   "perWeek": 2,
+   "week": 4
+  },
+  "out": [
+   "hills",
+   "intervals"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "fit",
+   "perWeek": 2,
+   "week": 6
+  },
+  "out": [
+   "hills",
+   "intervals"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "fit",
+   "perWeek": 5,
+   "week": 0
+  },
+  "out": [
+   "first-ride",
+   "intervals",
+   "endurance",
+   "recovery"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "fit",
+   "perWeek": 5,
+   "week": 1
+  },
+  "out": [
+   "first-ride",
+   "intervals",
+   "endurance",
+   "recovery"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "fit",
+   "perWeek": 5,
+   "week": 4
+  },
+  "out": [
+   "hills",
+   "intervals",
+   "sweetspot",
+   "endurance"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "fit",
+   "perWeek": 5,
+   "week": 6
+  },
+  "out": [
+   "hills",
+   "intervals",
+   "sweetspot",
+   "endurance"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "x",
+   "perWeek": 0,
+   "week": 0
+  },
+  "out": [
+   "first-ride"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "x",
+   "perWeek": 0,
+   "week": 1
+  },
+  "out": [
+   "first-ride"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "x",
+   "perWeek": 0,
+   "week": 4
+  },
+  "out": [
+   "hills"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "x",
+   "perWeek": 0,
+   "week": 6
+  },
+  "out": [
+   "hills"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "x",
+   "perWeek": 2,
+   "week": 0
+  },
+  "out": [
+   "first-ride",
+   "intervals"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "x",
+   "perWeek": 2,
+   "week": 1
+  },
+  "out": [
+   "first-ride",
+   "intervals"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "x",
+   "perWeek": 2,
+   "week": 4
+  },
+  "out": [
+   "hills",
+   "intervals"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "x",
+   "perWeek": 2,
+   "week": 6
+  },
+  "out": [
+   "hills",
+   "intervals"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "x",
+   "perWeek": 5,
+   "week": 0
+  },
+  "out": [
+   "first-ride",
+   "intervals",
+   "endurance",
+   "recovery"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "x",
+   "perWeek": 5,
+   "week": 1
+  },
+  "out": [
+   "first-ride",
+   "intervals",
+   "endurance",
+   "recovery"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "x",
+   "perWeek": 5,
+   "week": 4
+  },
+  "out": [
+   "hills",
+   "intervals",
+   "sweetspot",
+   "endurance"
+  ]
+ },
+ {
+  "fn": "plan.sessions",
+  "args": {
+   "aim": "x",
+   "perWeek": 5,
+   "week": 6
+  },
+  "out": [
+   "hills",
+   "intervals",
+   "sweetspot",
+   "endurance"
+  ]
+ },
+ {
+  "fn": "plan.progress",
+  "args": {
+   "aim": "fit",
+   "perWeek": 3,
+   "start": 1794268800,
+   "rides": "hist",
+   "now": 1793923200
+  },
+  "out": {
+   "done": [
+    [
+     false,
+     true,
+     false
+    ],
+    [
+     false,
+     false,
+     false
+    ],
+    [
+     false,
+     false,
+     false
+    ],
+    [
+     false,
+     false,
+     false
+    ]
+   ],
+   "next": [
+    1,
+    0
+   ],
+   "week": 1
+  }
+ },
+ {
+  "fn": "plan.progress",
+  "args": {
+   "aim": "fit",
+   "perWeek": 3,
+   "start": 1794268800,
+   "rides": "hist",
+   "now": 1794873600
+  },
+  "out": {
+   "done": [
+    [
+     false,
+     true,
+     false
+    ],
+    [
+     false,
+     false,
+     false
+    ],
+    [
+     false,
+     false,
+     false
+    ],
+    [
+     false,
+     false,
+     false
+    ]
+   ],
+   "next": [
+    2,
+    0
+   ],
+   "week": 2
+  }
+ },
+ {
+  "fn": "plan.progress",
+  "args": {
+   "aim": "fit",
+   "perWeek": 3,
+   "start": 1794268800,
+   "rides": "hist",
+   "now": 1796083200
+  },
+  "out": {
+   "done": [
+    [
+     false,
+     true,
+     false
+    ],
+    [
+     false,
+     false,
+     false
+    ],
+    [
+     false,
+     false,
+     false
+    ],
+    [
+     false,
+     false,
+     false
+    ]
+   ],
+   "next": [
+    4,
+    0
+   ],
+   "week": 4
+  }
+ },
+ {
+  "fn": "plan.progress",
+  "args": {
+   "aim": "fit",
+   "perWeek": 3,
+   "start": 1794268800,
+   "rides": "hist",
+   "now": 1796342400
+  },
+  "out": {
+   "done": [
+    [
+     false,
+     true,
+     false
+    ],
+    [
+     false,
+     false,
+     false
+    ],
+    [
+     false,
+     false,
+     false
+    ],
+    [
+     false,
+     false,
+     false
+    ]
+   ],
+   "next": [
+    4,
+    0
+   ],
+   "week": 4
+  }
+ },
+ {
+  "fn": "plan.progress",
+  "args": {
+   "aim": "fit",
+   "perWeek": 3,
+   "start": 1794268800,
+   "rides": "hist",
+   "now": 1796774400
+  },
+  "out": {
+   "done": [
+    [
+     false,
+     true,
+     false
+    ],
+    [
+     false,
+     false,
+     false
+    ],
+    [
+     false,
+     false,
+     false
+    ],
+    [
+     false,
+     false,
+     false
+    ]
+   ],
+   "next": null,
+   "week": 5
+  }
+ },
+ {
+  "fn": "plan.progress",
+  "args": {
+   "aim": "fit",
+   "perWeek": 3,
+   "start": 1794268800,
+   "rides": "hist",
+   "now": 1798675200
+  },
+  "out": {
+   "done": [
+    [
+     false,
+     true,
+     false
+    ],
+    [
+     false,
+     false,
+     false
+    ],
+    [
+     false,
+     false,
+     false
+    ],
+    [
+     false,
+     false,
+     false
+    ]
+   ],
+   "next": null,
+   "week": 5
+  }
+ },
+ {
+  "fn": "plan.progress",
+  "args": {
+   "aim": "lose",
+   "perWeek": 4,
+   "start": 1794268800,
+   "rides": "hist",
+   "now": 1796256000
+  },
+  "out": {
+   "done": [
+    [
+     false,
+     false,
+     false,
+     true
+    ],
+    [
+     false,
+     false,
+     false,
+     false
+    ],
+    [
+     false,
+     false,
+     false,
+     false
+    ],
+    [
+     false,
+     false,
+     false,
+     false
+    ]
+   ],
+   "next": [
+    4,
+    0
+   ],
+   "week": 4
+  }
+ },
+ {
+  "fn": "plan.progress",
+  "args": {
+   "aim": "race",
+   "perWeek": 4,
+   "start": 1794268800,
+   "rides": "hist",
+   "now": 1796256000
+  },
+  "out": {
+   "done": [
+    [
+     false,
+     false,
+     false,
+     false
+    ],
+    [
+     false,
+     false,
+     false,
+     false
+    ],
+    [
+     false,
+     false,
+     false,
+     false
+    ],
+    [
+     false,
+     false,
+     false,
+     false
+    ]
+   ],
+   "next": [
+    4,
+    0
+   ],
+   "week": 4
+  }
+ },
+ {
+  "fn": "plan.progress",
+  "args": {
+   "aim": "fun",
+   "perWeek": 4,
+   "start": 1794268800,
+   "rides": "hist",
+   "now": 1796256000
+  },
+  "out": {
+   "done": [
+    [
+     false,
+     false,
+     false,
+     false
+    ],
+    [
+     false,
+     false,
+     false,
+     false
+    ],
+    [
+     false,
+     false,
+     false,
+     false
+    ],
+    [
+     false,
+     false,
+     false,
+     false
+    ]
+   ],
+   "next": [
+    4,
+    0
+   ],
+   "week": 4
+  }
+ },
+ {
+  "fn": "insights.make",
+  "args": {
+   "ride": "00000000-0000-0000-0000-000000000001",
+   "rides": "hist",
+   "limits": [
+    114,
+    133,
+    152,
+    171
+   ]
+  },
+  "out": [
+   {
+    "percent": 56,
+    "type": "zoneFocus",
+    "zone": 2
+   }
+  ]
+ },
+ {
+  "fn": "insights.make",
+  "args": {
+   "ride": "00000000-0000-0000-0000-000000000002",
+   "rides": "hist",
+   "limits": [
+    114,
+    133,
+    152,
+    171
+   ]
+  },
+  "out": [
+   {
+    "percent": 58,
+    "type": "zoneFocus",
+    "zone": 2
+   }
+  ]
+ },
+ {
+  "fn": "insights.make",
+  "args": {
+   "ride": "00000000-0000-0000-0000-000000000003",
+   "rides": "hist",
+   "limits": [
+    114,
+    133,
+    152,
+    171
+   ]
+  },
+  "out": []
+ },
+ {
+  "fn": "insights.make",
+  "args": {
+   "ride": "00000000-0000-0000-0000-000000000004",
+   "rides": "hist",
+   "limits": [
+    114,
+    133,
+    152,
+    171
+   ]
+  },
+  "out": [
+   {
+    "percent": 56,
+    "type": "zoneFocus",
+    "zone": 2
+   }
+  ]
+ },
+ {
+  "fn": "insights.make",
+  "args": {
+   "ride": "00000000-0000-0000-0000-000000000005",
+   "rides": "hist",
+   "limits": [
+    114,
+    133,
+    152,
+    171
+   ]
+  },
+  "out": []
+ },
+ {
+  "fn": "insights.make",
+  "args": {
+   "ride": "00000000-0000-0000-0000-000000000006",
+   "rides": "hist",
+   "limits": [
+    114,
+    133,
+    152,
+    171
+   ]
+  },
+  "out": [
+   {
+    "percent": 58,
+    "type": "zoneFocus",
+    "zone": 2
+   }
+  ]
+ },
+ {
+  "fn": "insights.make",
+  "args": {
+   "ride": "00000000-0000-0000-0000-000000000007",
+   "rides": "hist",
+   "limits": [
+    114,
+    133,
+    152,
+    171
+   ]
+  },
+  "out": [
+   {
+    "record": "distance",
+    "type": "record"
+   },
+   {
+    "percent": 59,
+    "type": "zoneFocus",
+    "zone": 2
+   }
+  ]
+ },
+ {
+  "fn": "insights.make",
+  "args": {
+   "ride": "00000000-0000-0000-0000-000000000008",
+   "rides": "hist",
+   "limits": [
+    114,
+    133,
+    152,
+    171
+   ]
+  },
+  "out": [
+   {
+    "record": "avgWatts",
+    "type": "record"
+   },
+   {
+    "percent": 56,
+    "type": "zoneFocus",
+    "zone": 2
+   },
+   {
+    "percent": 13,
+    "type": "strongFinish"
+   }
+  ]
+ },
+ {
+  "fn": "insights.make",
+  "args": {
+   "ride": "00000000-0000-0000-0000-000000000009",
+   "rides": "hist",
+   "limits": [
+    114,
+    133,
+    152,
+    171
+   ]
+  },
+  "out": [
+   {
+    "percent": -6,
+    "rides": 2,
+    "type": "vsSimilar"
+   },
+   {
+    "percent": 52,
+    "type": "zoneFocus",
+    "zone": 3
+   }
+  ]
+ },
+ {
+  "fn": "insights.make",
+  "args": {
+   "ride": "00000000-0000-0000-0000-000000000010",
+   "rides": "hist",
+   "limits": [
+    114,
+    133,
+    152,
+    171
+   ]
+  },
+  "out": [
+   {
+    "record": "distance",
+    "type": "record"
+   },
+   {
+    "percent": -24,
+    "rides": 3,
+    "type": "vsSimilar"
+   },
+   {
+    "percent": 58,
+    "type": "zoneFocus",
+    "zone": 2
+   },
+   {
+    "percent": 22,
+    "type": "faded"
+   }
+  ]
+ },
+ {
+  "fn": "insights.make",
+  "args": {
+   "ride": "00000000-0000-0000-0000-000000000011",
+   "rides": "hist",
+   "limits": [
+    114,
+    133,
+    152,
+    171
+   ]
+  },
+  "out": []
+ },
+ {
+  "fn": "insights.make",
+  "args": {
+   "ride": "00000000-0000-0000-0000-000000000012",
+   "rides": "hist",
+   "limits": [
+    114,
+    133,
+    152,
+    171
+   ]
+  },
+  "out": []
+ },
+ {
+  "fn": "insights.similar",
+  "args": {
+   "ride": "00000000-0000-0000-0000-000000000007",
+   "rides": "hist"
+  },
+  "out": []
+ },
+ {
+  "fn": "insights.similar",
+  "args": {
+   "ride": "00000000-0000-0000-0000-000000000008",
+   "rides": "hist"
+  },
+  "out": [
+   "00000000-0000-0000-0000-000000000007"
+  ]
+ },
+ {
+  "fn": "insights.similar",
+  "args": {
+   "ride": "00000000-0000-0000-0000-000000000009",
+   "rides": "hist"
+  },
+  "out": [
+   "00000000-0000-0000-0000-000000000008",
+   "00000000-0000-0000-0000-000000000007"
+  ]
+ },
+ {
+  "fn": "insights.similar",
+  "args": {
+   "ride": "00000000-0000-0000-0000-000000000010",
+   "rides": "hist"
+  },
+  "out": [
+   "00000000-0000-0000-0000-000000000009",
+   "00000000-0000-0000-0000-000000000008",
+   "00000000-0000-0000-0000-000000000007"
+  ]
+ }
+]

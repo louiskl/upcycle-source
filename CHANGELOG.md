@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.0.1-source — 2026-12-09
+
+Source for App Store version 1.0.1 (build 18).
+
+- New equipment (beta): treadmills and walking pads, rowers and ellipticals – same app and design, with treadmill
+  safety (speed only changes on tap, pause/end stops the belt).
+- Pro: 4-week training plans with set days and reminders, race against your own best ride (also on Apple Watch),
+  arrangeable ride tiles, alternative app icons. New history with personal insights and "Your power".
+- Shared Kotlin Multiplatform core (`core/`): bike protocols, FTMS bridge packets, power estimation, programs and
+  ride statistics; the iOS app links it as `UpcycleCore.xcframework`. `core/testdata/` holds cross-checked vectors.
+- Apple Health: the iPhone saves every workout with pauses; device-specific values (walking/running, rowing).
+- Apple Watch: the iPhone no longer opens the Watch app on its own; resuming after a call counts the gap;
+  problem reports include the Watch status line.
+- Device-neutral wording ("workout" instead of "ride") in 7 languages.
+
 ## 1.0.0-beta-source.10 — 2026-12-02
 
 Source for TestFlight build 16 (version 1.0.1 work).

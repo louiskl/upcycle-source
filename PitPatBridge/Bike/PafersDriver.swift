@@ -3,6 +3,7 @@
 
 import CoreBluetooth
 import Foundation
+import UpcycleCore
 
 /// Pafers bikes (`PAFERS_`; Pafers treadmills share the name, QZ assumes a bike): real
 /// power, resistance 1...24. Spec: docs/protocols/pafers.md.
@@ -41,9 +42,6 @@ final class PafersDriver: SerialBikeDriver, BikeDriver {
 
     /// 10 bytes: speed km/h (3), level (5), cadence (7), power BE (8-9).
     static func parse(_ data: Data) -> BikeReading? {
-        guard data.count == 10 else { return nil }
-        let cadence = data.byte(7)
-        return BikeReading(cadence: cadence, watts: cadence == 0 ? 0 : data.u16be(8), speedKmh: Double(data.byte(3)),
-                           level: BikeLevels.app(max(data.byte(5), 1), lo: 1, hi: maxLevel), distanceKm: nil)
+        BikeReading(Pafers.shared.parse(d: data.kotlin))   // Kotlin core
     }
 }

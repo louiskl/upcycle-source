@@ -1,0 +1,659 @@
+[
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "PitPat-S01",
+   "services": []
+  },
+  "out": "PitPatDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "",
+   "services": [
+    "FBA0"
+   ]
+  },
+  "out": "PitPatDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "",
+   "services": [
+    "FBB0"
+   ]
+  },
+  "out": "PitPatDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "PitPat-S01",
+   "services": [
+    "FBA0",
+    "1826"
+   ]
+  },
+  "out": "PitPatDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "IC Bike",
+   "services": [
+    "1826"
+   ]
+  },
+  "out": "FTMSDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "Kopfhörer",
+   "services": []
+  },
+  "out": null
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "Domyos-Bike-1234",
+   "services": []
+  },
+  "out": "DomyosDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "Domyos-Bike-1234",
+   "services": [
+    "1826"
+   ]
+  },
+  "out": "FTMSDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "DomyosBridge",
+   "services": []
+  },
+  "out": null
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "ECH-SPORT-1",
+   "services": []
+  },
+  "out": "EchelonDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "ECH-ROW-1",
+   "services": []
+  },
+  "out": "EchelonRowerDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "ECHO_BIKE",
+   "services": [
+    "1826"
+   ]
+  },
+  "out": "FTMSDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "EW-BK-123",
+   "services": []
+  },
+  "out": "SportstechDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "AF7019E",
+   "services": []
+  },
+  "out": "SportstechDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "YESOUL",
+   "services": []
+  },
+  "out": "YesoulDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "YESOUL",
+   "services": [
+    "1826"
+   ]
+  },
+  "out": "FTMSDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "YS_G1M_1234",
+   "services": []
+  },
+  "out": "YesoulDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "MRK-S01-1",
+   "services": []
+  },
+  "out": "FitShowDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "MRK-S26S-1",
+   "services": [
+    "1826"
+   ]
+  },
+  "out": "FTMSDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "X100-1",
+   "services": []
+  },
+  "out": "FitShowDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "H9110 OSAKA",
+   "services": []
+  },
+  "out": "FitShowDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "FS-1234",
+   "services": []
+  },
+  "out": "FitShowDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "FS-1234",
+   "services": [
+    "1826"
+   ]
+  },
+  "out": "FTMSDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "FS-1234",
+   "services": [
+    "1826",
+    "FFF0"
+   ]
+  },
+  "out": "FitShowDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "SCHWINN 170/270",
+   "services": []
+  },
+  "out": "Schwinn170Driver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "LIFESPAN-1",
+   "services": []
+  },
+  "out": "LifespanDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "KEEP_BIKE_1",
+   "services": []
+  },
+  "out": "KeepDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "KEEP_CC_2",
+   "services": []
+  },
+  "out": "KeepDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "LCB-1",
+   "services": []
+  },
+  "out": "SoleDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "R92-7",
+   "services": []
+  },
+  "out": "SoleDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "TC123",
+   "services": []
+  },
+  "out": "ToorxDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "RI009R x",
+   "services": []
+  },
+  "out": "ToorxDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "TUN 1",
+   "services": []
+  },
+  "out": "ToorxDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "Fithiway",
+   "services": []
+  },
+  "out": "ToorxDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "BIKZU_1",
+   "services": []
+  },
+  "out": "ToorxDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "PASYOU-1",
+   "services": []
+  },
+  "out": "ToorxDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "IBIKING+",
+   "services": []
+  },
+  "out": "ToorxDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "VIRTUFIT-1",
+   "services": []
+  },
+  "out": "ToorxDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "VIFHTR2.1",
+   "services": []
+  },
+  "out": null
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "ADIDAS 1234",
+   "services": []
+  },
+  "out": "ToorxDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "ADIDAS 12",
+   "services": []
+  },
+  "out": null
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "CARDIOFIT 1",
+   "services": []
+  },
+  "out": "SportsplusDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "HT12345678",
+   "services": []
+  },
+  "out": "SportsplusDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "HT12345678",
+   "services": [
+    "1826"
+   ]
+  },
+  "out": "FTMSDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "XXXCARE1234",
+   "services": []
+  },
+  "out": "SportsplusDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "BFCP1",
+   "services": []
+  },
+  "out": "SkandikaDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "HT123456789",
+   "services": []
+  },
+  "out": "SkandikaDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "HT1234567890",
+   "services": []
+  },
+  "out": "SkandikaDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "X-BIKE",
+   "services": []
+  },
+  "out": "UltrasportDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "PAFERS_1",
+   "services": []
+  },
+  "out": "PafersDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "NAUTILUS B616",
+   "services": []
+  },
+  "out": "NautilusDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "FLYWHEEL 1",
+   "services": []
+  },
+  "out": "FlywheelDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "MCF-1",
+   "services": []
+  },
+  "out": "MCFDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "IC123456",
+   "services": []
+  },
+  "out": "InspireDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "IC BIKE1",
+   "services": []
+  },
+  "out": null
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "CHRONO 1",
+   "services": []
+  },
+  "out": "ChronoDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "XQ1234567890",
+   "services": []
+  },
+  "out": "VolavaDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "XCX-1",
+   "services": [
+    "1826",
+    "1818"
+   ]
+  },
+  "out": "XCXDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "MEPANEL",
+   "services": []
+  },
+  "out": "MePanelDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "WLT8266BM",
+   "services": []
+  },
+  "out": "ApexDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "JFIC1",
+   "services": [
+    "1826"
+   ]
+  },
+  "out": "HorizonGR7Driver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "MYCYCLING",
+   "services": []
+  },
+  "out": "TechnogymDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "INDOORCYCLE",
+   "services": []
+  },
+  "out": "CycleOpsDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "MAGNUS 1",
+   "services": []
+  },
+  "out": "CycleOpsDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "MAGNUS 1",
+   "services": [
+    "1826"
+   ]
+  },
+  "out": "FTMSDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "BKOOLSMARTPRO",
+   "services": []
+  },
+  "out": "BkoolDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "ERGO C12",
+   "services": []
+  },
+  "out": "KettlerC12Driver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": ">CABLE",
+   "services": []
+  },
+  "out": "NPECableDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "MD12345",
+   "services": []
+  },
+  "out": "NPECableDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "BIKE 1",
+   "services": []
+  },
+  "out": "NPECableDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "Power",
+   "services": [
+    "1818"
+   ]
+  },
+  "out": "CyclingPowerDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "Cad",
+   "services": [
+    "1816"
+   ]
+  },
+  "out": "CadenceSensorDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "Watch",
+   "services": [
+    "180D"
+   ]
+  },
+  "out": null
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "PITPAT-T01",
+   "services": [
+    "FBA0"
+   ]
+  },
+  "out": "PitPatTreadmillDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "KS-ST-A1P",
+   "services": [
+    "FE00"
+   ]
+  },
+  "out": "KingsmithDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "WalkingPad R1",
+   "services": []
+  },
+  "out": "KingsmithDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "KS-HD-Z1D",
+   "services": []
+  },
+  "out": null
+ }
+]

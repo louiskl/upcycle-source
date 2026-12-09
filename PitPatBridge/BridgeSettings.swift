@@ -11,6 +11,24 @@ enum SettingsKey {
     static let powerFactor = "powerFactor"
     static let minResistance = "minResistance"
     static let ftp = "ftp"
+    static let weightKg = "weightKg"            // body weight for treadmill watts
+    static let ftpTestedAt = "ftpTestedAt"      // Date of the last power test
+    static let ftpPrevious = "ftpPrevious"      // value before that test, for "+12 %"
+}
+
+/// "Deine Leistung" (FTP): watts you can hold for about an hour. Until the rider takes the test it's a
+/// guess from the onboarding level; a test every 6 weeks keeps workouts and Auto-Watt right.
+enum Power {
+    static let retestDays = 42
+
+    static func startValue(level: String) -> Int {
+        switch level { case "new": 110; case "sporty": 200; default: 150 }
+    }
+
+    static func retestDue(testedAt: Date?, now: Date = .now) -> Bool {
+        guard let testedAt else { return false }
+        return now.timeIntervalSince(testedAt) >= Double(retestDays) * 86_400
+    }
 }
 
 enum SettingsDefault {
@@ -51,6 +69,12 @@ extension UserDefaults {
     var ftp: Int {
         let value = integer(forKey: SettingsKey.ftp)
         return value == 0 ? 150 : value
+    }
+
+    /// Body weight for treadmill watts (default 75 kg, like Android).
+    var weightKg: Double {
+        let value = double(forKey: SettingsKey.weightKg)
+        return value == 0 ? 75 : value
     }
 
     var flatResistance: Int {

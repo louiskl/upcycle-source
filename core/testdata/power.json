@@ -1,0 +1,1179 @@
+[
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 0,
+   "lo": 1,
+   "hi": 15
+  },
+  "out": 1
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 0,
+   "lo": 0,
+   "hi": 23
+  },
+  "out": 0
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 0,
+   "lo": 1,
+   "hi": 100
+  },
+  "out": 1
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 0,
+   "lo": 0,
+   "hi": 100
+  },
+  "out": 0
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 0,
+   "lo": 1,
+   "hi": 32
+  },
+  "out": 1
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 0,
+   "lo": 1,
+   "hi": 24
+  },
+  "out": 1
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 1,
+   "lo": 1,
+   "hi": 15
+  },
+  "out": 1
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 1,
+   "lo": 0,
+   "hi": 23
+  },
+  "out": 0
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 1,
+   "lo": 1,
+   "hi": 100
+  },
+  "out": 1
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 1,
+   "lo": 0,
+   "hi": 100
+  },
+  "out": 0
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 1,
+   "lo": 1,
+   "hi": 32
+  },
+  "out": 1
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 1,
+   "lo": 1,
+   "hi": 24
+  },
+  "out": 1
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 2,
+   "lo": 1,
+   "hi": 15
+  },
+  "out": 1
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 2,
+   "lo": 0,
+   "hi": 23
+  },
+  "out": 1
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 2,
+   "lo": 1,
+   "hi": 100
+  },
+  "out": 4
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 2,
+   "lo": 0,
+   "hi": 100
+  },
+  "out": 3
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 2,
+   "lo": 1,
+   "hi": 32
+  },
+  "out": 2
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 2,
+   "lo": 1,
+   "hi": 24
+  },
+  "out": 2
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 12,
+   "lo": 1,
+   "hi": 15
+  },
+  "out": 6
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 12,
+   "lo": 0,
+   "hi": 23
+  },
+  "out": 8
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 12,
+   "lo": 1,
+   "hi": 100
+  },
+  "out": 36
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 12,
+   "lo": 0,
+   "hi": 100
+  },
+  "out": 35
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 12,
+   "lo": 1,
+   "hi": 32
+  },
+  "out": 12
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 12,
+   "lo": 1,
+   "hi": 24
+  },
+  "out": 9
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 16,
+   "lo": 1,
+   "hi": 15
+  },
+  "out": 8
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 16,
+   "lo": 0,
+   "hi": 23
+  },
+  "out": 11
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 16,
+   "lo": 1,
+   "hi": 100
+  },
+  "out": 49
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 16,
+   "lo": 0,
+   "hi": 100
+  },
+  "out": 48
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 16,
+   "lo": 1,
+   "hi": 32
+  },
+  "out": 16
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 16,
+   "lo": 1,
+   "hi": 24
+  },
+  "out": 12
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 17,
+   "lo": 1,
+   "hi": 15
+  },
+  "out": 8
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 17,
+   "lo": 0,
+   "hi": 23
+  },
+  "out": 12
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 17,
+   "lo": 1,
+   "hi": 100
+  },
+  "out": 52
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 17,
+   "lo": 0,
+   "hi": 100
+  },
+  "out": 52
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 17,
+   "lo": 1,
+   "hi": 32
+  },
+  "out": 17
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 17,
+   "lo": 1,
+   "hi": 24
+  },
+  "out": 13
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 31,
+   "lo": 1,
+   "hi": 15
+  },
+  "out": 15
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 31,
+   "lo": 0,
+   "hi": 23
+  },
+  "out": 22
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 31,
+   "lo": 1,
+   "hi": 100
+  },
+  "out": 97
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 31,
+   "lo": 0,
+   "hi": 100
+  },
+  "out": 97
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 31,
+   "lo": 1,
+   "hi": 32
+  },
+  "out": 31
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 31,
+   "lo": 1,
+   "hi": 24
+  },
+  "out": 23
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 32,
+   "lo": 1,
+   "hi": 15
+  },
+  "out": 15
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 32,
+   "lo": 0,
+   "hi": 23
+  },
+  "out": 23
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 32,
+   "lo": 1,
+   "hi": 100
+  },
+  "out": 100
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 32,
+   "lo": 0,
+   "hi": 100
+  },
+  "out": 100
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 32,
+   "lo": 1,
+   "hi": 32
+  },
+  "out": 32
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 32,
+   "lo": 1,
+   "hi": 24
+  },
+  "out": 24
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 40,
+   "lo": 1,
+   "hi": 15
+  },
+  "out": 15
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 40,
+   "lo": 0,
+   "hi": 23
+  },
+  "out": 23
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 40,
+   "lo": 1,
+   "hi": 100
+  },
+  "out": 100
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 40,
+   "lo": 0,
+   "hi": 100
+  },
+  "out": 100
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 40,
+   "lo": 1,
+   "hi": 32
+  },
+  "out": 32
+ },
+ {
+  "fn": "levels.device",
+  "args": {
+   "app": 40,
+   "lo": 1,
+   "hi": 24
+  },
+  "out": 24
+ },
+ {
+  "fn": "levels.app",
+  "args": {
+   "device": 0,
+   "lo": 1,
+   "hi": 15
+  },
+  "out": 1
+ },
+ {
+  "fn": "levels.app",
+  "args": {
+   "device": 0,
+   "lo": 1,
+   "hi": 24
+  },
+  "out": 1
+ },
+ {
+  "fn": "levels.app",
+  "args": {
+   "device": 0,
+   "lo": 1,
+   "hi": 32
+  },
+  "out": 1
+ },
+ {
+  "fn": "levels.app",
+  "args": {
+   "device": 0,
+   "lo": 1,
+   "hi": 36
+  },
+  "out": 1
+ },
+ {
+  "fn": "levels.app",
+  "args": {
+   "device": 1,
+   "lo": 1,
+   "hi": 15
+  },
+  "out": 1
+ },
+ {
+  "fn": "levels.app",
+  "args": {
+   "device": 1,
+   "lo": 1,
+   "hi": 24
+  },
+  "out": 1
+ },
+ {
+  "fn": "levels.app",
+  "args": {
+   "device": 1,
+   "lo": 1,
+   "hi": 32
+  },
+  "out": 1
+ },
+ {
+  "fn": "levels.app",
+  "args": {
+   "device": 1,
+   "lo": 1,
+   "hi": 36
+  },
+  "out": 1
+ },
+ {
+  "fn": "levels.app",
+  "args": {
+   "device": 2,
+   "lo": 1,
+   "hi": 15
+  },
+  "out": 3
+ },
+ {
+  "fn": "levels.app",
+  "args": {
+   "device": 2,
+   "lo": 1,
+   "hi": 24
+  },
+  "out": 2
+ },
+ {
+  "fn": "levels.app",
+  "args": {
+   "device": 2,
+   "lo": 1,
+   "hi": 32
+  },
+  "out": 2
+ },
+ {
+  "fn": "levels.app",
+  "args": {
+   "device": 2,
+   "lo": 1,
+   "hi": 36
+  },
+  "out": 2
+ },
+ {
+  "fn": "levels.app",
+  "args": {
+   "device": 8,
+   "lo": 1,
+   "hi": 15
+  },
+  "out": 17
+ },
+ {
+  "fn": "levels.app",
+  "args": {
+   "device": 8,
+   "lo": 1,
+   "hi": 24
+  },
+  "out": 10
+ },
+ {
+  "fn": "levels.app",
+  "args": {
+   "device": 8,
+   "lo": 1,
+   "hi": 32
+  },
+  "out": 8
+ },
+ {
+  "fn": "levels.app",
+  "args": {
+   "device": 8,
+   "lo": 1,
+   "hi": 36
+  },
+  "out": 7
+ },
+ {
+  "fn": "levels.app",
+  "args": {
+   "device": 12,
+   "lo": 1,
+   "hi": 15
+  },
+  "out": 25
+ },
+ {
+  "fn": "levels.app",
+  "args": {
+   "device": 12,
+   "lo": 1,
+   "hi": 24
+  },
+  "out": 16
+ },
+ {
+  "fn": "levels.app",
+  "args": {
+   "device": 12,
+   "lo": 1,
+   "hi": 32
+  },
+  "out": 12
+ },
+ {
+  "fn": "levels.app",
+  "args": {
+   "device": 12,
+   "lo": 1,
+   "hi": 36
+  },
+  "out": 11
+ },
+ {
+  "fn": "levels.app",
+  "args": {
+   "device": 15,
+   "lo": 1,
+   "hi": 15
+  },
+  "out": 32
+ },
+ {
+  "fn": "levels.app",
+  "args": {
+   "device": 15,
+   "lo": 1,
+   "hi": 24
+  },
+  "out": 20
+ },
+ {
+  "fn": "levels.app",
+  "args": {
+   "device": 15,
+   "lo": 1,
+   "hi": 32
+  },
+  "out": 15
+ },
+ {
+  "fn": "levels.app",
+  "args": {
+   "device": 15,
+   "lo": 1,
+   "hi": 36
+  },
+  "out": 13
+ },
+ {
+  "fn": "levels.app",
+  "args": {
+   "device": 24,
+   "lo": 1,
+   "hi": 15
+  },
+  "out": 32
+ },
+ {
+  "fn": "levels.app",
+  "args": {
+   "device": 24,
+   "lo": 1,
+   "hi": 24
+  },
+  "out": 32
+ },
+ {
+  "fn": "levels.app",
+  "args": {
+   "device": 24,
+   "lo": 1,
+   "hi": 32
+  },
+  "out": 24
+ },
+ {
+  "fn": "levels.app",
+  "args": {
+   "device": 24,
+   "lo": 1,
+   "hi": 36
+  },
+  "out": 21
+ },
+ {
+  "fn": "levels.app",
+  "args": {
+   "device": 32,
+   "lo": 1,
+   "hi": 15
+  },
+  "out": 32
+ },
+ {
+  "fn": "levels.app",
+  "args": {
+   "device": 32,
+   "lo": 1,
+   "hi": 24
+  },
+  "out": 32
+ },
+ {
+  "fn": "levels.app",
+  "args": {
+   "device": 32,
+   "lo": 1,
+   "hi": 32
+  },
+  "out": 32
+ },
+ {
+  "fn": "levels.app",
+  "args": {
+   "device": 32,
+   "lo": 1,
+   "hi": 36
+  },
+  "out": 28
+ },
+ {
+  "fn": "levels.app",
+  "args": {
+   "device": 36,
+   "lo": 1,
+   "hi": 15
+  },
+  "out": 32
+ },
+ {
+  "fn": "levels.app",
+  "args": {
+   "device": 36,
+   "lo": 1,
+   "hi": 24
+  },
+  "out": 32
+ },
+ {
+  "fn": "levels.app",
+  "args": {
+   "device": 36,
+   "lo": 1,
+   "hi": 32
+  },
+  "out": 32
+ },
+ {
+  "fn": "levels.app",
+  "args": {
+   "device": 36,
+   "lo": 1,
+   "hi": 36
+  },
+  "out": 32
+ },
+ {
+  "fn": "levels.app",
+  "args": {
+   "device": 200,
+   "lo": 1,
+   "hi": 15
+  },
+  "out": 32
+ },
+ {
+  "fn": "levels.app",
+  "args": {
+   "device": 200,
+   "lo": 1,
+   "hi": 24
+  },
+  "out": 32
+ },
+ {
+  "fn": "levels.app",
+  "args": {
+   "device": 200,
+   "lo": 1,
+   "hi": 32
+  },
+  "out": 32
+ },
+ {
+  "fn": "levels.app",
+  "args": {
+   "device": 200,
+   "lo": 1,
+   "hi": 36
+  },
+  "out": 32
+ },
+ {
+  "fn": "levels.speed",
+  "args": {
+   "cadence": 0
+  },
+  "out": 0
+ },
+ {
+  "fn": "levels.speed",
+  "args": {
+   "cadence": 1
+  },
+  "out": 0.37497622
+ },
+ {
+  "fn": "levels.speed",
+  "args": {
+   "cadence": 60
+  },
+  "out": 22.498573200000003
+ },
+ {
+  "fn": "levels.speed",
+  "args": {
+   "cadence": 85
+  },
+  "out": 31.8729787
+ },
+ {
+  "fn": "levels.speed",
+  "args": {
+   "cadence": 120
+  },
+  "out": 44.997146400000005
+ },
+ {
+  "fn": "bytes.sum8",
+  "args": {
+   "hex": "f0b1010a"
+  },
+  "out": 172
+ },
+ {
+  "fn": "bytes.sum8",
+  "args": {
+   "hex": "ffffff"
+  },
+  "out": 253
+ },
+ {
+  "fn": "bytes.xor8",
+  "args": {
+   "hex": "440501f9"
+  },
+  "out": 185
+ },
+ {
+  "fn": "bytes.xor8",
+  "args": {
+   "hex": ""
+  },
+  "out": 0
+ },
+ {
+  "fn": "power.estimate",
+  "args": {
+   "level": 12,
+   "cadence": 85,
+   "factor": 0.16
+  },
+  "out": 163
+ },
+ {
+  "fn": "power.estimate",
+  "args": {
+   "level": 32,
+   "cadence": 0,
+   "factor": 0.16
+  },
+  "out": 0
+ },
+ {
+  "fn": "power.estimate",
+  "args": {
+   "level": 1,
+   "cadence": 1,
+   "factor": 0.16
+  },
+  "out": 0
+ },
+ {
+  "fn": "power.estimate",
+  "args": {
+   "level": 22,
+   "cadence": 70,
+   "factor": 0.16
+  },
+  "out": 246
+ },
+ {
+  "fn": "power.estimate",
+  "args": {
+   "level": 2,
+   "cadence": 100,
+   "factor": 0.16
+  },
+  "out": 32
+ },
+ {
+  "fn": "power.estimate",
+  "args": {
+   "level": 12,
+   "cadence": 85,
+   "factor": 0.2
+  },
+  "out": 204
+ },
+ {
+  "fn": "power.estimate",
+  "args": {
+   "level": 32,
+   "cadence": 120,
+   "factor": 0.4
+  },
+  "out": 1536
+ },
+ {
+  "fn": "power.estimate",
+  "args": {
+   "level": 7,
+   "cadence": 33,
+   "factor": 0.123
+  },
+  "out": 28
+ },
+ {
+  "fn": "power.distanceStep",
+  "args": {
+   "speedKmh": 30,
+   "dt": 1
+  },
+  "out": 0.008333333333333333
+ },
+ {
+  "fn": "power.distanceStep",
+  "args": {
+   "speedKmh": 30,
+   "dt": 0.5
+  },
+  "out": 0.004166666666666667
+ },
+ {
+  "fn": "power.distanceStep",
+  "args": {
+   "speedKmh": 30,
+   "dt": 5
+  },
+  "out": 0.016666666666666666
+ },
+ {
+  "fn": "power.distanceStep",
+  "args": {
+   "speedKmh": 30,
+   "dt": -1
+  },
+  "out": 0
+ },
+ {
+  "fn": "power.distanceStep",
+  "args": {
+   "speedKmh": 0,
+   "dt": 1
+  },
+  "out": 0
+ },
+ {
+  "fn": "power.distanceStep",
+  "args": {
+   "speedKmh": 36,
+   "dt": null
+  },
+  "out": 0
+ },
+ {
+  "fn": "power.distanceStep",
+  "args": {
+   "speedKmh": 25.5,
+   "dt": 2
+  },
+  "out": 0.014166666666666666
+ },
+ {
+  "fn": "erg.level",
+  "args": {
+   "watts": 163,
+   "cadence": 85,
+   "factor": 0.16,
+   "minLevel": 2
+  },
+  "out": 12
+ },
+ {
+  "fn": "erg.level",
+  "args": {
+   "watts": 2000,
+   "cadence": 60,
+   "factor": 0.16,
+   "minLevel": 2
+  },
+  "out": 32
+ },
+ {
+  "fn": "erg.level",
+  "args": {
+   "watts": 10,
+   "cadence": 100,
+   "factor": 0.16,
+   "minLevel": 2
+  },
+  "out": 2
+ },
+ {
+  "fn": "erg.level",
+  "args": {
+   "watts": 200,
+   "cadence": 0,
+   "factor": 0.16,
+   "minLevel": 3
+  },
+  "out": 3
+ },
+ {
+  "fn": "erg.level",
+  "args": {
+   "watts": 150,
+   "cadence": 90.333,
+   "factor": 0.16,
+   "minLevel": 2
+  },
+  "out": 10
+ },
+ {
+  "fn": "erg.level",
+  "args": {
+   "watts": 250,
+   "cadence": 75,
+   "factor": 0.0,
+   "minLevel": 2
+  },
+  "out": 2
+ },
+ {
+  "fn": "erg.level",
+  "args": {
+   "watts": 120,
+   "cadence": 80,
+   "factor": 0.2,
+   "minLevel": 1
+  },
+  "out": 8
+ },
+ {
+  "fn": "manager.looksLikeFitness",
+  "args": {
+   "name": "Kopfhörer",
+   "services": []
+  },
+  "out": false
+ },
+ {
+  "fn": "manager.looksLikeFitness",
+  "args": {
+   "name": "",
+   "services": [
+    "1826"
+   ]
+  },
+  "out": true
+ },
+ {
+  "fn": "manager.looksLikeFitness",
+  "args": {
+   "name": "",
+   "services": [
+    "180D"
+   ]
+  },
+  "out": false
+ },
+ {
+  "fn": "manager.looksLikeFitness",
+  "args": {
+   "name": "mrk-x",
+   "services": []
+  },
+  "out": true
+ },
+ {
+  "fn": "manager.looksLikeFitness",
+  "args": {
+   "name": "My Bike",
+   "services": []
+  },
+  "out": true
+ },
+ {
+  "fn": "manager.looksLikeFitness",
+  "args": {
+   "name": "Cycle Pro",
+   "services": []
+  },
+  "out": true
+ },
+ {
+  "fn": "manager.looksLikeFitness",
+  "args": {
+   "name": "ZWIFT HUB",
+   "services": []
+  },
+  "out": true
+ },
+ {
+  "fn": "manager.looksLikeFitness",
+  "args": {
+   "name": "Watch",
+   "services": [
+    "FFF0"
+   ]
+  },
+  "out": true
+ }
+]

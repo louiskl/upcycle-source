@@ -3,6 +3,7 @@
 
 import CoreBluetooth
 import Foundation
+import UpcycleCore
 
 /// MCF bikes: Nordic UART, 20-byte frames, real power, read-only.
 /// Spec: docs/protocols/mcf.md.
@@ -39,10 +40,6 @@ final class MCFDriver: SerialBikeDriver, BikeDriver {
 
     /// 20 bytes, type E5: power BE (9-10), speed BE ÷10 (11-12), level (13), cadence (15).
     static func parse(_ data: Data) -> BikeReading? {
-        guard data.count == 20, data.byte(1) == 0xE5 else { return nil }
-        let cadence = data.byte(15)
-        return BikeReading(cadence: cadence, watts: cadence == 0 ? 0 : data.u16be(9),
-                           speedKmh: Double(data.u16be(11)) / 10,
-                           level: BikeLevels.app(max(data.byte(13), 1), lo: 1, hi: maxLevel), distanceKm: nil)
+        BikeReading(Mcf.shared.parse(d: data.kotlin))   // Kotlin core
     }
 }

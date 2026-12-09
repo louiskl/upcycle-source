@@ -65,6 +65,8 @@ struct PowerRing: View {
     var ergTarget: Int? = nil
     /// Power is estimated (no power meter): marked with "≈".
     var estimated = false
+    /// Shown instead of "Stufe n" (treadmill speed and hill, rower split).
+    var caption: String? = nil
 
     var body: some View {
         GeometryReader { geo in
@@ -112,7 +114,9 @@ struct PowerRing: View {
                     HStack(spacing: 4) {
                         if let ergTarget {
                             Glyph("scope", size: size * 0.06)
-                            Text("ERG \(ergTarget) W").contentTransition(.numericText())
+                            Text("Auto \(ergTarget) W").contentTransition(.numericText())
+                        } else if let caption {
+                            Text(verbatim: caption).lineLimit(1).minimumScaleFactor(0.6)
                         } else {
                             Glyph("dial.high.fill", size: size * 0.06)
                             Text("Stufe \(resistance)").contentTransition(.numericText())
@@ -454,6 +458,8 @@ struct Glyph: View {
         "list.bullet.rectangle.fill": "programs", "square.and.pencil": "edit", "sparkles": "sparkle",
         "square.and.arrow.up": "share", "square.and.arrow.down": "import", "iphone": "iphone",
         "flag.checkered": "flag", "minus": "minus", "calendar": "calendar", "flame.fill": "kcal", "speedometer": "speed",
+        // Machines (`Equipment.icon`).
+        "spinbike": "spinbike", "treadmill": "treadmill", "rower": "rower", "elliptical": "elliptical",
     ]
 
     var body: some View {
@@ -468,5 +474,13 @@ struct Glyph: View {
 extension Label where Title == Text, Icon == Glyph {
     init(_ title: LocalizedStringKey, glyph: String, size: CGFloat = 16) {
         self.init { Text(title) } icon: { Glyph(glyph, size: size) }
+    }
+}
+
+/// Small "PRO" tag.
+struct ProChip: View {
+    var body: some View {
+        Text(verbatim: "PRO").font(.caption2.weight(.heavy)).foregroundStyle(UC.lime)
+            .padding(.horizontal, 6).padding(.vertical, 2).background(UC.limeSoft, in: Capsule())
     }
 }

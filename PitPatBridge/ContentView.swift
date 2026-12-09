@@ -19,11 +19,33 @@ struct ContentView: View {
     let onEnd: () -> Void
 
     @State private var dragSteps = 0
+    /// Treadmill: target speed shown while dragging the speed dial; sent to the belt on release.
+    @State private var speedPreview: Double?
     @State private var bannerItem: UCBannerItem?
+    @AppStorage(RideTile.key) private var rideTilesBike = RideTile.store(RideTile.standard)
+    @AppStorage(RideTile.key(.treadmill)) private var rideTilesTreadmill = ""
+    @AppStorage(RideTile.key(.rower)) private var rideTilesRower = ""
+    /// Each machine keeps its own four tiles.
+    private var rideTiles: String {
+        get {
+            switch bike.equipment {
+            case .treadmill: rideTilesTreadmill
+            case .rower: rideTilesRower
+            default: rideTilesBike
+            }
+        }
+        nonmutating set {
+            switch bike.equipment {
+            case .treadmill: rideTilesTreadmill = newValue
+            case .rower: rideTilesRower = newValue
+            default: rideTilesBike = newValue
+            }
+        }
+    }
     @State private var isDragging = false
     @State private var showDiagnostics = false
     @State private var showSettings = false
-    @State private var showPower = false
+    @State private var showPower = UserDefaults.standard.string(forKey: "shot") == "power"
     @State private var showPaywall = false
     @State private var paywallReason = PaywallView.Reason.general
     @Environment(\.verticalSizeClass) private var verticalSizeClass
@@ -57,8 +79,8 @@ struct ContentView: View {
                 HStack(spacing: 28) {
                     // Time and status sit above the ring: the right column needs every point of
                     // height for program, heart rate, values and pause (iPhone landscape).
-                    VStack(spacing: 8) { bannerTop; ring }.frame(maxWidth: 620)
-                    VStack(spacing: 12) { bridgeBanner; programSection; heartRow; metricTiles; pausePill }
+                    VStack(spacing: 8) { bannerTop; hero }.frame(maxWidth: 620)
+                    VStack(spacing: 12) { bridgeBanner; programSection; heartRow; metricTiles; controls }
                         .frame(maxWidth: 520)
                 }
                 .frame(maxWidth: 1200)
@@ -69,11 +91,11 @@ struct ContentView: View {
                     bannerTop
                     bridgeBanner
                     programSection
-                    ring.frame(maxHeight: horizontalSizeClass == .regular ? 460 : 290)
+                    hero.frame(maxHeight: horizontalSizeClass == .regular ? 460 : 290)
                         .layoutPriority(1)
                     heartRow
                     metricTiles
-                    pausePill
+                    controls
                 }
                 .frame(maxWidth: 640)
                 .padding(.horizontal, 20)
@@ -99,11 +121,21 @@ struct ContentView: View {
         // Simulator look at the milestone banner (`-bannerDemo YES`): a split, kept up for screenshots.
         .task {
             guard UserDefaults.standard.bool(forKey: "bannerDemo") else { return }
+            if UserDefaults.standard.bool(forKey: "ghostDemo") {
+                // Ghost banner look: overtaking an earlier ride.
+                let day = Date().addingTimeInterval(-3 * 86_400).formatted(.dateTime.day().month(.abbreviated))
+                for _ in 0..<30 {
+                    bannerItem = UCBannerItem(icon: "ghost", title: String(localized: "Ghost überholt!"),
+                                              subtitle: String(localized: "Gegen dein Training vom \(day)"), trailing: "+" + GhostRace.distance(24))
+                    try? await Task.sleep(for: .seconds(2))
+                }
+                return
+            }
             for i in 0..<30 {
                 bannerItem = i % 2 == 0
                     ? UCBannerItem(badge: "3", title: String(localized: "Kilometer \(3)"), subtitle: "Ø 31,4 km/h · ≈162 W · ♥ 148", trailing: "1:55 ▲")
                     : UCBannerItem(icon: "trophy", title: String(localized: "Neue Medaille: \(NSLocalizedString("medal.km-100.name", comment: ""))"),
-                                   subtitle: String(localized: "Insgesamt \(100) km gefahren."))
+                                   subtitle: String(localized: "Insgesamt \(100) km geschafft."))
                 try? await Task.sleep(for: .seconds(2))
             }
         }
@@ -140,7 +172,7 @@ struct ContentView: View {
             }
             Spacer()
             HStack(spacing: 10) {
-                connectionDot("figure.indoor.cycle", bike.isConnected)
+                connectionDot(bike.equipment.icon, bike.isConnected)
                 connectionDot(heart.isConnected ? "heart.fill" : "applewatch", heartRate > 0)
                 if store.bridgeLocked {
                     // Free bridge time used up: tap to unlock.
@@ -151,7 +183,7 @@ struct ContentView: View {
                             .frame(width: 28, height: 28)
                             .background(Theme.accent, in: Circle())
                     }
-                    .accessibilityLabel("Rad-App freischalten")
+                    .accessibilityLabel(bike.equipment.appUnlock)
                 } else {
                     connectionDot("antenna.radiowaves.left.and.right", ftms.subscriberCount > 0)
                 }
@@ -159,8 +191,8 @@ struct ContentView: View {
                     if runner.isRunning {
                         Button("Abschnitt überspringen", systemImage: "forward.end.fill") { runner.skipStep() }
                     }
-                    Button(erg.isActive ? "ERG aus" : "ERG an", systemImage: "scope") { toggleErg() }
-                    Button("Leistung & FTP", systemImage: "bolt.fill") { showPower = true }
+                    Button(erg.isActive ? "Auto-Watt aus" : "Auto-Watt an", systemImage: "scope") { toggleErg() }
+                    Button("Deine Leistung", systemImage: "bolt.fill") { showPower = true }
                     Button("Einstellungen", systemImage: "slider.horizontal.3") { showSettings = true }
                     Button("Diagnose", systemImage: "waveform.path.ecg") { showDiagnostics = true }
                 } label: {
@@ -198,8 +230,14 @@ struct ContentView: View {
                     }
                 } else if let step = runner.currentStep {
                     HStack(alignment: .firstTextBaseline) {
-                        Text(step.name).textCase(.uppercase).font(Theme.label(14)).tracking(1.5)
-                            .foregroundStyle(Theme.accent)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(bike.equipment.stepName(step.name)).textCase(.uppercase).font(Theme.label(14)).tracking(1.5)
+                                .foregroundStyle(Theme.accent)
+                            // Treadmill programs suggest a speed; the runner sets it with a tap (the app never moves the belt).
+                            if bike.equipment == .treadmill, let hint = step.speedHint {
+                                Text("Tempo-Tipp \(Units.speedText(hint)) \(Units.speedUnit)").font(Theme.label(13)).foregroundStyle(UC.inkMuted)
+                            }
+                        }
                         Spacer()
                         Text(ProgramRunner.format(runner.stepRemaining))
                             .font(Theme.number(30))
@@ -219,11 +257,83 @@ struct ContentView: View {
 
     // MARK: - Ring
 
+    /// Treadmill: the ticks are the hill (0…15 %), the caption speed and hill. Rower: the split under the watts.
+    private var ringTicks: (value: Int, count: Int) {
+        let incline = bike.inclinePercent ?? bike.targetIncline
+        switch bike.equipment {
+        case .treadmill: return (min(max(Int(incline.rounded()), 0), 15), 16)
+        case .rower where !bike.capabilities.canSetResistance: return (0, Int(BikeManager.maxResistance))
+        default: return (Int(bike.targetResistance), Int(BikeManager.maxResistance))
+        }
+    }
+
+    private var ringCaption: String? {
+        let incline = bike.inclinePercent ?? bike.targetIncline
+        switch bike.equipment {
+        case .treadmill:
+            if bike.speedKmh <= 0.3, bike.capabilities.canSetSpeed { return String(localized: "Tippe +, um loszulaufen") }
+            return "\(Units.speedText(bike.speedKmh)) \(Units.speedUnit) · \(incline.formatted(.number.precision(.fractionLength(1)))) %"
+        case .rower where !bike.capabilities.canSetResistance:
+            return "\(MachineMath.splitText(speedKmh: bike.speedKmh)) /500 m"
+        default: return nil
+        }
+    }
+
+    /// Treadmill with speed or hill control: the two dials are the main thing, power is secondary.
+    @ViewBuilder private var hero: some View {
+        if bike.equipment == .treadmill, bike.capabilities.canSetSpeed || bike.capabilities.canSetIncline { treadmillHero } else { ring }
+    }
+
+    private var treadmillHero: some View {
+        let step = Units.imperial ? Units.kmPerMile * 0.1 : 0.5
+        let speed = bike.speedKmh > 0.3 ? bike.speedKmh : bike.targetSpeed
+        let shown = speedPreview ?? speed
+        let incline = bike.inclinePercent ?? bike.targetIncline
+        let sr = bike.capabilities.speedRange, ir = bike.capabilities.inclineRange
+        return VStack(spacing: 10) {
+            HStack(spacing: 12) {
+                if bike.capabilities.canSetSpeed {
+                    MachineDial(label: "Tempo", unit: Units.speedUnit, value: Units.speedText(shown),
+                                fraction: shown / sr.upperBound, pending: speedPreview != nil,
+                                hint: shown <= 0.3 ? "Hochziehen oder +" : nil,
+                                minus: { bike.changeSpeed(by: -step) }, plus: { bike.changeSpeed(by: step) },
+                                onDrag: { steps in
+                                    // Same rule as the buttons: from standstill the belt starts at its lowest speed.
+                                    speedPreview = speed <= 0.3 ? (steps > 0 ? sr.lowerBound : 0)
+                                        : min(max(speed + Double(steps) * step, sr.lowerBound), sr.upperBound)
+                                },
+                                onEnd: { steps in
+                                    if steps != 0 { bike.changeSpeed(by: Double(steps) * step) }
+                                    speedPreview = nil
+                                })
+                }
+                if bike.capabilities.canSetIncline {
+                    MachineDial(label: "Steigung", unit: "%", value: incline.formatted(.number.precision(.fractionLength(1))),
+                                fraction: (incline - ir.lowerBound) / max(ir.upperBound - ir.lowerBound, 1), pending: false, hint: nil,
+                                minus: { bike.changeIncline(by: -0.5) }, plus: { bike.changeIncline(by: 0.5) },
+                                onDrag: { steps in
+                                    bike.changeIncline(by: Double(steps - dragSteps) * 0.5)
+                                    dragSteps = steps
+                                },
+                                onEnd: { _ in dragSteps = 0 })
+                }
+            }
+            HStack(spacing: 16) {
+                Text(verbatim: "≈ \(bike.watts) W")
+                Text(verbatim: "\(Units.paceText(bike.speedKmh)) \(Units.paceUnit)")
+            }
+            .font(Theme.label(14)).monospacedDigit().foregroundStyle(UC.inkMuted)
+        }
+        .sensoryFeedback(.selection, trigger: speedPreview)
+        .sensoryFeedback(.selection, trigger: bike.targetSpeed)
+        .sensoryFeedback(.selection, trigger: bike.targetIncline)
+    }
+
     private var ring: some View {
-        PowerRing(watts: bike.watts, resistance: Int(bike.targetResistance),
-                  maxResistance: Int(BikeManager.maxResistance), zoneColor: Theme.zones[zone],
+        PowerRing(watts: bike.watts, resistance: ringTicks.value,
+                  maxResistance: ringTicks.count, zoneColor: Theme.zones[zone],
                   maxWatts: max(350, Double(UserDefaults.standard.ftp) * 1.6),
-                  ergTarget: erg.targetWatts, estimated: !bike.capabilities.measuresPower)
+                  ergTarget: erg.targetWatts, estimated: !bike.capabilities.measuresPower, caption: ringCaption)
             .scaleEffect(isDragging ? 1.04 : 1)
             .animation(.spring(duration: 0.3), value: isDragging)
             .contentShape(Rectangle())
@@ -233,8 +343,10 @@ struct ContentView: View {
                         isDragging = true
                         let steps = Int(-value.translation.height / 24)
                         if steps != dragSteps {
-                            // ERG: the same gesture moves the target power in 5 W steps.
-                            if erg.isActive {
+                            // ERG: the same gesture moves the target power in 5 W steps. Treadmill: the hill.
+                            if bike.equipment == .treadmill {
+                                bike.changeIncline(by: Double(steps - dragSteps) * 0.5)
+                            } else if erg.isActive {
                                 erg.adjust(by: (steps - dragSteps) * 5)
                             } else {
                                 bike.adjustResistance(by: steps - dragSteps)
@@ -279,25 +391,50 @@ struct ContentView: View {
     /// in a 2 × 2 grid instead of a thin row with empty space below.
     private var metricTiles: some View {
         let columns = tileAreaHeight >= 190 ? 2 : 4
-        let tiles: [(String, LocalizedStringKey, Color)] = [
-            // One calm language: white numbers, grey units – colour is kept for what means something (heart, zones).
-            ("\(bike.cadence)", "rpm", UC.inkMuted),
-            (Units.speedText(bike.speedKmh), LocalizedStringKey(Units.speedUnit), UC.inkMuted),
-            (Units.distanceText(bike.distanceKm), LocalizedStringKey(Units.distanceUnit), UC.inkMuted),
-            ("\(Int(session.kcal))", "kcal", UC.inkMuted),
-        ]
+        // One calm language: white numbers, grey units – colour is kept for what means something (heart, zones).
+        let tiles = RideTile.parse(rideTiles, kind: bike.equipment)
         return Grid(horizontalSpacing: 10, verticalSpacing: 10) {
             ForEach(0..<(tiles.count / columns), id: \.self) { row in
                 GridRow {
                     ForEach(0..<columns, id: \.self) { col in
-                        let t = tiles[row * columns + col]
-                        tile(t.0, t.1, t.2)
+                        let i = row * columns + col
+                        tile(value(tiles[i]), tiles[i].unit(bike.equipment), UC.inkMuted)
+                            .contextMenu { tileMenu(i, tiles) }
                     }
                 }
             }
         }
         .frame(minHeight: isWide ? 58 : 84, maxHeight: 360)
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { tileAreaHeight = $0 }
+    }
+
+    private func value(_ t: RideTile) -> String {
+        let s = session.samples
+        switch t {
+        case .cadence: return "\(bike.cadence)"
+        case .speed: return Units.speedText(bike.speedKmh)
+        case .distance: return Units.distanceText(bike.distanceKm)
+        case .kcal: return "\(Int(session.kcal))"
+        case .resistance: return "\(bike.resistance)"
+        case .avgWatts: return s.isEmpty ? "0" : "\(s.map(\.watts).reduce(0, +) / s.count)"
+        case .maxWatts: return "\(s.map(\.watts).max() ?? 0)"
+        case .avgSpeed: return Units.speedText(session.elapsed > 0 ? bike.distanceKm / (Double(session.elapsed) / 3600) : 0)
+        case .pace: return Units.paceText(bike.speedKmh)
+        case .incline: return (bike.inclinePercent ?? bike.targetIncline).formatted(.number.precision(.fractionLength(1)))
+        case .split: return MachineMath.splitText(speedKmh: bike.speedKmh)
+        case .strokes: return bike.strokes.map(String.init) ?? "--"
+        }
+    }
+
+    /// Long press a tile: swap what it shows (Pro).
+    @ViewBuilder private func tileMenu(_ i: Int, _ tiles: [RideTile]) -> some View {
+        if store.isPro {
+            Picker(selection: Binding(get: { tiles[i] }, set: { var t = tiles; t[i] = $0; rideTiles = RideTile.store(t) })) {
+                ForEach(RideTile.choices(bike.equipment)) { Text($0.title(bike.equipment)).tag($0) }
+            } label: { Text("Kachel zeigt") }
+        } else {
+            Button("Trainings-Bildschirm anpassen (Pro)", systemImage: "lock.fill") { openPaywall(.general) }
+        }
     }
 
     private func tile(_ value: String, _ unit: LocalizedStringKey, _ color: Color) -> some View {
@@ -328,6 +465,34 @@ struct ContentView: View {
     }
 
     // MARK: - Controls
+
+    /// Auto-Watt next to pause: visible instead of hidden in the menu – it's what makes a non-smart bike
+    /// feel smart. Free riders see it too (with PRO) and land on the Auto-Watt paywall.
+    @ViewBuilder private var controls: some View {
+        if bike.equipment == .treadmill { pausePill } else { bikeControls }
+    }
+
+    private var bikeControls: some View {
+        HStack(spacing: 10) {
+            // A rower without a brake the app can set has nothing for Auto-Watt to hold.
+            if bike.equipment != .rower || bike.capabilities.canSetResistance {
+            Button(action: toggleErg) {
+                VStack(spacing: 1) {
+                    Text("Auto-Watt").font(.system(size: 13, weight: .bold))
+                    if let w = erg.targetWatts { Text(verbatim: "\(w) W").font(Theme.number(18)).monospacedDigit() }
+                    else if !store.isPro { Text(verbatim: "PRO").font(.system(size: 10, weight: .heavy)).foregroundStyle(UC.lime) }
+                    else { Text("aus").font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.dim) }
+                }
+                .foregroundStyle(erg.isActive ? Color.black : .white)
+                .frame(width: 104, height: 60)
+                .background(erg.isActive ? Theme.accent : UC.surfaceRaised, in: Capsule())
+            }
+            .buttonStyle(PressScaleStyle())
+            .accessibilityValue(erg.isActive ? Text("an") : Text("aus"))
+            }
+            pausePill
+        }
+    }
 
     private var pausePill: some View {
         Button(action: togglePause) {
@@ -384,6 +549,12 @@ struct ContentView: View {
         } else {
             let start = bike.watts > 50 ? bike.watts / 5 * 5 : UserDefaults.standard.ftp * 6 / 10
             erg.set(start)
+            // First time: say what just happened, in one line.
+            if !UserDefaults.standard.bool(forKey: "ergExplained") {
+                UserDefaults.standard.set(true, forKey: "ergExplained")
+                bannerItem = UCBannerItem(icon: "target", title: String(localized: "Auto-Watt hält \(start) W"),
+                                          subtitle: String(localized: "Der Widerstand passt sich an, egal wie schnell du trittst. Ring ziehen = mehr oder weniger Watt."), seconds: 6)
+            }
         }
     }
 
@@ -405,10 +576,10 @@ struct ContentView: View {
                     .foregroundStyle(store.bridgeLocked ? Theme.resistance : Theme.time)
                 VStack(alignment: .leading, spacing: 1) {
                     if store.bridgeLocked {
-                        Text("Rad-App pausiert").font(.system(size: 15, weight: .bold))
-                        Text("Deine Fahrt hier läuft weiter.").font(.system(size: 13)).foregroundStyle(Theme.dim)
+                        Text(bike.equipment.appPaused).font(.system(size: 15, weight: .bold))
+                        Text("Dein Training hier läuft weiter.").font(.system(size: 13)).foregroundStyle(Theme.dim)
                     } else {
-                        Text("Rad-App: noch \(ProgramRunner.format(left)) gratis").font(.system(size: 15, weight: .bold)).monospacedDigit()
+                        Text(bike.equipment.appFreeLeft(ProgramRunner.format(left))).font(.system(size: 15, weight: .bold)).monospacedDigit()
                         Text("Mit Pro ohne Zeitlimit.").font(.system(size: 13)).foregroundStyle(Theme.dim)
                     }
                 }
@@ -432,6 +603,81 @@ struct ContentView: View {
     private func togglePause() {
         withAnimation(.snappy) { session.togglePause() }
         runner.isPaused = session.isPaused
+        if session.isPaused { bike.stopBelt() }
         watch.setPaused(session.isPaused)
+    }
+}
+
+/// Treadmill speed or hill: a tall card with + on top and − below, draggable up and down. Fills from the bottom
+/// like a gauge. `pending`: the value is a target still being chosen (speed is sent on release).
+private struct MachineDial: View {
+    let label: LocalizedStringKey
+    let unit: String
+    let value: String
+    let fraction: Double
+    let pending: Bool
+    let hint: LocalizedStringKey?
+    let minus: () -> Void
+    let plus: () -> Void
+    let onDrag: (Int) -> Void
+    let onEnd: (Int) -> Void
+    @State private var steps = 0
+    @State private var dragging = false
+    private let shape = RoundedRectangle(cornerRadius: 28, style: .continuous)
+
+    var body: some View {
+        VStack(spacing: 0) {
+            round("+", plus).accessibilityLabel("Mehr")
+            Spacer(minLength: 6)
+            Text(label).textCase(.uppercase).font(Theme.label(12)).tracking(1.5)
+                .foregroundStyle(pending ? Theme.accent : UC.inkMuted)
+            Text(verbatim: value).font(Theme.number(64)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.5)
+                .foregroundStyle(pending ? Theme.accent : UC.ink)
+                .contentTransition(.numericText()).animation(.snappy, value: value)
+            Group { if let hint { Text(hint) } else { Text(verbatim: unit) } }
+                .font(Theme.label(13)).foregroundStyle(UC.inkMuted).lineLimit(1).minimumScaleFactor(0.7)
+            Spacer(minLength: 6)
+            round("−", minus).accessibilityLabel("Weniger")
+        }
+        .padding(.vertical, 12)
+        .padding(.horizontal, 8)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background {
+            shape.fill(UC.surface)
+                .overlay(alignment: .bottom) {
+                    GeometryReader { g in
+                        LinearGradient(colors: [Theme.accent.opacity(0.30), Theme.accent.opacity(0.06)], startPoint: .top, endPoint: .bottom)
+                            .frame(height: g.size.height * min(max(fraction, 0), 1))
+                            .frame(maxHeight: .infinity, alignment: .bottom)
+                    }
+                }
+                .clipShape(shape)
+                .animation(.easeOut(duration: 0.35), value: fraction)
+        }
+        .overlay(shape.strokeBorder(Theme.accent.opacity(dragging ? 0.7 : 0.14), lineWidth: 1.5))
+        .scaleEffect(dragging ? 1.02 : 1)
+        .animation(.spring(duration: 0.3), value: dragging)
+        .contentShape(shape)
+        .gesture(
+            DragGesture(minimumDistance: 6)
+                .onChanged { v in
+                    dragging = true
+                    let s = Int(-v.translation.height / 22)
+                    if s != steps { steps = s; onDrag(s) }
+                }
+                .onEnded { _ in onEnd(steps); steps = 0; dragging = false })
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(label))
+        .accessibilityValue(Text(verbatim: "\(value) \(unit)"))
+        .accessibilityAdjustableAction { $0 == .increment ? plus() : minus() }
+    }
+
+    private func round(_ symbol: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(verbatim: symbol).font(.system(size: 28, weight: .bold)).foregroundStyle(Theme.accent)
+                .frame(width: 56, height: 56)
+                .background(UC.surfaceRaised, in: Circle())
+        }
+        .buttonStyle(PressScaleStyle())
     }
 }

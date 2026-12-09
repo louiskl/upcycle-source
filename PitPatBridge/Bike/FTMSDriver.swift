@@ -3,6 +3,7 @@
 
 import CoreBluetooth
 import Foundation
+import UpcycleCore
 
 /// Any bike speaking the Bluetooth SIG Fitness Machine Service (FTMS, 0x1826): Schwinn IC4,
 /// newer Domyos and Yesoul models, many budget bikes (~100 names, see docs/protocols).
@@ -17,6 +18,12 @@ final class FTMSDriver: NSObject, BikeDriver {
     static let indoorBikeData = CBUUID(string: "2AD2")
     static let resistanceRange = CBUUID(string: "2AD6")
     static let controlPoint = CBUUID(string: "2AD9")
+    static let treadmillData = CBUUID(string: "2ACD")
+    static let crossTrainerData = CBUUID(string: "2ACE")
+    static let rowerData = CBUUID(string: "2AD1")
+    static let speedRange = CBUUID(string: "2AD4")
+    static let inclineRange = CBUUID(string: "2AD5")
+    private static let machineData: Set<CBUUID> = [indoorBikeData, treadmillData, crossTrainerData, rowerData]
 
     static func matches(name: String, advertisedServices: [CBUUID]) -> Bool {
         advertisedServices.contains(service)
@@ -35,6 +42,20 @@ final class FTMSDriver: NSObject, BikeDriver {
     private var lastSentLevel: UInt8?
     private var lastResistanceWrite = Date.distantPast
     private var controlBackoffUntil = Date.distantPast
+    /// Treadmill/rower/cross trainer extras (Kotlin core parses them).
+    private var speedTarget = false
+    private var inclineTarget = false
+    private var speedRange: ClosedRange<Double> = 1...16
+    private var inclineRange: ClosedRange<Double> = 0...15
+    private var inclineStep = 0.5
+    /// What the machine is, learned from its first data packet.
+    private var kind: Equipment?
+    var equipment: Equipment { kind ?? .bike }
+    /// Start (07) waits for the first data packet: never start a treadmill belt by itself.
+    private var pendingStart = false
+    private var controlAt = Date.distantPast
+    private var lastRate = 0.0
+    private var notified = false
 
     init(peripheral: CBPeripheral, events: BikeDriverEvents) {
         self.peripheral = peripheral
@@ -55,6 +76,11 @@ final class FTMSDriver: NSObject, BikeDriver {
         guard !quirks.readOnly else { return }
         // Lost control (other app took it, bike rebooted the session) → ask again.
         if !hasControl, controlPointChar != nil, Date() >= controlBackoffUntil { requestControl() }
+        // A bike that only sends data once started: start it after 5 s of silence, unless it takes speed targets.
+        if pendingStart, kind == nil, Date().timeIntervalSince(controlAt) > 5, !speedTarget {
+            pendingStart = false
+            write(FTMSCommand.startOrResume)
+        }
         if lastSentLevel != targetLevel || quirks.resendEveryTick { setLevel(targetLevel) }
     }
 
@@ -62,7 +88,11 @@ final class FTMSDriver: NSObject, BikeDriver {
         guard hasControl, !quirks.readOnly else { return }
         // Rate-limited bikes: skip; the next tick sends it (lastSentLevel stays behind).
         guard Date().timeIntervalSince(lastResistanceWrite) >= quirks.minResistanceInterval else { return }
-        if features.resistanceTarget || quirks.forceResistanceLevel {
+        if equipment == .treadmill {
+            // A treadmill has no resistance: a program's level becomes a hill (same grade mapping as the bridge).
+            guard inclineTarget else { return }
+            _ = setIncline((Double(level) - Double(UserDefaults.standard.flatResistance)) / UserDefaults.standard.gradeSlope)
+        } else if features.resistanceTarget || quirks.forceResistanceLevel {
             let device = range.deviceValue(forAppLevel: level, appMax: BikeManager.maxResistance)
             write(quirks.twoByteResistance
                   ? FTMSCommand.setResistance16(device)
@@ -83,6 +113,23 @@ final class FTMSDriver: NSObject, BikeDriver {
         write(FTMSCommand.setTargetPower(watts))
         return true
     }
+
+    func setSpeed(_ kmh: Double) -> Bool {
+        guard hasControl, !quirks.readOnly, speedTarget else { return false }
+        write(FtmsCommand.shared.setTargetSpeed(kmh: min(max(kmh, speedRange.lowerBound), speedRange.upperBound)).bytes)
+        return true
+    }
+
+    func setIncline(_ percent: Double) -> Bool {
+        guard hasControl, !quirks.readOnly, inclineTarget else { return false }
+        let step = inclineStep > 0 ? inclineStep : 0.5
+        let v = min(max((percent / step).rounded() * step, inclineRange.lowerBound), inclineRange.upperBound)
+        write(FtmsCommand.shared.setTargetIncline(percent: v).bytes)
+        lastResistanceWrite = Date()
+        return true
+    }
+
+    func startStop(_ start: Bool) { if hasControl { write(start ? FTMSCommand.startOrResume : FTMSCommand.stop) } }
 
     private func requestControl() {
         write(FTMSCommand.requestControl)
@@ -107,9 +154,9 @@ final class FTMSDriver: NSObject, BikeDriver {
     func peripheral(_ peripheral: CBPeripheral, didDiscoverCharacteristicsFor service: CBService, error: Error?) {
         for c in service.characteristics ?? [] {
             switch c.uuid {
-            case Self.feature, Self.resistanceRange:
+            case Self.feature, Self.resistanceRange, Self.speedRange, Self.inclineRange:
                 peripheral.readValue(for: c)
-            case Self.indoorBikeData:
+            case _ where Self.machineData.contains(c.uuid):
                 peripheral.setNotifyValue(true, for: c)
             case Self.controlPoint:
                 controlPointChar = c
@@ -125,7 +172,8 @@ final class FTMSDriver: NSObject, BikeDriver {
         guard characteristic.isNotifying else { return }
         switch characteristic.uuid {
         case Self.controlPoint: if !quirks.readOnly { requestControl() }
-        case Self.indoorBikeData: events.ready()
+        case _ where Self.machineData.contains(characteristic.uuid):
+            if !notified { notified = true; events.ready() }
         default: break
         }
     }
@@ -135,7 +183,9 @@ final class FTMSDriver: NSObject, BikeDriver {
         switch characteristic.uuid {
         case Self.indoorBikeData:
             events.raw(data)
+            if let kind, kind != .bike { return }   // a few cross trainers also send bike data
             guard let d = FTMSParser.indoorBikeData(data) else { return }
+            learned(.bike)
             events.reading(BikeReading(
                 cadence: Int((d.cadence ?? 0).rounded()),
                 // Some budget bikes send the power field but always 0: estimate those instead.
@@ -143,8 +193,46 @@ final class FTMSDriver: NSObject, BikeDriver {
                 speedKmh: d.speedKmh,
                 level: d.resistance.map { range.appLevel(forDeviceValue: $0 / quirks.levelScale, appMax: BikeManager.maxResistance) },
                 distanceKm: d.distanceMeters.map { Double($0) / 1000 }))
+        case Self.treadmillData:
+            events.raw(data)
+            guard let d = FtmsParser.shared.treadmillData(data: data.kotlin) else { return }
+            learned(.treadmill)
+            let speed = d.speedKmh?.doubleValue ?? 0
+            events.reading(BikeReading(cadence: MachineMath.treadmillCadence(speedKmh: speed),
+                                       watts: d.power.map { Int($0.int32Value) }.flatMap { $0 > 0 ? $0 : nil },
+                                       speedKmh: speed, level: nil, distanceKm: d.distanceMeters.map { Double($0.int32Value) / 1000 },
+                                       equipment: .treadmill, inclinePercent: d.inclinePercent?.doubleValue))
+        case Self.rowerData:
+            events.raw(data)
+            guard let d = FtmsParser.shared.rowerData(data: data.kotlin) else { return }
+            learned(.rower)
+            // Stroke rate and count come in one packet, split and power in the next ("More Data"): merge them.
+            if let rate = d.cadence?.doubleValue { lastRate = rate }
+            let power = d.power.map { Int($0.int32Value) }.flatMap { $0 > 0 ? $0 : nil }
+                ?? d.splitSeconds.map { MachineMath.rowerWatts(split: Double($0.int32Value)) }
+            events.reading(BikeReading(cadence: Int(lastRate.rounded()), watts: power, speedKmh: d.speedKmh?.doubleValue,
+                                       level: d.resistance.map { range.appLevel(forDeviceValue: $0.doubleValue / quirks.levelScale, appMax: BikeManager.maxResistance) },
+                                       distanceKm: d.distanceMeters.map { Double($0.int32Value) / 1000 },
+                                       equipment: .rower, strokes: d.strokes.map { Int($0.int32Value) }))
+        case Self.crossTrainerData:
+            events.raw(data)
+            guard let d = FtmsParser.shared.crossTrainerData(data: data.kotlin) else { return }
+            learned(.elliptical)
+            events.reading(BikeReading(cadence: Int((d.cadence?.doubleValue ?? 0).rounded()),
+                                       watts: d.power.map { Int($0.int32Value) }.flatMap { $0 > 0 ? $0 : nil },
+                                       speedKmh: d.speedKmh?.doubleValue,
+                                       level: d.resistance.map { range.appLevel(forDeviceValue: $0.doubleValue / 10 / quirks.levelScale, appMax: BikeManager.maxResistance) },
+                                       distanceKm: d.distanceMeters.map { Double($0.int32Value) / 1000 },
+                                       equipment: .elliptical, inclinePercent: d.inclinePercent?.doubleValue))
+        case Self.speedRange:
+            if let r = FtmsParser.shared.range(data: data.kotlin, signed: false, scale: 0.01) { speedRange = r.min...r.max }
+            updateCapabilities()
+        case Self.inclineRange:
+            if let r = FtmsParser.shared.range(data: data.kotlin, signed: true, scale: 0.1) { inclineRange = r.min...r.max; inclineStep = r.step }
+            updateCapabilities()
         case Self.feature:
             features = FTMSParser.features(data) ?? features
+            if let f = FtmsParser.shared.features(data: data.kotlin) { speedTarget = f.speedTarget; inclineTarget = f.inclineTarget }
             updateCapabilities()
         case Self.resistanceRange:
             if quirks.deviceRange == nil { range = FTMSParser.resistanceRange(data) ?? range }
@@ -161,7 +249,21 @@ final class FTMSDriver: NSObject, BikeDriver {
         capabilities = BikeCapabilities(
             measuresPower: features.powerMeasurement,
             canSetResistance: writable && (features.resistanceTarget || features.simulation || quirks.forceResistanceLevel),
-            canSetTargetPower: writable && (features.powerTarget || quirks.forcePowerTarget))
+            canSetTargetPower: writable && (features.powerTarget || quirks.forcePowerTarget),
+            canSetSpeed: writable && speedTarget, canSetIncline: writable && inclineTarget,
+            speedRange: speedRange, inclineRange: inclineRange)
+        if equipment == .treadmill { capabilities.canSetResistance = false }
+    }
+
+    /// First data packet: now we know the kind and may send the deferred start (never to a treadmill).
+    private func learned(_ k: Equipment) {
+        let first = kind == nil
+        kind = k
+        if first { updateCapabilities() }
+        if first, pendingStart {
+            pendingStart = false
+            if k != .treadmill { write(FTMSCommand.startOrResume) }
+        }
     }
 
     private func handle(_ r: FTMSControlPointResponse) {
@@ -169,8 +271,11 @@ final class FTMSDriver: NSObject, BikeDriver {
         case (FTMSCommand.requestControl[0], .success):
             guard !hasControl else { return }   // duplicate answer: don't start twice
             hasControl = true
+            controlAt = Date()
             if quirks.stopBeforeStart { write(FTMSCommand.stop) }
-            write(FTMSCommand.startOrResume)
+            // A treadmill's belt starts only when the rider asks for it: no start before the first data packet
+            // says what the machine is, and never one for a treadmill.
+            if kind == nil { pendingStart = true } else if kind != .treadmill { write(FTMSCommand.startOrResume) }
             // Renpho only wakes up after a simulation command (2.43 %).
             if quirks.wakeWithSimulation { write(FTMSCommand.simulation(gradePercent: 2.43)) }
             lastSentLevel = nil   // send the current level on the next tick

@@ -1,0 +1,3036 @@
+[
+ {
+  "fn": "pitpat.parse",
+  "args": {
+   "hex": "00000000000c00007b000000000000000000000000000000ea5500000000"
+  },
+  "out": {
+   "cadence": 85,
+   "distanceKm": null,
+   "level": 12,
+   "speedKmh": 23.4,
+   "watts": null
+  }
+ },
+ {
+  "fn": "pitpat.parse",
+  "args": {
+   "hex": "000000000000000000000000000000000000000000000000000000000000"
+  },
+  "out": {
+   "cadence": 0,
+   "distanceKm": null,
+   "level": 0,
+   "speedKmh": 0,
+   "watts": null
+  }
+ },
+ {
+  "fn": "pitpat.parse",
+  "args": {
+   "hex": "0000000000200000000000000000000000000000000000ffffff00000000"
+  },
+  "out": {
+   "cadence": 255,
+   "distanceKm": null,
+   "level": 32,
+   "speedKmh": 6553.5,
+   "watts": null
+  }
+ },
+ {
+  "fn": "pitpat.parse",
+  "args": {
+   "hex": "6a065182010cd843"
+  },
+  "out": null
+ },
+ {
+  "fn": "pitpat.parse",
+  "args": {
+   "hex": ""
+  },
+  "out": null
+ },
+ {
+  "fn": "pitpat.resistance",
+  "args": {
+   "level": 0
+  },
+  "out": "6a0651820101d543"
+ },
+ {
+  "fn": "pitpat.resistance",
+  "args": {
+   "level": 1
+  },
+  "out": "6a0651820101d543"
+ },
+ {
+  "fn": "pitpat.resistance",
+  "args": {
+   "level": 12
+  },
+  "out": "6a065182010cd843"
+ },
+ {
+  "fn": "pitpat.resistance",
+  "args": {
+   "level": 32
+  },
+  "out": "6a0651820120f443"
+ },
+ {
+  "fn": "pitpat.resistance",
+  "args": {
+   "level": 99
+  },
+  "out": "6a0651820120f443"
+ },
+ {
+  "fn": "domyos.parse",
+  "args": {
+   "hex": "f0bc0000000000e600500000000c080000000000000000000000"
+  },
+  "out": {
+   "cadence": 80,
+   "distanceKm": null,
+   "level": 17,
+   "speedKmh": 23,
+   "watts": null
+  }
+ },
+ {
+  "fn": "domyos.parse",
+  "args": {
+   "hex": "f0ac9c"
+  },
+  "out": null
+ },
+ {
+  "fn": "domyos.parse",
+  "args": {
+   "hex": "0000000000000000000000000000000000000000000000000000"
+  },
+  "out": {
+   "cadence": 0,
+   "distanceKm": null,
+   "level": 1,
+   "speedKmh": 0,
+   "watts": null
+  }
+ },
+ {
+  "fn": "domyos.resistance",
+  "args": {
+   "level": -1
+  },
+  "out": "f0adffffffffffffffff01ffffffffffff0001ffffff8e"
+ },
+ {
+  "fn": "domyos.resistance",
+  "args": {
+   "level": 1
+  },
+  "out": "f0adffffffffffffffff01ffffffffffff0001ffffff8e"
+ },
+ {
+  "fn": "domyos.resistance",
+  "args": {
+   "level": 5
+  },
+  "out": "f0adffffffffffffffff05ffffffffffff0001ffffff92"
+ },
+ {
+  "fn": "domyos.resistance",
+  "args": {
+   "level": 15
+  },
+  "out": "f0adffffffffffffffff0fffffffffffff0001ffffff9c"
+ },
+ {
+  "fn": "domyos.resistance",
+  "args": {
+   "level": 99
+  },
+  "out": "f0adffffffffffffffff0fffffffffffff0001ffffff9c"
+ },
+ {
+  "fn": "domyos.init",
+  "args": {
+   "startPressed": false
+  },
+  "out": [
+   "f0c801b9",
+   "f0c9b9",
+   "f0a393",
+   "f0a494",
+   "f0a595",
+   "f0ab9b",
+   "f0c403b7",
+   "f0adffffffffffffffffffffffffffffffff01ffffff8b",
+   "f0cb020008ffffffffffffffffffffffffff01000001ffffffffb6",
+   "f0adffff0005ffffffffffffff0000ffffff01ffffff94"
+  ]
+ },
+ {
+  "fn": "domyos.init",
+  "args": {
+   "startPressed": true
+  },
+  "out": [
+   "f0c801b9",
+   "f0c9b9",
+   "f0a393",
+   "f0a494",
+   "f0a595",
+   "f0ab9b",
+   "f0c403b7",
+   "f0adffffffffffffffffffffffffffffffff01ffffff8b",
+   "f0cb020008ffffffffffffffffffffffffff01000001ffffffffb6",
+   "f0adffff0005ffffffffffffff0000ffffff01ffffff94",
+   "f0cbffffffffffffffffffffffff01001401ffffffffffffffffbd"
+  ]
+ },
+ {
+  "fn": "domyos.reassemble",
+  "args": {
+   "chunks": [
+    "f0bc0000000000e600500000000c080000000000",
+    "000000000000",
+    "f0db000000000000000000000000000000000000",
+    "00000000000000",
+    "f0bc0000000000e600500000000c080000000000",
+    "010203",
+    "f0bc0000000000e600500000000c080000000000000000000000",
+    "f0dd000000000000000000000000000000000000",
+    "0102030405"
+   ]
+  },
+  "out": [
+   null,
+   "f0bc0000000000e600500000000c080000000000000000000000",
+   null,
+   "f0db00000000000000000000000000000000000000000000000000",
+   null,
+   "010203",
+   "f0bc0000000000e600500000000c080000000000000000000000",
+   null,
+   "0102030405"
+  ]
+ },
+ {
+  "fn": "echelon.parse",
+  "args": {
+   "hex": "f0d2010ccf"
+  },
+  "out": {
+   "level": 12,
+   "type": "level"
+  }
+ },
+ {
+  "fn": "echelon.parse",
+  "args": {
+   "hex": "f0d1000000000001f4005a0000"
+  },
+  "out": {
+   "cadence": 90,
+   "distanceKm": 5,
+   "type": "metrics"
+  }
+ },
+ {
+  "fn": "echelon.parse",
+  "args": {
+   "hex": "f0e0000000000000"
+  },
+  "out": {
+   "type": "locked"
+  }
+ },
+ {
+  "fn": "echelon.parse",
+  "args": {
+   "hex": "f0a5010ea4"
+  },
+  "out": {
+   "type": "unlocked"
+  }
+ },
+ {
+  "fn": "echelon.parse",
+  "args": {
+   "hex": "f0d201"
+  },
+  "out": null
+ },
+ {
+  "fn": "echelon.parse",
+  "args": {
+   "hex": "00"
+  },
+  "out": null
+ },
+ {
+  "fn": "echelon.poll",
+  "args": {
+   "counter": 0
+  },
+  "out": "f0a0010192"
+ },
+ {
+  "fn": "echelon.poll",
+  "args": {
+   "counter": 1
+  },
+  "out": "f0a0010192"
+ },
+ {
+  "fn": "echelon.poll",
+  "args": {
+   "counter": 200
+  },
+  "out": "f0a001c859"
+ },
+ {
+  "fn": "echelon.poll",
+  "args": {
+   "counter": 255
+  },
+  "out": "f0a001ff90"
+ },
+ {
+  "fn": "echelon.resistance",
+  "args": {
+   "level": 0
+  },
+  "out": "f0b10101a3"
+ },
+ {
+  "fn": "echelon.resistance",
+  "args": {
+   "level": 10
+  },
+  "out": "f0b1010aac"
+ },
+ {
+  "fn": "echelon.resistance",
+  "args": {
+   "level": 32
+  },
+  "out": "f0b10120c2"
+ },
+ {
+  "fn": "echelon.resistance",
+  "args": {
+   "level": 40
+  },
+  "out": "f0b10120c2"
+ },
+ {
+  "fn": "echelon.watts",
+  "args": {
+   "level": 0,
+   "cadence": 0
+  },
+  "out": 0
+ },
+ {
+  "fn": "echelon.watts",
+  "args": {
+   "level": 1,
+   "cadence": 5
+  },
+  "out": 1
+ },
+ {
+  "fn": "echelon.watts",
+  "args": {
+   "level": 12,
+   "cadence": 85
+  },
+  "out": 72
+ },
+ {
+  "fn": "echelon.watts",
+  "args": {
+   "level": 32,
+   "cadence": 100
+  },
+  "out": 625
+ },
+ {
+  "fn": "echelon.watts",
+  "args": {
+   "level": 32,
+   "cadence": 110
+  },
+  "out": 688
+ },
+ {
+  "fn": "echelon.watts",
+  "args": {
+   "level": 40,
+   "cadence": 55
+  },
+  "out": 281
+ },
+ {
+  "fn": "echelon.watts",
+  "args": {
+   "level": -1,
+   "cadence": 30
+  },
+  "out": 5
+ },
+ {
+  "fn": "echelon.watts",
+  "args": {
+   "level": 20,
+   "cadence": 99
+  },
+  "out": 183
+ },
+ {
+  "fn": "sportstech.parse",
+  "args": {
+   "hex": "00000000000000000000c800010e0000004b0000"
+  },
+  "out": {
+   "cadence": 75,
+   "distanceKm": null,
+   "level": null,
+   "speedKmh": 27,
+   "watts": 200
+  }
+ },
+ {
+  "fn": "sportstech.parse",
+  "args": {
+   "hex": "00000000000000000000c8000000000000000000"
+  },
+  "out": {
+   "cadence": 0,
+   "distanceKm": null,
+   "level": null,
+   "speedKmh": 0,
+   "watts": 0
+  }
+ },
+ {
+  "fn": "sportstech.parse",
+  "args": {
+   "hex": "00000000000000000000000000000000000000"
+  },
+  "out": null
+ },
+ {
+  "fn": "sportstech.resistance",
+  "args": {
+   "level": -2
+  },
+  "out": "f2c3070400000000ffffbe"
+ },
+ {
+  "fn": "sportstech.resistance",
+  "args": {
+   "level": 0
+  },
+  "out": "f2c3070400000000ffffbe"
+ },
+ {
+  "fn": "sportstech.resistance",
+  "args": {
+   "level": 8
+  },
+  "out": "f2c3070408000000ffffc6"
+ },
+ {
+  "fn": "sportstech.resistance",
+  "args": {
+   "level": 23
+  },
+  "out": "f2c3070417000000ffffd5"
+ },
+ {
+  "fn": "sportstech.resistance",
+  "args": {
+   "level": 30
+  },
+  "out": "f2c3070417000000ffffd5"
+ },
+ {
+  "fn": "yesoul.parse",
+  "args": {
+   "hex": "0000007b0f005000fa000000"
+  },
+  "out": {
+   "cadence": 80,
+   "distanceKm": null,
+   "level": 32,
+   "speedKmh": 29.9980976,
+   "watts": 250
+  }
+ },
+ {
+  "fn": "yesoul.parse",
+  "args": {
+   "hex": "000000000000000100000000"
+  },
+  "out": {
+   "cadence": 0,
+   "distanceKm": null,
+   "level": 1,
+   "speedKmh": 0,
+   "watts": 0
+  }
+ },
+ {
+  "fn": "yesoul.parse",
+  "args": {
+   "hex": "0000000000000000000000"
+  },
+  "out": null
+ },
+ {
+  "fn": "fitshow.variant",
+  "args": {
+   "name": "MRK-S01"
+  },
+  "out": "merach"
+ },
+ {
+  "fn": "fitshow.variant",
+  "args": {
+   "name": "MRK-S26S-1"
+  },
+  "out": null
+ },
+ {
+  "fn": "fitshow.variant",
+  "args": {
+   "name": "MRK-R1"
+  },
+  "out": null
+ },
+ {
+  "fn": "fitshow.variant",
+  "args": {
+   "name": "X100-2"
+  },
+  "out": "virtufit"
+ },
+ {
+  "fn": "fitshow.variant",
+  "args": {
+   "name": "H9110 OSAKA 1"
+  },
+  "out": "h9110"
+ },
+ {
+  "fn": "fitshow.variant",
+  "args": {
+   "name": "fs-1"
+  },
+  "out": "generic"
+ },
+ {
+  "fn": "fitshow.variant",
+  "args": {
+   "name": "other"
+  },
+  "out": null
+ },
+ {
+  "fn": "fitshow.parse",
+  "args": {
+   "hex": "00000000000c500000d00700000000",
+   "variant": "merach"
+  },
+  "out": {
+   "cadence": 80,
+   "distanceKm": null,
+   "level": 16,
+   "speedKmh": null,
+   "watts": 200
+  }
+ },
+ {
+  "fn": "fitshow.parse",
+  "args": {
+   "hex": "00000000001e000000050000000000",
+   "variant": "h9110"
+  },
+  "out": {
+   "cadence": 0,
+   "distanceKm": null,
+   "level": 30,
+   "speedKmh": null,
+   "watts": 0
+  }
+ },
+ {
+  "fn": "fitshow.parse",
+  "args": {
+   "hex": "0000000000013c0000050000000000",
+   "variant": "virtufit"
+  },
+  "out": {
+   "cadence": 60,
+   "distanceKm": null,
+   "level": 1,
+   "speedKmh": null,
+   "watts": 1
+  }
+ },
+ {
+  "fn": "fitshow.parse",
+  "args": {
+   "hex": "000000000000fa004d0000000000",
+   "variant": "generic"
+  },
+  "out": {
+   "cadence": 77,
+   "distanceKm": null,
+   "level": null,
+   "speedKmh": 25,
+   "watts": null
+  }
+ },
+ {
+  "fn": "fitshow.parse",
+  "args": {
+   "hex": "00000000000000000000000000",
+   "variant": "merach"
+  },
+  "out": null
+ },
+ {
+  "fn": "fitshow.parse",
+  "args": {
+   "hex": "000000000000000000000000000000",
+   "variant": "generic"
+  },
+  "out": null
+ },
+ {
+  "fn": "fitshow.resistance",
+  "args": {
+   "level": 0
+  },
+  "out": "02440501f9b903"
+ },
+ {
+  "fn": "fitshow.resistance",
+  "args": {
+   "level": 1
+  },
+  "out": "02440501f9b903"
+ },
+ {
+  "fn": "fitshow.resistance",
+  "args": {
+   "level": 8
+  },
+  "out": "02440508ffb603"
+ },
+ {
+  "fn": "fitshow.resistance",
+  "args": {
+   "level": 24
+  },
+  "out": "024405180e5703"
+ },
+ {
+  "fn": "fitshow.resistance",
+  "args": {
+   "level": 25
+  },
+  "out": "02440519005803"
+ },
+ {
+  "fn": "fitshow.resistance",
+  "args": {
+   "level": 32
+  },
+  "out": "02440520006103"
+ },
+ {
+  "fn": "fitshow.resistance",
+  "args": {
+   "level": 40
+  },
+  "out": "02440520006103"
+ },
+ {
+  "fn": "fitshow.init",
+  "args": {
+   "variant": "merach"
+  },
+  "out": [
+   "aa01000155"
+  ]
+ },
+ {
+  "fn": "fitshow.init",
+  "args": {
+   "variant": "virtufit"
+  },
+  "out": [
+   "02424203",
+   "02424203",
+   "0241024303",
+   "0241034203",
+   "0244014503",
+   "02440a000000003caa1800c003",
+   "02424203",
+   "02440b01000000000000004e03",
+   "0244024603"
+  ]
+ },
+ {
+  "fn": "fitshow.init",
+  "args": {
+   "variant": "h9110"
+  },
+  "out": [
+   "02ab3b302a0d60011411e303",
+   "0243014203",
+   "02424203",
+   "0244014503",
+   "0244024603",
+   "0244024603",
+   "0241024303"
+  ]
+ },
+ {
+  "fn": "fitshow.init",
+  "args": {
+   "variant": "generic"
+  },
+  "out": [
+   "0244014503",
+   "02440b00000000000000004f03",
+   "02440a0000000046aa1900bb03",
+   "0244024603",
+   "0241024303"
+  ]
+ },
+ {
+  "fn": "fitshow.looksLikeBike",
+  "args": {
+   "hex": "0042000000000000000000000000"
+  },
+  "out": true
+ },
+ {
+  "fn": "fitshow.looksLikeBike",
+  "args": {
+   "hex": "0051000000000000000000000000"
+  },
+  "out": false
+ },
+ {
+  "fn": "fitshow.looksLikeBike",
+  "args": {
+   "hex": "000000000000000000000000"
+  },
+  "out": false
+ },
+ {
+  "fn": "fitshow.looksLikeBike",
+  "args": {
+   "hex": "00000000000000000000000000000000"
+  },
+  "out": false
+ },
+ {
+  "fn": "schwinn170.run",
+  "args": {
+   "steps": [
+    {
+     "hex": "112000000a000000000000000000000005",
+     "t": 0
+    },
+    {
+     "hex": "112000800a000000000200000000000005",
+     "t": 0.5
+    },
+    {
+     "hex": "112000000b000000000400000000000006",
+     "t": 1.0
+    },
+    {
+     "hex": "112000800b00000000060000000000001e",
+     "t": 1.5
+    },
+    {
+     "hex": "000061dc0560983a0000003e7b00",
+     "t": 1.6
+    },
+    {
+     "idle": true,
+     "t": 2.0
+    },
+    {
+     "idle": true,
+     "t": 4.5
+    },
+    {
+     "hex": "00006100006000000000003e7c00",
+     "t": 5.0
+    },
+    {
+     "idle": true,
+     "t": 6.0
+    },
+    {
+     "hex": "112000000c000000e8fd00000000000003",
+     "t": 7.0
+    },
+    {
+     "hex": "112000000d000000d00100000000000003",
+     "t": 8.0
+    },
+    {
+     "hex": "0102",
+     "t": 8.1
+    }
+   ]
+  },
+  "out": [
+   {
+    "cadence": 0,
+    "distanceKm": null,
+    "level": 5,
+    "speedKmh": 0,
+    "watts": null
+   },
+   {
+    "cadence": 0,
+    "distanceKm": null,
+    "level": 5,
+    "speedKmh": 0,
+    "watts": null
+   },
+   {
+    "cadence": 60,
+    "distanceKm": null,
+    "level": 6,
+    "speedKmh": 22.498573200000003,
+    "watts": null
+   },
+   {
+    "cadence": 60,
+    "distanceKm": null,
+    "level": 6,
+    "speedKmh": 22.498573200000003,
+    "watts": null
+   },
+   {
+    "cadence": 60,
+    "distanceKm": 1.97949312,
+    "level": 6,
+    "speedKmh": 24.14016,
+    "watts": 150
+   },
+   null,
+   {
+    "cadence": 0,
+    "distanceKm": 1.97949312,
+    "level": 6,
+    "speedKmh": 0,
+    "watts": 0
+   },
+   {
+    "cadence": 0,
+    "distanceKm": 1.99558656,
+    "level": 6,
+    "speedKmh": 0,
+    "watts": 0
+   },
+   null,
+   {
+    "cadence": 0,
+    "distanceKm": 1.99558656,
+    "level": 3,
+    "speedKmh": 0,
+    "watts": 0
+   },
+   {
+    "cadence": 61,
+    "distanceKm": 1.99558656,
+    "level": 3,
+    "speedKmh": 0,
+    "watts": 0
+   },
+   null
+  ]
+ },
+ {
+  "fn": "lifespan.run",
+  "args": {
+   "steps": [
+    {
+     "query": 145,
+     "hex": "000005"
+    },
+    {
+     "query": 138,
+     "hex": "00000050"
+    },
+    {
+     "query": 133,
+     "hex": "0000007b"
+    },
+    {
+     "query": 130,
+     "hex": "00172d00"
+    },
+    {
+     "query": 132,
+     "hex": "00000096"
+    },
+    {
+     "query": 132,
+     "hex": "a1810096"
+    },
+    {
+     "query": 129,
+     "hex": "00000000"
+    },
+    {
+     "query": 138,
+     "hex": "000000"
+    },
+    {
+     "query": 145,
+     "hex": "a19100"
+    }
+   ]
+  },
+  "out": [
+   null,
+   {
+    "cadence": 80,
+    "distanceKm": null,
+    "level": 5,
+    "speedKmh": 0,
+    "watts": 0
+   },
+   null,
+   null,
+   {
+    "cadence": 80,
+    "distanceKm": 12.3,
+    "level": 5,
+    "speedKmh": 45,
+    "watts": 1000
+   },
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "fn": "lifespan.watts",
+  "args": {
+   "raw": 150,
+   "level": 5,
+   "cadence": 80
+  },
+  "out": 1000
+ },
+ {
+  "fn": "lifespan.watts",
+  "args": {
+   "raw": 150,
+   "level": 0,
+   "cadence": 80
+  },
+  "out": 150
+ },
+ {
+  "fn": "lifespan.watts",
+  "args": {
+   "raw": 0,
+   "level": 5,
+   "cadence": 80
+  },
+  "out": 0
+ },
+ {
+  "fn": "lifespan.watts",
+  "args": {
+   "raw": 150,
+   "level": 5,
+   "cadence": 0
+  },
+  "out": 0
+ },
+ {
+  "fn": "lifespan.watts",
+  "args": {
+   "raw": 7,
+   "level": 3,
+   "cadence": 61
+  },
+  "out": 21
+ },
+ {
+  "fn": "keep.parseOld",
+  "args": {
+   "hex": "000000000000000000000000000012005500c800"
+  },
+  "out": {
+   "cadence": 85,
+   "distanceKm": null,
+   "level": 16,
+   "speedKmh": null,
+   "watts": 200
+  }
+ },
+ {
+  "fn": "keep.parseOld",
+  "args": {
+   "hex": "0000000000000000000000000000000000000000"
+  },
+  "out": {
+   "cadence": 0,
+   "distanceKm": null,
+   "level": 1,
+   "speedKmh": null,
+   "watts": 0
+  }
+ },
+ {
+  "fn": "keep.parseOld",
+  "args": {
+   "hex": "00000000000000000000000000000000000000"
+  },
+  "out": null
+ },
+ {
+  "fn": "keep.payloads",
+  "args": {},
+  "out": {
+   "auth": "046100553130362f33ff0a18353966393532633231636633643130393064366138376333121066643265353031653665356464363230",
+   "deviceID": "01b3312f31ff6134633664323438353566623930376300",
+   "metricsQuery": "01b53130362f37",
+   "mode": "046100553130362f36",
+   "oldInit": [
+    "014bf6002e353664613432616464303663393938",
+    "0145013531303935313934640036623321c8",
+    "014502633866656365353736386366333330",
+    "01500334",
+    "0153210000",
+    "045322000080",
+    "045322000080",
+    "045322000080",
+    "01532a0000"
+   ],
+   "status": "046100553130362f34"
+  }
+ },
+ {
+  "fn": "keep.frame",
+  "args": {
+   "payload": "01b53130362f37",
+   "seq": 160,
+   "session": 305419896
+  },
+  "out": "a5a5a00013003216ef23550178563412000001b53130362f3724f9"
+ },
+ {
+  "fn": "keep.frame",
+  "args": {
+   "payload": "02b53130362f34ff",
+   "seq": 416,
+   "session": 4294967295
+  },
+  "out": "a5a5a00114003216ef235503ffffffff000002b53130362f34ffc134"
+ },
+ {
+  "fn": "keep.crc16",
+  "args": {
+   "hex": ""
+  },
+  "out": 0
+ },
+ {
+  "fn": "keep.crc16",
+  "args": {
+   "hex": "313233343536373839"
+  },
+  "out": 12739
+ },
+ {
+  "fn": "keep.varint",
+  "args": {
+   "value": 0
+  },
+  "out": "00"
+ },
+ {
+  "fn": "keep.varint",
+  "args": {
+   "value": 1
+  },
+  "out": "01"
+ },
+ {
+  "fn": "keep.varint",
+  "args": {
+   "value": 127
+  },
+  "out": "7f"
+ },
+ {
+  "fn": "keep.varint",
+  "args": {
+   "value": 128
+  },
+  "out": "8001"
+ },
+ {
+  "fn": "keep.varint",
+  "args": {
+   "value": 300
+  },
+  "out": "ac02"
+ },
+ {
+  "fn": "keep.varint",
+  "args": {
+   "value": 36000
+  },
+  "out": "a09902"
+ },
+ {
+  "fn": "keep.varint",
+  "args": {
+   "value": 4294967296
+  },
+  "out": "8080808010"
+ },
+ {
+  "fn": "keep.resistancePayload",
+  "args": {
+   "level": 0
+  },
+  "out": "01b53130362f37ff20e807"
+ },
+ {
+  "fn": "keep.resistancePayload",
+  "args": {
+   "level": 1
+  },
+  "out": "01b53130362f37ff20e807"
+ },
+ {
+  "fn": "keep.resistancePayload",
+  "args": {
+   "level": 18
+  },
+  "out": "01b53130362f37ff20d08c01"
+ },
+ {
+  "fn": "keep.resistancePayload",
+  "args": {
+   "level": 36
+  },
+  "out": "01b53130362f37ff20a09902"
+ },
+ {
+  "fn": "keep.resistancePayload",
+  "args": {
+   "level": 99
+  },
+  "out": "01b53130362f37ff20a09902"
+ },
+ {
+  "fn": "keep.fields",
+  "args": {
+   "hex": "080110ac02"
+  },
+  "out": {
+   "1": 1,
+   "2": 300
+  }
+ },
+ {
+  "fn": "keep.fields",
+  "args": {
+   "hex": "0a00"
+  },
+  "out": null
+ },
+ {
+  "fn": "keep.fields",
+  "args": {
+   "hex": "08"
+  },
+  "out": null
+ },
+ {
+  "fn": "keep.fields",
+  "args": {
+   "hex": ""
+  },
+  "out": {}
+ },
+ {
+  "fn": "keep.parseNew",
+  "args": {
+   "hex": "ef233216554500000000000001b53130362f37ff08052812305538c801"
+  },
+  "out": {
+   "reading": {
+    "cadence": 85,
+    "distanceKm": null,
+    "level": 16,
+    "speedKmh": null,
+    "watts": 200
+   },
+   "type": "metrics"
+  }
+ },
+ {
+  "fn": "keep.parseNew",
+  "args": {
+   "hex": "ef233216554500000000000001b53130362f37ff08052800300038c801"
+  },
+  "out": {
+   "reading": {
+    "cadence": 0,
+    "distanceKm": null,
+    "level": null,
+    "speedKmh": null,
+    "watts": 0
+   },
+   "type": "metrics"
+  }
+ },
+ {
+  "fn": "keep.parseNew",
+  "args": {
+   "hex": "ef233216554500000000000001b53130362f37ff0800"
+  },
+  "out": null
+ },
+ {
+  "fn": "keep.parseNew",
+  "args": {
+   "hex": "ef233216550100000000000002b53130362f34ff0812"
+  },
+  "out": {
+   "level": 16,
+   "type": "level"
+  }
+ },
+ {
+  "fn": "keep.parseNew",
+  "args": {
+   "hex": "ef233216550100000000000002b53130362f34ff0a12"
+  },
+  "out": null
+ },
+ {
+  "fn": "keep.parseNew",
+  "args": {
+   "hex": "000000000000000000000000000000000000"
+  },
+  "out": null
+ },
+ {
+  "fn": "keep.extract",
+  "args": {
+   "chunks": [
+    "0011",
+    "a5a5a000",
+    "0300aabbcc",
+    "",
+    "ffff",
+    "a5a5010002001122",
+    "0000a5a5"
+   ]
+  },
+  "out": [
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   []
+  ]
+ },
+ {
+  "fn": "keep.extractFramed",
+  "args": {
+   "payloads": [
+    "01b53130362f37",
+    "02b53130362f34ff0801"
+   ],
+   "session": 7
+  },
+  "out": [
+   "3216ef23550107000000000001b53130362f37",
+   "3216ef23550307000000000002b53130362f34ff0801"
+  ]
+ },
+ {
+  "fn": "sole.parse",
+  "args": {
+   "hex": "001300000000000064005007d000fa0000000000"
+  },
+  "out": {
+   "cadence": 80,
+   "distanceKm": null,
+   "level": null,
+   "speedKmh": 32.1868,
+   "watts": 250
+  }
+ },
+ {
+  "fn": "sole.parse",
+  "args": {
+   "hex": "00130000000000000000000000010000000000000000"
+  },
+  "out": {
+   "cadence": 0,
+   "distanceKm": null,
+   "level": null,
+   "speedKmh": 0,
+   "watts": 0
+  }
+ },
+ {
+  "fn": "sole.parse",
+  "args": {
+   "hex": "0012000000000000000000000000000000000000"
+  },
+  "out": null
+ },
+ {
+  "fn": "sole.parse",
+  "args": {
+   "hex": "00130000000000000000000000000000000000"
+  },
+  "out": null
+ },
+ {
+  "fn": "sole.parseLevel",
+  "args": {
+   "hex": "5b02130a5d"
+  },
+  "out": 10
+ },
+ {
+  "fn": "sole.parseLevel",
+  "args": {
+   "hex": "5b0213005d"
+  },
+  "out": null
+ },
+ {
+  "fn": "sole.parseLevel",
+  "args": {
+   "hex": "5b02120a5d"
+  },
+  "out": null
+ },
+ {
+  "fn": "sole.parseLevel",
+  "args": {
+   "hex": "5b02130a"
+  },
+  "out": null
+ },
+ {
+  "fn": "sole.step",
+  "args": {
+   "from": 5,
+   "to": 8
+  },
+  "out": "5b02f1025d"
+ },
+ {
+  "fn": "sole.step",
+  "args": {
+   "from": 8,
+   "to": 5
+  },
+  "out": "5b02f1035d"
+ },
+ {
+  "fn": "sole.step",
+  "args": {
+   "from": 5,
+   "to": 5
+  },
+  "out": null
+ },
+ {
+  "fn": "sole.init",
+  "args": {
+   "r92": false
+  },
+  "out": [
+   "5b01f05d",
+   "5b0203015d",
+   "5b06070123009b435d",
+   "5b030810015d",
+   "5b0504000000005d",
+   "5b0202025d",
+   "5b0202025d",
+   "5b0202025d",
+   "5b0203045d"
+  ]
+ },
+ {
+  "fn": "sole.init",
+  "args": {
+   "r92": true
+  },
+  "out": [
+   "5b01f05d",
+   "5b01f05d",
+   "5b0400134f4b5d",
+   "5b0203015d",
+   "5b0400144f4b5d",
+   "5b0203015d",
+   "5b0400144f4b5d",
+   "5b0400144f4b5d",
+   "5b06070123009b435d",
+   "5b030810015d",
+   "5b0504000000005d",
+   "5b0202025d",
+   "5b0400094f4b5d",
+   "5b0400104f4b5d"
+  ]
+ },
+ {
+  "fn": "toorx.variant",
+  "args": {
+   "name": "TC123"
+  },
+  "out": {
+   "id": "23d3",
+   "init": [
+    "f0a0010192",
+    "f0a523d3048f",
+    "f0a023d386",
+    "f0a123d387",
+    "f0a323d30115010251015145",
+    "f0a423d3010101010101010101010195",
+    "f0af23d30297"
+   ],
+   "lengths": [
+    21
+   ],
+   "name": "Standard",
+   "resistanceID": 1,
+   "speedFromCadence": false
+  }
+ },
+ {
+  "fn": "toorx.variant",
+  "args": {
+   "name": "TC12A"
+  },
+  "out": null
+ },
+ {
+  "fn": "toorx.variant",
+  "args": {
+   "name": "x RI009R"
+  },
+  "out": {
+   "id": "23d3",
+   "init": [
+    "f0a0010192",
+    "f0a523d3048f",
+    "f0a023d386",
+    "f0a123d387",
+    "f0a323d30115010251015145",
+    "f0a423d3010101010101010101010195",
+    "f0af23d30297"
+   ],
+   "lengths": [
+    21
+   ],
+   "name": "Standard",
+   "resistanceID": 1,
+   "speedFromCadence": false
+  }
+ },
+ {
+  "fn": "toorx.variant",
+  "args": {
+   "name": "TUN 1"
+  },
+  "out": {
+   "id": "0301",
+   "init": [
+    "f0a0010192",
+    "f0a0030194",
+    "f0a1030195",
+    "f0a303010198",
+    "f0a50301029b",
+    "f0a2030196",
+    "f0a2030196",
+    "f0a2030196",
+    "f0a6030106a0",
+    "f0a2030196",
+    "f0a6030109a3"
+   ],
+   "lengths": [
+    20,
+    21
+   ],
+   "name": "Tunturi",
+   "resistanceID": 1,
+   "speedFromCadence": true
+  }
+ },
+ {
+  "fn": "toorx.variant",
+  "args": {
+   "name": "FIT HI WAY"
+  },
+  "out": {
+   "id": "0101",
+   "init": [
+    "f0a0010192",
+    "f0a0010192",
+    "f0a0020193",
+    "f0a0010192",
+    "f0a0020193",
+    "f0a0010192",
+    "f0a0020193",
+    "f0a0010192",
+    "f0a301010196",
+    "f0a4010101010101010101010101a0",
+    "f0a4010101010101010101010101a0",
+    "f0a501010299"
+   ],
+   "lengths": [
+    21
+   ],
+   "name": "Fithiway",
+   "resistanceID": 1,
+   "speedFromCadence": false
+  }
+ },
+ {
+  "fn": "toorx.variant",
+  "args": {
+   "name": "BIKZU_9"
+  },
+  "out": {
+   "id": "5431",
+   "init": [
+    "f0a0543115",
+    "f0a0543115",
+    "f0a0543115",
+    "f0a354310119",
+    "f0a454310101010101010101010123",
+    "f0a55431021c"
+   ],
+   "lengths": [
+    21
+   ],
+   "name": "Bikzu",
+   "resistanceID": 1,
+   "speedFromCadence": false
+  }
+ },
+ {
+  "fn": "toorx.variant",
+  "args": {
+   "name": "PASYOU-1"
+  },
+  "out": {
+   "id": "0101",
+   "init": [
+    "f0a0010192",
+    "f0a1010193",
+    "f0a301010196",
+    "f0a501010299",
+    "f0a60101069e"
+   ],
+   "lengths": [
+    19
+   ],
+   "name": "iConsole",
+   "resistanceID": 1,
+   "speedFromCadence": false
+  }
+ },
+ {
+  "fn": "toorx.variant",
+  "args": {
+   "name": "IBIKING+"
+  },
+  "out": {
+   "id": "0101",
+   "init": [
+    "f0a0010192",
+    "f0a1010193",
+    "f0a301010196",
+    "f0a501010299",
+    "f0a60101069e"
+   ],
+   "lengths": [
+    21
+   ],
+   "name": "iConsole",
+   "resistanceID": 1,
+   "speedFromCadence": false
+  }
+ },
+ {
+  "fn": "toorx.variant",
+  "args": {
+   "name": "VIRTUFIT"
+  },
+  "out": {
+   "id": "1e01",
+   "init": [
+    "f0a0010192",
+    "f0a01e01af",
+    "f0a11e01b0",
+    "f0a01e01af",
+    "f0a11e01b0",
+    "f0a01e01af",
+    "f0a31e0101b3",
+    "f0a41e0101010101010101010101bd",
+    "f0a51e0102b6"
+   ],
+   "lengths": [
+    21
+   ],
+   "name": "VirtuFit",
+   "resistanceID": 30,
+   "speedFromCadence": false
+  }
+ },
+ {
+  "fn": "toorx.variant",
+  "args": {
+   "name": "VIFHTR1"
+  },
+  "out": {
+   "id": "1e01",
+   "init": [
+    "f0a0010192",
+    "f0a01e01af",
+    "f0a11e01b0",
+    "f0a01e01af",
+    "f0a11e01b0",
+    "f0a01e01af",
+    "f0a31e0101b3",
+    "f0a41e0101010101010101010101bd",
+    "f0a51e0102b6"
+   ],
+   "lengths": [
+    21
+   ],
+   "name": "VirtuFit",
+   "resistanceID": 30,
+   "speedFromCadence": false
+  }
+ },
+ {
+  "fn": "toorx.variant",
+  "args": {
+   "name": "VIFHTR2.1"
+  },
+  "out": null
+ },
+ {
+  "fn": "toorx.variant",
+  "args": {
+   "name": "ADIDAS 1234"
+  },
+  "out": {
+   "id": "5b01",
+   "init": [
+    "f0a0010192",
+    "f0a05b01ec",
+    "f0a15b01ed",
+    "f0a35b0101f0",
+    "f0a55b0102f3"
+   ],
+   "lengths": [
+    21
+   ],
+   "name": "Adidas",
+   "resistanceID": 91,
+   "speedFromCadence": false
+  }
+ },
+ {
+  "fn": "toorx.variant",
+  "args": {
+   "name": "ADIDAS"
+  },
+  "out": null
+ },
+ {
+  "fn": "toorx.variant",
+  "args": {
+   "name": "other"
+  },
+  "out": null
+ },
+ {
+  "fn": "toorx.parse",
+  "args": {
+   "name": "TC123",
+   "hex": "0000000000000333015600000000000003330d0000"
+  },
+  "out": {
+   "cadence": 85,
+   "distanceKm": null,
+   "level": 12,
+   "speedKmh": 25,
+   "watts": 25
+  }
+ },
+ {
+  "fn": "toorx.parse",
+  "args": {
+   "name": "TUN 1",
+   "hex": "0000000000000000015b00000000000001010000"
+  },
+  "out": {
+   "cadence": 90,
+   "distanceKm": null,
+   "level": 1,
+   "speedKmh": 33.66666,
+   "watts": 0
+  }
+ },
+ {
+  "fn": "toorx.parse",
+  "args": {
+   "name": "PASYOU-1",
+   "hex": "00000000000000000201000000000000040128"
+  },
+  "out": {
+   "cadence": 100,
+   "distanceKm": null,
+   "level": 32,
+   "speedKmh": 0,
+   "watts": 30
+  }
+ },
+ {
+  "fn": "toorx.parse",
+  "args": {
+   "name": "TC123",
+   "hex": "0000000000000000000000000000000000000000"
+  },
+  "out": null
+ },
+ {
+  "fn": "toorx.resistance",
+  "args": {
+   "name": "TC123",
+   "level": 0
+  },
+  "out": "f0a60101029a"
+ },
+ {
+  "fn": "toorx.resistance",
+  "args": {
+   "name": "TC123",
+   "level": 16
+  },
+  "out": "f0a6010111a9"
+ },
+ {
+  "fn": "toorx.resistance",
+  "args": {
+   "name": "TC123",
+   "level": 40
+  },
+  "out": "f0a6010121b9"
+ },
+ {
+  "fn": "toorx.resistance",
+  "args": {
+   "name": "VIRTUFIT",
+   "level": 0
+  },
+  "out": "f0a61e0102b7"
+ },
+ {
+  "fn": "toorx.resistance",
+  "args": {
+   "name": "VIRTUFIT",
+   "level": 16
+  },
+  "out": "f0a61e0111c6"
+ },
+ {
+  "fn": "toorx.resistance",
+  "args": {
+   "name": "VIRTUFIT",
+   "level": 40
+  },
+  "out": "f0a61e0121d6"
+ },
+ {
+  "fn": "toorx.resistance",
+  "args": {
+   "name": "ADIDAS 1234",
+   "level": 0
+  },
+  "out": "f0a65b0102f4"
+ },
+ {
+  "fn": "toorx.resistance",
+  "args": {
+   "name": "ADIDAS 1234",
+   "level": 16
+  },
+  "out": "f0a65b011103"
+ },
+ {
+  "fn": "toorx.resistance",
+  "args": {
+   "name": "ADIDAS 1234",
+   "level": 40
+  },
+  "out": "f0a65b012113"
+ },
+ {
+  "fn": "toorx.poll",
+  "args": {
+   "name": "TC123"
+  },
+  "out": "f0a223d388"
+ },
+ {
+  "fn": "toorx.poll",
+  "args": {
+   "name": "TUN 1"
+  },
+  "out": "f0a2030196"
+ },
+ {
+  "fn": "toorx.poll",
+  "args": {
+   "name": "BIKZU_1"
+  },
+  "out": "f0a2543117"
+ },
+ {
+  "fn": "sportsplus.variant",
+  "args": {
+   "name": "CARDIOFIT1"
+  },
+  "out": "cardiofit"
+ },
+ {
+  "fn": "sportsplus.variant",
+  "args": {
+   "name": "HT12345678"
+  },
+  "out": "ht"
+ },
+ {
+  "fn": "sportsplus.variant",
+  "args": {
+   "name": "HT1234567A"
+  },
+  "out": null
+ },
+ {
+  "fn": "sportsplus.variant",
+  "args": {
+   "name": "ABCDCARE123"
+  },
+  "out": "care"
+ },
+ {
+  "fn": "sportsplus.variant",
+  "args": {
+   "name": "CARE"
+  },
+  "out": null
+ },
+ {
+  "fn": "sportsplus.variant",
+  "args": {
+   "name": "x"
+  },
+  "out": null
+ },
+ {
+  "fn": "sportsplus.poll",
+  "args": {
+   "level": -1
+  },
+  "out": "2001000021"
+ },
+ {
+  "fn": "sportsplus.poll",
+  "args": {
+   "level": 0
+  },
+  "out": "2001000021"
+ },
+ {
+  "fn": "sportsplus.poll",
+  "args": {
+   "level": 12
+  },
+  "out": "20010c002d"
+ },
+ {
+  "fn": "sportsplus.poll",
+  "args": {
+   "level": 24
+  },
+  "out": "2001180039"
+ },
+ {
+  "fn": "sportsplus.poll",
+  "args": {
+   "level": 30
+  },
+  "out": "2001180039"
+ },
+ {
+  "fn": "sportsplus.run",
+  "args": {
+   "variant": "cardiofit",
+   "steps": [
+    "002009c40000000000000000",
+    "003000960000000000000000",
+    "002000000000000000000000",
+    "001000000000000000000000",
+    "0000000000000000000000"
+   ]
+  },
+  "out": [
+   {
+    "cadence": 262,
+    "changed": true,
+    "speedKmh": 25,
+    "watts": 0
+   },
+   {
+    "cadence": 262,
+    "changed": true,
+    "speedKmh": 25,
+    "watts": 150
+   },
+   {
+    "cadence": 0,
+    "changed": true,
+    "speedKmh": 0,
+    "watts": 150
+   },
+   {
+    "cadence": 0,
+    "changed": false,
+    "speedKmh": 0,
+    "watts": 150
+   },
+   {
+    "cadence": 0,
+    "changed": false,
+    "speedKmh": 0,
+    "watts": 150
+   }
+  ]
+ },
+ {
+  "fn": "sportsplus.run",
+  "args": {
+   "variant": "ht",
+   "steps": [
+    "000002450000000000000000",
+    "001000000000000000012300",
+    "000000000000000000000000"
+   ]
+  },
+  "out": [
+   {
+    "cadence": 70,
+    "changed": true,
+    "speedKmh": 24.5,
+    "watts": 0
+   },
+   {
+    "cadence": 70,
+    "changed": true,
+    "speedKmh": 24.5,
+    "watts": 123
+   },
+   {
+    "cadence": 0,
+    "changed": true,
+    "speedKmh": 0,
+    "watts": 123
+   }
+  ]
+ },
+ {
+  "fn": "sportsplus.run",
+  "args": {
+   "variant": "care",
+   "steps": [
+    "003000850000000000000000",
+    "002000000000000000000000"
+   ]
+  },
+  "out": [
+   {
+    "cadence": 85,
+    "changed": true,
+    "speedKmh": 31.8729787,
+    "watts": 0
+   },
+   {
+    "cadence": 85,
+    "changed": false,
+    "speedKmh": 31.8729787,
+    "watts": 0
+   }
+  ]
+ },
+ {
+  "fn": "skandika.poll",
+  "args": {
+   "level": 0
+  },
+  "out": "2001010022"
+ },
+ {
+  "fn": "skandika.poll",
+  "args": {
+   "level": 1
+  },
+  "out": "2001010022"
+ },
+ {
+  "fn": "skandika.poll",
+  "args": {
+   "level": 16
+  },
+  "out": "2001100031"
+ },
+ {
+  "fn": "skandika.poll",
+  "args": {
+   "level": 32
+  },
+  "out": "2001200041"
+ },
+ {
+  "fn": "skandika.poll",
+  "args": {
+   "level": 40
+  },
+  "out": "2001200041"
+ },
+ {
+  "fn": "skandika.isX2000",
+  "args": {
+   "name": "HT123456789"
+  },
+  "out": true
+ },
+ {
+  "fn": "skandika.isX2000",
+  "args": {
+   "name": "ht123456789"
+  },
+  "out": true
+ },
+ {
+  "fn": "skandika.isX2000",
+  "args": {
+   "name": "HT1234567890"
+  },
+  "out": false
+ },
+ {
+  "fn": "skandika.isX2000",
+  "args": {
+   "name": "BFCP"
+  },
+  "out": false
+ },
+ {
+  "fn": "skandika.run",
+  "args": {
+   "x2000": false,
+   "steps": [
+    "0000100000",
+    "0000400000",
+    "000002450000000000015000",
+    "001000850000000000000000",
+    "000000000000",
+    "00000000000000000000000000"
+   ]
+  },
+  "out": [
+   {
+    "cadence": 0,
+    "changed": false,
+    "level": 16,
+    "speedKmh": 0,
+    "watts": 0
+   },
+   {
+    "cadence": 0,
+    "changed": false,
+    "level": 16,
+    "speedKmh": 0,
+    "watts": 0
+   },
+   {
+    "cadence": 0,
+    "changed": true,
+    "level": 16,
+    "speedKmh": 24.5,
+    "watts": 150
+   },
+   {
+    "cadence": 85,
+    "changed": true,
+    "level": 16,
+    "speedKmh": 24.5,
+    "watts": 0
+   },
+   {
+    "cadence": 85,
+    "changed": false,
+    "level": 16,
+    "speedKmh": 24.5,
+    "watts": 0
+   },
+   {
+    "cadence": 85,
+    "changed": false,
+    "level": 16,
+    "speedKmh": 24.5,
+    "watts": 0
+   }
+  ]
+ },
+ {
+  "fn": "skandika.run",
+  "args": {
+   "x2000": true,
+   "steps": [
+    "000008000000",
+    "0000100000",
+    "002001000000000000000000",
+    "003000900000000000009900",
+    "000000000000000000000000"
+   ]
+  },
+  "out": [
+   {
+    "cadence": 0,
+    "changed": false,
+    "level": 8,
+    "speedKmh": 0,
+    "watts": 0
+   },
+   {
+    "cadence": 0,
+    "changed": false,
+    "level": 8,
+    "speedKmh": 0,
+    "watts": 0
+   },
+   {
+    "cadence": 0,
+    "changed": true,
+    "level": 8,
+    "speedKmh": 10,
+    "watts": 0
+   },
+   {
+    "cadence": 90,
+    "changed": true,
+    "level": 8,
+    "speedKmh": 10,
+    "watts": 99
+   },
+   {
+    "cadence": 90,
+    "changed": true,
+    "level": 8,
+    "speedKmh": 10,
+    "watts": 0
+   }
+  ]
+ },
+ {
+  "fn": "ultrasport.parse",
+  "args": {
+   "hex": "000000000000960000004600000000000000"
+  },
+  "out": {
+   "cadence": 70,
+   "distanceKm": null,
+   "level": null,
+   "speedKmh": null,
+   "watts": 150
+  }
+ },
+ {
+  "fn": "ultrasport.parse",
+  "args": {
+   "hex": "000000000000090000000000000000000000"
+  },
+  "out": {
+   "cadence": 0,
+   "distanceKm": null,
+   "level": null,
+   "speedKmh": null,
+   "watts": 0
+  }
+ },
+ {
+  "fn": "ultrasport.parse",
+  "args": {
+   "hex": "0000000000000000000000000000000000"
+  },
+  "out": null
+ },
+ {
+  "fn": "pafers.parse",
+  "args": {
+   "hex": "0000001c000c005000b4"
+  },
+  "out": {
+   "cadence": 80,
+   "distanceKm": null,
+   "level": 16,
+   "speedKmh": 28,
+   "watts": 180
+  }
+ },
+ {
+  "fn": "pafers.parse",
+  "args": {
+   "hex": "00000000000000000003"
+  },
+  "out": {
+   "cadence": 0,
+   "distanceKm": null,
+   "level": 1,
+   "speedKmh": 0,
+   "watts": 0
+  }
+ },
+ {
+  "fn": "pafers.parse",
+  "args": {
+   "hex": "0000000000000000000000"
+  },
+  "out": null
+ },
+ {
+  "fn": "pafers.resistance",
+  "args": {
+   "level": 0
+  },
+  "out": "55110101"
+ },
+ {
+  "fn": "pafers.resistance",
+  "args": {
+   "level": 12
+  },
+  "out": "5511010c"
+ },
+ {
+  "fn": "pafers.resistance",
+  "args": {
+   "level": 30
+  },
+  "out": "55110118"
+ },
+ {
+  "fn": "nautilus.parse",
+  "args": {
+   "hex": "004600c409001027000000000000",
+   "mph": true
+  },
+  "out": {
+   "cadence": 70,
+   "distanceKm": null,
+   "level": null,
+   "speedKmh": 40.2335,
+   "watts": 100
+  }
+ },
+ {
+  "fn": "nautilus.parse",
+  "args": {
+   "hex": "004600c409001027000000000000",
+   "mph": false
+  },
+  "out": {
+   "cadence": 70,
+   "distanceKm": null,
+   "level": null,
+   "speedKmh": 25,
+   "watts": 100
+  }
+ },
+ {
+  "fn": "nautilus.parse",
+  "args": {
+   "hex": "0000000000000500000000000000",
+   "mph": true
+  },
+  "out": {
+   "cadence": 0,
+   "distanceKm": null,
+   "level": null,
+   "speedKmh": 0,
+   "watts": 0
+  }
+ },
+ {
+  "fn": "nautilus.parse",
+  "args": {
+   "hex": "00000000000000000000000000",
+   "mph": true
+  },
+  "out": null
+ },
+ {
+  "fn": "flywheel.frame",
+  "args": {
+   "id": 12,
+   "hex": "0102"
+  },
+  "out": "ff040c01020b55"
+ },
+ {
+  "fn": "flywheel.frame",
+  "args": {
+   "id": 1,
+   "hex": ""
+  },
+  "out": "ff02010355"
+ },
+ {
+  "fn": "flywheel.extract",
+  "args": {
+   "chunks": [
+    "00ff04",
+    "0c0102",
+    "0b55ff",
+    "01",
+    "ff0201",
+    "0355ff03aa",
+    "bbcc55"
+   ]
+  },
+  "out": [
+   [],
+   [],
+   [
+    {
+     "data": "0102",
+     "id": 12
+    }
+   ],
+   [],
+   [],
+   [
+    {
+     "data": "",
+     "id": 1
+    }
+   ],
+   [
+    {
+     "data": "bb",
+     "id": 170
+    }
+   ]
+  ]
+ },
+ {
+  "fn": "flywheel.parseLive",
+  "args": {
+   "hex": "00fa0000000000000058013809"
+  },
+  "out": {
+   "cadence": 88,
+   "distanceKm": null,
+   "level": 19,
+   "speedKmh": 31.2,
+   "watts": 250
+  }
+ },
+ {
+  "fn": "flywheel.parseLive",
+  "args": {
+   "hex": "00fa0000000000000000000000"
+  },
+  "out": {
+   "cadence": 0,
+   "distanceKm": null,
+   "level": 1,
+   "speedKmh": 0,
+   "watts": 0
+  }
+ },
+ {
+  "fn": "flywheel.parseLive",
+  "args": {
+   "hex": "000000000000000000000000"
+  },
+  "out": null
+ },
+ {
+  "fn": "mcf.frame",
+  "args": {
+   "cmd": 208,
+   "hex": ""
+  },
+  "out": "f9d000c900000000000000000000000000000000"
+ },
+ {
+  "fn": "mcf.frame",
+  "args": {
+   "cmd": 213,
+   "hex": "01000000000000000000000000"
+  },
+  "out": "f9d50d01000000000000000000000000dc000000"
+ },
+ {
+  "fn": "mcf.frame",
+  "args": {
+   "cmd": 212,
+   "hex": "000000000000000000000000001f0f0102030405"
+  },
+  "out": "f9d414000000000000000000000000001f0f01020304051e"
+ },
+ {
+  "fn": "mcf.parse",
+  "args": {
+   "hex": "00e50000000000000000c8010e07005a00000000"
+  },
+  "out": {
+   "cadence": 90,
+   "distanceKm": null,
+   "level": 15,
+   "speedKmh": 27,
+   "watts": 200
+  }
+ },
+ {
+  "fn": "mcf.parse",
+  "args": {
+   "hex": "00e4000000000000000000000000000000000000"
+  },
+  "out": null
+ },
+ {
+  "fn": "mcf.parse",
+  "args": {
+   "hex": "00e5000000000000000003000000000000000000"
+  },
+  "out": {
+   "cadence": 0,
+   "distanceKm": null,
+   "level": 1,
+   "speedKmh": 0,
+   "watts": 0
+  }
+ },
+ {
+  "fn": "horizon.resistance",
+  "args": {
+   "level": 0
+  },
+  "out": "11000064000000"
+ },
+ {
+  "fn": "horizon.resistance",
+  "args": {
+   "level": 1
+  },
+  "out": "11000064000000"
+ },
+ {
+  "fn": "horizon.resistance",
+  "args": {
+   "level": 6
+  },
+  "out": "11000058020000"
+ },
+ {
+  "fn": "horizon.resistance",
+  "args": {
+   "level": 12
+  },
+  "out": "110000b0040000"
+ },
+ {
+  "fn": "horizon.resistance",
+  "args": {
+   "level": 20
+  },
+  "out": "110000b0040000"
+ },
+ {
+  "fn": "horizon.parseVendor",
+  "args": {
+   "hex": "00000000000000000000004d06"
+  },
+  "out": {
+   "cadence": 77,
+   "distanceKm": null,
+   "level": 15,
+   "speedKmh": null,
+   "watts": null
+  }
+ },
+ {
+  "fn": "horizon.parseVendor",
+  "args": {
+   "hex": "00000000000000000000000000"
+  },
+  "out": {
+   "cadence": 0,
+   "distanceKm": null,
+   "level": 1,
+   "speedKmh": null,
+   "watts": null
+  }
+ },
+ {
+  "fn": "horizon.parseVendor",
+  "args": {
+   "hex": "000000000000000000000000"
+  },
+  "out": null
+ },
+ {
+  "fn": "inspire.parse",
+  "args": {
+   "hex": "0000005000001400"
+  },
+  "out": {
+   "cadence": 80,
+   "distanceKm": null,
+   "level": 16,
+   "speedKmh": 29.9980976,
+   "watts": null
+  }
+ },
+ {
+  "fn": "inspire.parse",
+  "args": {
+   "hex": "0000000000000000"
+  },
+  "out": {
+   "cadence": 0,
+   "distanceKm": null,
+   "level": 1,
+   "speedKmh": 0,
+   "watts": null
+  }
+ },
+ {
+  "fn": "inspire.parse",
+  "args": {
+   "hex": "000000000000000000"
+  },
+  "out": null
+ },
+ {
+  "fn": "chrono.parse",
+  "args": {
+   "hex": "000000000000c409aa0000000000000000c800"
+  },
+  "out": {
+   "cadence": 85,
+   "distanceKm": null,
+   "level": null,
+   "speedKmh": 25,
+   "watts": 200
+  }
+ },
+ {
+  "fn": "chrono.parse",
+  "args": {
+   "hex": "00000000000000000100000000000000000500"
+  },
+  "out": {
+   "cadence": 0,
+   "distanceKm": null,
+   "level": null,
+   "speedKmh": 0,
+   "watts": 0
+  }
+ },
+ {
+  "fn": "chrono.parse",
+  "args": {
+   "hex": "000000000000000000000000000000000000"
+  },
+  "out": null
+ },
+ {
+  "fn": "volava.parse",
+  "args": {
+   "hex": "aa000080000000c80000005500001000"
+  },
+  "out": {
+   "cadence": 85,
+   "distanceKm": null,
+   "level": 16,
+   "speedKmh": 32.3,
+   "watts": 200
+  }
+ },
+ {
+  "fn": "volava.parse",
+  "args": {
+   "hex": "aa00008000000000000000000000000000000000"
+  },
+  "out": {
+   "cadence": 0,
+   "distanceKm": null,
+   "level": 1,
+   "speedKmh": 0,
+   "watts": 0
+  }
+ },
+ {
+  "fn": "volava.parse",
+  "args": {
+   "hex": "aa000180000000000000000000000000"
+  },
+  "out": null
+ },
+ {
+  "fn": "xcx.parse",
+  "args": {
+   "hex": "fa0500000000fa00000000000055000000c81000"
+  },
+  "out": {
+   "cadence": 85,
+   "distanceKm": null,
+   "level": 16,
+   "speedKmh": 25,
+   "watts": 200
+  }
+ },
+ {
+  "fn": "xcx.parse",
+  "args": {
+   "hex": "fa0500000000000000000000002c010000000001000000"
+  },
+  "out": {
+   "cadence": 300,
+   "distanceKm": null,
+   "level": 32,
+   "speedKmh": 0,
+   "watts": 0
+  }
+ },
+ {
+  "fn": "xcx.parse",
+  "args": {
+   "hex": "fa0500000000000000000000000000000000000000"
+  },
+  "out": null
+ },
+ {
+  "fn": "mepanel.run",
+  "args": {
+   "steps": [
+    "1e09c4",
+    "2d0055",
+    "690b54",
+    "4400",
+    "1e00",
+    "2d0000"
+   ]
+  },
+  "out": [
+   {
+    "cadence": 0,
+    "changed": true,
+    "speedKmh": 25,
+    "watts": 0
+   },
+   {
+    "cadence": 85,
+    "changed": true,
+    "speedKmh": 25,
+    "watts": 0
+   },
+   {
+    "cadence": 85,
+    "changed": true,
+    "speedKmh": 25,
+    "watts": 290
+   },
+   {
+    "cadence": 85,
+    "changed": false,
+    "speedKmh": 25,
+    "watts": 290
+   },
+   {
+    "cadence": 85,
+    "changed": false,
+    "speedKmh": 25,
+    "watts": 290
+   },
+   {
+    "cadence": 0,
+    "changed": true,
+    "speedKmh": 25,
+    "watts": 290
+   }
+  ]
+ },
+ {
+  "fn": "apex.parse",
+  "args": {
+   "hex": "000031002a0d00000000"
+  },
+  "out": {
+   "cadence": 84,
+   "distanceKm": null,
+   "level": 20,
+   "speedKmh": 31.498002480000004,
+   "watts": null
+  }
+ },
+ {
+  "fn": "apex.parse",
+  "args": {
+   "hex": "00003100002800000000"
+  },
+  "out": {
+   "cadence": 0,
+   "distanceKm": null,
+   "level": 1,
+   "speedKmh": 0,
+   "watts": null
+  }
+ },
+ {
+  "fn": "apex.parse",
+  "args": {
+   "hex": "00003000000000000000"
+  },
+  "out": null
+ },
+ {
+  "fn": "apex.command",
+  "args": {
+   "t": 0
+  },
+  "out": "aa55e000000000e0c33c"
+ },
+ {
+  "fn": "apex.command",
+  "args": {
+   "t": 1
+  },
+  "out": null
+ },
+ {
+  "fn": "apex.command",
+  "args": {
+   "t": 2
+  },
+  "out": "aa55e000000000e0c33c"
+ },
+ {
+  "fn": "apex.command",
+  "args": {
+   "t": 3
+  },
+  "out": null
+ },
+ {
+  "fn": "apex.command",
+  "args": {
+   "t": 4
+  },
+  "out": "eb5051010000000000a2"
+ },
+ {
+  "fn": "apex.command",
+  "args": {
+   "t": 5
+  },
+  "out": "eb5051010000000000a2"
+ },
+ {
+  "fn": "apex.command",
+  "args": {
+   "t": 6
+  },
+  "out": "eb5051010000000000a2"
+ },
+ {
+  "fn": "apex.command",
+  "args": {
+   "t": 7
+  },
+  "out": null
+ },
+ {
+  "fn": "apex.command",
+  "args": {
+   "t": 10
+  },
+  "out": "aa55e000000000e0c33c"
+ },
+ {
+  "fn": "apex.command",
+  "args": {
+   "t": 11
+  },
+  "out": null
+ },
+ {
+  "fn": "apex.command",
+  "args": {
+   "t": 15
+  },
+  "out": "aa55e000000000e0c33c"
+ },
+ {
+  "fn": "technogym.resistance",
+  "args": {
+   "level100": 1
+  },
+  "out": "f9010000e4021801031900"
+ },
+ {
+  "fn": "technogym.resistance",
+  "args": {
+   "level100": 50
+  },
+  "out": "f9011000e4021801031900"
+ },
+ {
+  "fn": "technogym.resistance",
+  "args": {
+   "level100": 100
+  },
+  "out": "f9012100e4021801031900"
+ },
+ {
+  "fn": "technogym.power",
+  "args": {
+   "watts": -5
+  },
+  "out": "f8010000e4021801031900"
+ },
+ {
+  "fn": "technogym.power",
+  "args": {
+   "watts": 150
+  },
+  "out": "f8019600e4021801031900"
+ },
+ {
+  "fn": "technogym.power",
+  "args": {
+   "watts": 600
+  },
+  "out": "f8015802e4021801031900"
+ },
+ {
+  "fn": "cycleops.watts",
+  "args": {
+   "level100": 0
+  },
+  "out": 100
+ },
+ {
+  "fn": "cycleops.watts",
+  "args": {
+   "level100": 55
+  },
+  "out": 155
+ },
+ {
+  "fn": "cycleops.erg",
+  "args": {
+   "watts": -1
+  },
+  "out": "00100100000000000000"
+ },
+ {
+  "fn": "cycleops.erg",
+  "args": {
+   "watts": 200
+  },
+  "out": "001001c8000000000000"
+ },
+ {
+  "fn": "cycleops.erg",
+  "args": {
+   "watts": 1000
+  },
+  "out": "001001e8030000000000"
+ },
+ {
+  "fn": "bkool.init",
+  "args": {
+   "fitnessBike": false
+  },
+  "out": [
+   "3025ffffffffff00",
+   "3225ffffff1e7f00",
+   "3325ffffff204e00",
+   "374c1dff800c4621",
+   "37ee16ff800c4621"
+  ]
+ },
+ {
+  "fn": "bkool.init",
+  "args": {
+   "fitnessBike": true
+  },
+  "out": [
+   "3025ffffffffff00",
+   "3225ffffff1e7f00",
+   "3325ffffff204e00",
+   "374c1dff800c4621",
+   "37c819ffe00a4621",
+   "37c819ffe00a4621",
+   "3225ffffff257f00"
+  ]
+ },
+ {
+  "fn": "bkool.power",
+  "args": {
+   "watts": -1
+  },
+  "out": "3125ffffffff0000"
+ },
+ {
+  "fn": "bkool.power",
+  "args": {
+   "watts": 250
+  },
+  "out": "3125ffffffffe803"
+ },
+ {
+  "fn": "bkool.grade",
+  "args": {
+   "grade": 0
+  },
+  "out": "3325ffffff204ea0"
+ },
+ {
+  "fn": "bkool.grade",
+  "args": {
+   "grade": 5.5
+  },
+  "out": "3325ffffff4650a0"
+ },
+ {
+  "fn": "bkool.grade",
+  "args": {
+   "grade": -3.2
+  },
+  "out": "3325ffffffe04ca0"
+ },
+ {
+  "fn": "bkool.grade",
+  "args": {
+   "grade": 10
+  },
+  "out": "3325ffffff0852a0"
+ },
+ {
+  "fn": "bkool.vendorCadence",
+  "args": {
+   "hex": "0000c00b00"
+  },
+  "out": 83
+ },
+ {
+  "fn": "bkool.vendorCadence",
+  "args": {
+   "hex": "0000ffff00"
+  },
+  "out": null
+ },
+ {
+  "fn": "bkool.vendorCadence",
+  "args": {
+   "hex": "0000c00b"
+  },
+  "out": null
+ },
+ {
+  "fn": "kettler.power",
+  "args": {
+   "watts": -5,
+   "seq": 4
+  },
+  "out": "810400068412010c0000"
+ },
+ {
+  "fn": "kettler.power",
+  "args": {
+   "watts": 180,
+   "seq": 5
+  },
+  "out": "810500068412010cb400"
+ },
+ {
+  "fn": "kettler.power",
+  "args": {
+   "watts": 300,
+   "seq": 255
+  },
+  "out": "81ff00068412010cfa00"
+ },
+ {
+  "fn": "npe.level",
+  "args": {
+   "hex": "ff1f000000000000000000000000001000000000"
+  },
+  "out": 16
+ },
+ {
+  "fn": "npe.level",
+  "args": {
+   "hex": "ff1f000000000000000000000000000000000000"
+  },
+  "out": null
+ },
+ {
+  "fn": "npe.level",
+  "args": {
+   "hex": "ff1e000000000000000000000000000300000000"
+  },
+  "out": null
+ }
+]

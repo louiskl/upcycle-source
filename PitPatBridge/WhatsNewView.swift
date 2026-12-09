@@ -25,9 +25,9 @@ struct WhatsNewView: View {
 
     private let items: [Item] = [
         .init(icon: "time", title: "Winter-Challenge",
-              text: "20 Fahrten vom 14. Dezember bis 6. Januar – mit eigener Medaille. Dein Stand steht auf dem Start-Tab."),
-        .init(icon: "trophy", title: "Medaillen", text: "29 Medaillen für Fahrten, Kilometer, Serien und mehr – auch für deine bisherigen Fahrten."),
-        .init(icon: "calendar", title: "Wochenziel und Serie", text: "Leg fest, wie oft du pro Woche fahren willst, und halte deine Serie."),
+              text: "20 Trainings vom 14. Dezember bis 6. Januar – mit eigener Medaille. Dein Stand steht auf dem Start-Tab."),
+        .init(icon: "trophy", title: "Medaillen", text: "29 Medaillen für Trainings, Kilometer, Serien und mehr – auch für deine bisherigen Trainings."),
+        .init(icon: "calendar", title: "Wochenziel und Serie", text: "Leg fest, wie oft du pro Woche trainieren willst, und halte deine Serie."),
         .init(icon: "distance", title: "Meilensteine und Zwischenzeiten",
               text: "Nach jedem Kilometer deine Zwischenzeit, dazu kurze Meldungen alle 10 Minuten – auch auf der Apple Watch."),
         .init(icon: "watch", title: "Einstellungen auf der Apple Watch",

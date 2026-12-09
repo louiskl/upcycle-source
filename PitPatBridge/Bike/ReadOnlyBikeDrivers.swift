@@ -3,6 +3,7 @@
 
 import CoreBluetooth
 import Foundation
+import UpcycleCore
 
 // Small read-only bikes that stream fixed packets: Inspire, Chrono, Volava, XCX, MePanel, Apex.
 
@@ -24,10 +25,7 @@ final class InspireDriver: SerialBikeDriver, BikeDriver {
 
     /// 8 bytes: cadence (3), level 1...40 (6).
     static func parse(_ data: Data) -> BikeReading? {
-        guard data.count == 8 else { return nil }
-        let cadence = data.byte(3)
-        return BikeReading(cadence: cadence, watts: nil, speedKmh: BikeLevels.speed(cadence: cadence),
-                           level: BikeLevels.app(max(data.byte(6), 1), lo: 1, hi: 40), distanceKm: nil)
+        BikeReading(Inspire.shared.parse(d: data.kotlin))   // Kotlin core
     }
 }
 
@@ -45,10 +43,7 @@ final class ChronoDriver: SerialBikeDriver, BikeDriver {
 
     /// 19 bytes: speed LE ÷100 (6-7), cadence ÷2 (8), power LE (17-18).
     static func parse(_ data: Data) -> BikeReading? {
-        guard data.count == 19 else { return nil }
-        let cadence = data.byte(8) / 2
-        return BikeReading(cadence: cadence, watts: cadence == 0 ? 0 : data.u16le(17),
-                           speedKmh: Double(data.u16le(6)) / 100, level: nil, distanceKm: nil)
+        BikeReading(Chrono.shared.parse(d: data.kotlin))   // Kotlin core
     }
 }
 
@@ -72,10 +67,7 @@ final class VolavaDriver: SerialBikeDriver, BikeDriver {
 
     /// ≥ 16 bytes, AA ?? 00 80: power BE (6-7), cadence (11), level (14).
     static func parse(_ data: Data) -> BikeReading? {
-        guard data.count >= 16, data.byte(0) == 0xAA, data.byte(2) == 0x00, data.byte(3) == 0x80 else { return nil }
-        let cadence = data.byte(11)
-        return BikeReading(cadence: cadence, watts: cadence == 0 ? 0 : data.u16be(6), speedKmh: 0.38 * Double(cadence),
-                           level: BikeLevels.app(max(data.byte(14), 1), lo: 1, hi: 32), distanceKm: nil)
+        BikeReading(Volava.shared.parse(d: data.kotlin))   // Kotlin core
     }
 }
 
@@ -94,11 +86,7 @@ final class XCXDriver: SerialBikeDriver, BikeDriver {
     /// 20 or 23 bytes starting FA 05: speed LE ÷10 (6-7), cadence LE (13-14), power (17),
     /// level LE (18-19).
     static func parse(_ data: Data) -> BikeReading? {
-        guard data.count == 20 || data.count == 23, data.byte(0) == 0xFA, data.byte(1) == 0x05 else { return nil }
-        let cadence = data.u16le(13)
-        return BikeReading(cadence: cadence, watts: cadence == 0 ? 0 : data.byte(17),
-                           speedKmh: Double(data.u16le(6)) / 10,
-                           level: BikeLevels.app(max(data.u16le(18), 1), lo: 1, hi: 32), distanceKm: nil)
+        BikeReading(Xcx.shared.parse(d: data.kotlin))   // Kotlin core
     }
 }
 
@@ -173,9 +161,6 @@ final class ApexDriver: SerialBikeDriver, BikeDriver {
 
     /// 10 bytes, byte 2 = 31: cadence ×2 (4), level inverted 33 − raw (5).
     static func parse(_ data: Data) -> BikeReading? {
-        guard data.count == 10, data.byte(2) == 0x31 else { return nil }
-        let cadence = data.byte(4) * 2
-        return BikeReading(cadence: cadence, watts: nil, speedKmh: BikeLevels.speed(cadence: cadence),
-                           level: BikeLevels.app(min(max(33 - data.byte(5), 1), 32), lo: 1, hi: 32), distanceKm: nil)
+        BikeReading(Apex.shared.parse(d: data.kotlin))   // Kotlin core
     }
 }

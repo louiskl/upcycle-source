@@ -142,4 +142,18 @@ struct AchievementTests {
         #expect(r.programId == nil && r.badges == nil && r.longestNonstop == nil)
         #expect(Achievements.evaluate([r], calendar: cal).unlocked["first-ride"] != nil)
     }
+
+    @Test func machineMedalsCountOnlyTheirMachineAndStayHiddenUntilUsed() {
+        var run = ride(day(2026, 11, 2), km: 12); run.equipment = "treadmill"
+        var row = ride(day(2026, 11, 3), km: 4); row.equipment = "rower"
+        let bikeOnly = Achievements.evaluate([ride(day(2026, 11, 1), km: 50)], calendar: cal)
+        #expect(bikeOnly.unlocked["first-run"] == nil && bikeOnly.unlocked["first-row"] == nil)
+        #expect(!Achievements.visible(Achievements.all.first { $0.id == "run-km-10" }!, bikeOnly.stats))
+
+        let r = Achievements.evaluate([ride(day(2026, 11, 1), km: 50), run, row], calendar: cal)
+        #expect(r.unlocked["first-run"] != nil && r.unlocked["run-km-10"] != nil && r.unlocked["run-km-100"] == nil)
+        #expect(r.unlocked["first-row"] != nil && r.unlocked["row-km-10"] == nil)
+        #expect(r.stats.runKm == 12 && r.stats.rowKm == 4 && r.stats.km == 66)
+        #expect(Achievements.visible(Achievements.all.first { $0.id == "row-km-100" }!, r.stats))
+    }
 }

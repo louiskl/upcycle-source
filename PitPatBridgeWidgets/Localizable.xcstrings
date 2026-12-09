@@ -24,7 +24,7 @@
       "localizations" : {},
       "shouldTranslate" : false
     },
-    "%lld Fahrten · %lld kcal" : {
+    "%lld Trainings · %lld kcal" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -40,13 +40,13 @@
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg Fahrt"
+                      "value" : "%arg Training"
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg Fahrten"
+                      "value" : "%arg Trainings"
                     }
                   }
                 }
@@ -68,13 +68,13 @@
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg ride"
+                      "value" : "%arg workout"
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg rides"
+                      "value" : "%arg workouts"
                     }
                   }
                 }
@@ -96,13 +96,13 @@
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg sesión"
+                      "value" : "%arg entrenamiento"
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg sesiones"
+                      "value" : "%arg entrenamientos"
                     }
                   }
                 }
@@ -124,13 +124,13 @@
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg sortie"
+                      "value" : "%arg entraînement"
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg sorties"
+                      "value" : "%arg entraînements"
                     }
                   }
                 }
@@ -152,13 +152,13 @@
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg uscita"
+                      "value" : "%arg allenamento"
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg uscite"
+                      "value" : "%arg allenamenti"
                     }
                   }
                 }
@@ -180,13 +180,13 @@
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg rit"
+                      "value" : "%arg training"
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg ritten"
+                      "value" : "%arg trainingen"
                     }
                   }
                 }
@@ -208,25 +208,25 @@
                   "few" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg jazdy"
+                      "value" : "%arg treningi"
                     }
                   },
                   "many" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg jazd"
+                      "value" : "%arg treningów"
                     }
                   },
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg jazda"
+                      "value" : "%arg trening"
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg jazdy"
+                      "value" : "%arg treningu"
                     }
                   }
                 }
@@ -320,82 +320,82 @@
         }
       }
     },
-    "Deine Fahrten im gewählten Zeitraum." : {
+    "Dein letztes Training mit Verlaufskurve." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your rides in the chosen period."
+            "value" : "Your last workout with its curve."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tus sesiones en el periodo elegido."
+            "value" : "Tu último entrenamiento con su curva."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tes sorties sur la période choisie."
+            "value" : "Ton dernier entraînement avec sa courbe."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le tue uscite nel periodo scelto."
+            "value" : "Il tuo ultimo allenamento con il grafico."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je ritten in de gekozen periode."
+            "value" : "Je laatste training met verloopcurve."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoje jazdy w wybranym okresie."
+            "value" : "Twój ostatni trening z wykresem."
           }
         }
       }
     },
-    "Deine letzte Fahrt mit Verlaufskurve." : {
+    "Deine Trainings im gewählten Zeitraum." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your last ride with its curve."
+            "value" : "Your workouts in the chosen period."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu última sesión con su curva."
+            "value" : "Tus entrenamientos en el periodo elegido."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ta dernière sortie avec sa courbe."
+            "value" : "Tes entraînements sur la période choisie."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La tua ultima uscita con il grafico."
+            "value" : "I tuoi allenamenti nel periodo scelto."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je laatste rit met verloopcurve."
+            "value" : "Je trainingen in de gekozen periode."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoja ostatnia jazda z wykresem."
+            "value" : "Twoje treningi w wybranym okresie."
           }
         }
       }
@@ -476,86 +476,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ten miesiąc"
-          }
-        }
-      }
-    },
-    "Fahrten" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rides"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sesiones"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sorties"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uscite"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ritten"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jazdy"
-          }
-        }
-      }
-    },
-    "Fahrten, Zeit, Distanz und Kalorien – Zeitraum wählbar." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rides, time, distance and calories – choose the period."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sesiones, tiempo, distancia y calorías: tú eliges el periodo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sorties, temps, distance et calories – période au choix."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uscite, tempo, distanza e calorie: scegli il periodo."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ritten, tijd, afstand en calorieën – periode naar keuze."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jazdy, czas, dystans i kalorie – wybierz okres."
           }
         }
       }
@@ -720,42 +640,42 @@
         }
       }
     },
-    "Letzte Fahrt" : {
+    "Letztes Training" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Last ride"
+            "value" : "Last workout"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Última sesión"
+            "value" : "Último entrenamiento"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dernière sortie"
+            "value" : "Dernier entraînement"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ultima uscita"
+            "value" : "Ultimo allenamento"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Laatste rit"
+            "value" : "Laatste training"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ostatnia jazda"
+            "value" : "Ostatni trening"
           }
         }
       }
@@ -800,42 +720,42 @@
         }
       }
     },
-    "Noch keine Fahrt" : {
+    "Noch kein Training" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No ride yet"
+            "value" : "No workout yet"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aún no hay sesiones"
+            "value" : "Aún no hay entrenamientos"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucune sortie"
+            "value" : "Aucun entraînement"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ancora nessuna uscita"
+            "value" : "Ancora nessun allenamento"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nog geen rit"
+            "value" : "Nog geen training"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Brak jazd"
+            "value" : "Brak treningów"
           }
         }
       }
@@ -1036,6 +956,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prędkość"
+          }
+        }
+      }
+    },
+    "Trainings" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workouts"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrenamientos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entraînements"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allenamenti"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trainingen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treningi"
+          }
+        }
+      }
+    },
+    "Trainings, Zeit, Distanz und Kalorien – Zeitraum wählbar." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workouts, time, distance and calories – choose the period."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrenamientos, tiempo, distancia y calorías: tú eliges el periodo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entraînements, temps, distance et calories – période au choix."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allenamenti, tempo, distanza e calorie: scegli il periodo."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trainingen, tijd, afstand en calorieën – periode naar keuze."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treningi, czas, dystans i kalorie – wybierz okres."
           }
         }
       }
@@ -1324,42 +1324,42 @@
         }
       }
     },
-    "Zusammenfassung und Kurve deiner letzten Fahrt – Kurve wählbar." : {
+    "Zusammenfassung und Kurve deines letzten Trainings – Kurve wählbar." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Summary and curve of your last ride – choose the curve."
+            "value" : "Summary and curve of your last workout – choose the curve."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Resumen y curva de tu última sesión: tú eliges la curva."
+            "value" : "Resumen y curva de tu último entrenamiento: tú eliges la curva."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Résumé et courbe de ta dernière sortie – courbe au choix."
+            "value" : "Résumé et courbe de ton dernier entraînement – courbe au choix."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Riepilogo e grafico della tua ultima uscita: scegli il grafico."
+            "value" : "Riepilogo e grafico del tuo ultimo allenamento: scegli il grafico."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Samenvatting en curve van je laatste rit – curve naar keuze."
+            "value" : "Samenvatting en curve van je laatste training – curve naar keuze."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Podsumowanie i wykres ostatniej jazdy – wybierz wykres."
+            "value" : "Podsumowanie i wykres ostatniego treningu – wybierz wykres."
           }
         }
       }
@@ -1412,7 +1412,7 @@
       "localizations" : {},
       "shouldTranslate" : false
     },
-    "km · %lld Fahrten" : {
+    "km · %lld Trainings" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1428,13 +1428,13 @@
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg Fahrt"
+                      "value" : "%arg Training"
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg Fahrten"
+                      "value" : "%arg Trainings"
                     }
                   }
                 }
@@ -1456,13 +1456,13 @@
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg ride"
+                      "value" : "%arg workout"
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg rides"
+                      "value" : "%arg workouts"
                     }
                   }
                 }
@@ -1484,13 +1484,13 @@
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg sesión"
+                      "value" : "%arg entrenamiento"
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg sesiones"
+                      "value" : "%arg entrenamientos"
                     }
                   }
                 }
@@ -1512,13 +1512,13 @@
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg sortie"
+                      "value" : "%arg entraînement"
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg sorties"
+                      "value" : "%arg entraînements"
                     }
                   }
                 }
@@ -1540,13 +1540,13 @@
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg uscita"
+                      "value" : "%arg allenamento"
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg uscite"
+                      "value" : "%arg allenamenti"
                     }
                   }
                 }
@@ -1568,13 +1568,13 @@
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg rit"
+                      "value" : "%arg training"
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg ritten"
+                      "value" : "%arg trainingen"
                     }
                   }
                 }
@@ -1596,25 +1596,25 @@
                   "few" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg jazdy"
+                      "value" : "%arg treningi"
                     }
                   },
                   "many" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg jazd"
+                      "value" : "%arg treningów"
                     }
                   },
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg jazda"
+                      "value" : "%arg trening"
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg jazdy"
+                      "value" : "%arg treningu"
                     }
                   }
                 }

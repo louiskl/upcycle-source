@@ -15,7 +15,7 @@ final class BikeManager: NSObject, ObservableObject {
     // MARK: - Published state
 
     @Published var isConnected = false
-    @Published var statusText = String(localized: "Suche nach Bike…")
+    @Published var statusText = String(localized: "Suche nach Gerät…")
     @Published var cadence: Int = 0
     @Published var watts: Int = 0
     /// What we want the bike at (buttons, gestures, programs, MyWhoosh), app scale.
@@ -25,6 +25,15 @@ final class BikeManager: NSObject, ObservableObject {
     @Published var resistance: UInt8 = 1
     @Published var speedKmh: Double = 0
     @Published var distanceKm: Double = 0
+    /// What the machine is (bike, treadmill, rower, cross trainer). Nothing connected: the one
+    /// picked at home or used last, so the idle screens don't fall back to a bike.
+    @Published var equipment: Equipment = .home
+    /// Treadmill/cross trainer hill in percent, rower stroke count.
+    @Published var inclinePercent: Double?
+    @Published var strokes: Int?
+    /// Treadmills: the belt speed and hill the rider asked for.
+    @Published var targetSpeed: Double = 0
+    @Published var targetIncline: Double = 0
     /// Seconds with cadence > 0 since `startSession`.
     @Published var elapsedSeconds: Int = 0
     /// Driver in use, for diagnostics and the "Beta" badge.
@@ -111,6 +120,56 @@ final class BikeManager: NSObject, ObservableObject {
         driver?.setTargetPower(watts) ?? false
     }
 
+    // MARK: - Treadmill
+
+    private var lastSpeedTap = Date.distantPast
+    private var lastInclineTap = Date.distantPast
+
+    /// Belt speed ± on the rider's tap only (safety: the app never changes it on its own). From standstill the
+    /// first + starts the belt at the lowest speed. Quick taps build on the last target; otherwise on what the
+    /// belt does (the console may have changed it).
+    func changeSpeed(by delta: Double) {
+        let range = capabilities.speedRange
+        let recent = Date().timeIntervalSince(lastSpeedTap) < 3
+        lastSpeedTap = Date()
+        let from = recent && targetSpeed > 0 ? targetSpeed : (speedKmh > 0.3 ? speedKmh : 0)
+        let to: Double
+        if from == 0 {
+            guard delta > 0 else { return }
+            to = range.lowerBound
+        } else {
+            to = min(max(from + delta, range.lowerBound), range.upperBound)
+        }
+        if isDemo { targetSpeed = to; return }
+        guard let driver else { return }
+        if from == 0 { driver.startStop(true) }
+        if driver.setSpeed(to) { targetSpeed = to }
+    }
+
+    func changeIncline(by delta: Double) {
+        let range = capabilities.inclineRange
+        let recent = Date().timeIntervalSince(lastInclineTap) < 3
+        lastInclineTap = Date()
+        let to = min(max((recent ? targetIncline : inclinePercent ?? targetIncline) + delta, range.lowerBound), range.upperBound)
+        if isDemo { targetIncline = to; return }
+        if driver?.setIncline(to) == true { targetIncline = to }
+    }
+
+    /// A program step's hill (absolute %). Only the hill – programs never touch the belt speed.
+    func setIncline(_ percent: Double) {
+        guard equipment == .treadmill, capabilities.canSetIncline else { return }
+        let to = min(max(percent, capabilities.inclineRange.lowerBound), capabilities.inclineRange.upperBound)
+        if isDemo { targetIncline = to; return }
+        if driver?.setIncline(to) == true { targetIncline = to }
+    }
+
+    /// Pause or end: stop the belt. Resuming never starts it again by itself.
+    func stopBelt() {
+        guard equipment == .treadmill else { return }
+        targetSpeed = 0
+        if !isDemo { driver?.startStop(false) }
+    }
+
     // MARK: - Driver events
 
     private func makeEvents() -> BikeDriverEvents {
@@ -148,8 +207,16 @@ final class BikeManager: NSObject, ObservableObject {
 
     private func handle(_ r: BikeReading) {
         let level = r.level ?? targetResistance
-        let newWatts = r.watts ?? Self.estimatedWatts(level: level, cadence: r.cadence,
-                                                      factor: UserDefaults.standard.powerFactor)
+        // Treadmills have no brake: walking/running power from speed, hill and body weight (ACSM).
+        let newWatts = r.watts ?? (r.equipment == .treadmill
+            ? MachineMath.treadmillWatts(speedKmh: r.speedKmh ?? 0, inclinePercent: r.inclinePercent ?? 0,
+                                         weightKg: UserDefaults.standard.weightKg)
+            : Self.estimatedWatts(level: level, cadence: r.cadence, factor: UserDefaults.standard.powerFactor))
+        if equipment != r.equipment { equipment = r.equipment }
+        // Remember the real machine, so the app shows it while nothing is connected.
+        if !isDemo, Equipment.home != r.equipment { UserDefaults.standard.set(r.equipment.rawValue, forKey: "homeEquipment") }
+        inclinePercent = r.inclinePercent
+        strokes = r.strokes
         cadence = r.cadence
         watts = newWatts
         if let speed = r.speedKmh {
@@ -237,17 +304,27 @@ final class BikeManager: NSObject, ObservableObject {
     private var demoTimer: Timer?
     private var demoDistanceKm = 0.0
     private var demoCadence = 88.0
+    private var demoKind = Equipment.bike
+    private var demoStrokes = 0.0
 
     /// A simulated bike: cadence drifts like a real rider's and drops a little when the
     /// resistance goes up; power is estimated exactly like for a real bike without a meter.
-    func startDemo() {
+    /// `kind`: try a treadmill or rower instead.
+    func startDemo(_ kind: Equipment = .bike) {
         if let current = peripheral { central.cancelPeripheralConnection(current) }
         reset()
         central.stopScan()
         isDemo = true
         driverName = "Demo"
         isBetaDriver = false
-        capabilities = BikeCapabilities(measuresPower: false, canSetResistance: true, canSetTargetPower: false)
+        demoKind = kind
+        demoDistanceKm = 0
+        demoStrokes = 0
+        demoCadence = kind == .rower ? 24 : 88
+        equipment = kind
+        capabilities = kind == .treadmill
+            ? BikeCapabilities(canSetResistance: false, canSetSpeed: true, canSetIncline: true, speedRange: 1...12, inclineRange: 0...12)
+            : BikeCapabilities(measuresPower: false, canSetResistance: kind != .rower, canSetTargetPower: false)
         isConnected = true
         statusText = String(localized: "Demo")
         timer?.invalidate()
@@ -262,12 +339,33 @@ final class BikeManager: NSObject, ObservableObject {
         isDemo = false
         reset()
         cadence = 0; watts = 0; speedKmh = 0
+        equipment = .home; targetSpeed = 0; targetIncline = 0
         onDemoHeartRate?(0)
-        statusText = String(localized: "Suche nach Bike…")
+        statusText = String(localized: "Suche nach Gerät…")
         startScan()
     }
 
     private func demoTick() {
+        switch demoKind {
+        case .treadmill:
+            let v = targetSpeed <= 0 ? 0 : targetSpeed + Double.random(in: -0.05...0.05)
+            demoDistanceKm += v / 3600
+            handle(BikeReading(cadence: MachineMath.treadmillCadence(speedKmh: v), watts: nil, speedKmh: v, level: nil,
+                               distanceKm: demoDistanceKm, equipment: .treadmill, inclinePercent: targetIncline))
+            onDemoHeartRate?(v <= 0 ? 72 : Int(85 + v * 6 + targetIncline * 3 + Double.random(in: -2...2)))
+            return
+        case .rower:
+            demoCadence = min(max(demoCadence + (26 - demoCadence) * 0.3 + Double.random(in: -1...1), 18), 34)
+            let split = 125 - (demoCadence - 26) * 2 + Double.random(in: -2...2)
+            let v = MachineMath.rowerSpeed(split: split)
+            demoDistanceKm += v / 3600
+            demoStrokes += demoCadence / 60
+            handle(BikeReading(cadence: Int(demoCadence.rounded()), watts: MachineMath.rowerWatts(split: split), speedKmh: v,
+                               level: targetResistance, distanceKm: demoDistanceKm, equipment: .rower, strokes: Int(demoStrokes)))
+            onDemoHeartRate?(Int(110 + Double(watts) * 0.2 + Double.random(in: -2...2)))
+            return
+        default: break
+        }
         let level = Double(targetResistance)
         let wanted = 95 - (level - 12) * 1.2
         demoCadence += (wanted - demoCadence) * 0.3 + Double.random(in: -2...2)
@@ -297,7 +395,7 @@ final class BikeManager: NSObject, ObservableObject {
         driver = driverType.init(peripheral: peripheral, events: makeEvents())
         driverName = driverType.displayName
         isBetaDriver = driverType.isBeta
-        statusText = String(localized: "Verbinde mit \(peripheral.name ?? "Bike")…")
+        statusText = String(localized: "Verbinde mit \(peripheral.name ?? String(localized: "Gerät"))…")
         central.connect(peripheral, options: nil)
     }
 
@@ -318,6 +416,15 @@ final class BikeManager: NSObject, ObservableObject {
     private func autoConnectIfObvious() {
         guard peripheral == nil, !autoConnectSuppressed else { return }
         if let id = Self.obviousChoice(candidates) { connect(to: id) }
+    }
+
+    /// Known from the driver alone (a generic FTMS machine says what it is once connected).
+    static func equipment(of driver: BikeDriver.Type) -> Equipment {
+        switch driver {
+        case is PitPatTreadmillDriver.Type, is KingsmithDriver.Type: .treadmill
+        case is EchelonRowerDriver.Type: .rower
+        default: .bike
+        }
     }
 
     static func obviousChoice(_ candidates: [BikeCandidate]) -> UUID? {
@@ -342,6 +449,11 @@ final class BikeManager: NSObject, ObservableObject {
         bikeHasOdometer = false
         bikeHasSpeed = false
         lastReadingAt = nil
+        equipment = .home
+        inclinePercent = nil
+        strokes = nil
+        targetSpeed = 0
+        targetIncline = 0
     }
 }
 
@@ -353,7 +465,7 @@ extension BikeManager: CBCentralManagerDelegate {
             statusText = String(localized: "Bluetooth ist aus")
             return
         }
-        statusText = String(localized: "Suche nach Bike…")
+        statusText = String(localized: "Suche nach Gerät…")
         startScan()
     }
 
@@ -372,7 +484,8 @@ extension BikeManager: CBCentralManagerDelegate {
         guard let driverType else { return }
         found[peripheral.identifier] = (peripheral, driverType)
         let candidate = BikeCandidate(id: peripheral.identifier, name: shown, driverName: driverType.displayName,
-                                      isBeta: driverType.isBeta, rssi: RSSI.intValue)
+                                      isBeta: driverType.isBeta, rssi: RSSI.intValue,
+                                      equipment: Self.equipment(of: driverType))
         if let i = candidates.firstIndex(where: { $0.id == candidate.id }) {
             // Adverts arrive many times a second; only redraw on a real signal change.
             if abs(candidates[i].rssi - candidate.rssi) >= 6 { candidates[i].rssi = candidate.rssi }

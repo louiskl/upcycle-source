@@ -32,6 +32,16 @@ struct PowerTests {
         #expect(free.intensity == nil)
         #expect(TrainingProgram.presets.contains { $0.steps.contains(where: \.measuresFTP) })
     }
+
+    @Test func startPowerFollowsLevelAndRetestAfterSixWeeks() {
+        #expect(Power.startValue(level: "new") < Power.startValue(level: "regular"))
+        #expect(Power.startValue(level: "regular") < Power.startValue(level: "sporty"))
+        #expect(Power.startValue(level: "") == 150)
+        let now = Date()
+        #expect(!Power.retestDue(testedAt: nil, now: now))
+        #expect(!Power.retestDue(testedAt: now.addingTimeInterval(-41 * 86_400), now: now))
+        #expect(Power.retestDue(testedAt: now.addingTimeInterval(-42 * 86_400), now: now))
+    }
 }
 
 @MainActor
@@ -59,6 +69,25 @@ struct ProGateTests {
         #expect(ProStore.trialEnd(start: start, owned: false, now: start + 7 * day) == nil)
         // Bought Pro during the trial: no countdown anymore.
         #expect(ProStore.trialEnd(start: start, owned: true, now: start + day) == nil)
+    }
+
+    @Test func offerRunsFortyEightHoursAfterTheTrial() {
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        let day: TimeInterval = 86_400
+        #expect(ProStore.trialOfferEnd(start: start, owned: false, now: start + 6 * day) == nil)          // trial still on
+        #expect(ProStore.trialOfferEnd(start: start, owned: false, now: start + 7.5 * day) == start + 9 * day)
+        #expect(ProStore.trialOfferEnd(start: start, owned: false, now: start + 9 * day) == nil)          // offer over
+        #expect(ProStore.trialOfferEnd(start: start, owned: true, now: start + 7.5 * day) == nil)
+        #expect(ProStore.trialOfferEnd(start: nil, owned: false, now: start) == nil)
+    }
+
+    @Test func freeBridgeMinutesStartOverEachDay() {
+        #expect(ProStore.bridgeUsedToday(stored: 420, storedDay: "2026-12-8", today: "2026-12-8") == 420)
+        #expect(ProStore.bridgeUsedToday(stored: 600, storedDay: "2026-12-8", today: "2026-12-9") == 0)
+        #expect(ProStore.bridgeUsedToday(stored: 600, storedDay: nil, today: "2026-12-9") == 0)
+        var cal = Calendar(identifier: .gregorian); cal.timeZone = TimeZone(identifier: "Europe/Berlin")!
+        let late = cal.date(from: DateComponents(year: 2026, month: 12, day: 8, hour: 23, minute: 59))!
+        #expect(ProStore.dayKey(late, cal) != ProStore.dayKey(late.addingTimeInterval(120), cal))
     }
 }
 
@@ -180,5 +209,27 @@ struct WatchWarmupRulesTests {
         #expect(!WatchRideRules.startsWarmupOnOpen(phoneWants: false, lastContact: t0, now: t0.addingTimeInterval(3)))
         #expect(!WatchRideRules.startsWarmupOnOpen(phoneWants: nil, lastContact: t0, now: t0.addingTimeInterval(3)))
         #expect(!WatchRideRules.startsWarmupOnOpen(phoneWants: true, lastContact: t0, now: t0.addingTimeInterval(60)))
+    }
+}
+
+struct ProNudgeTests {
+    private let now = Date(timeIntervalSince1970: 1_800_000_000)
+    private func pick(_ ride: Int, bridge: Int = 0, locked: Bool = false, plan: String? = nil, last: Date? = nil) -> ProNudge? {
+        ProNudge.pick(rideNumber: ride, rideMinutes: 34, bridgeSeconds: bridge, bridgeLimitReached: locked,
+                      planProgram: plan, lastShown: last, now: now)
+    }
+
+    @Test func showsOnRidesOneThreeFiveThenWeekly() {
+        #expect(pick(1) != nil && pick(3) != nil && pick(5) != nil)
+        #expect(pick(2) == nil && pick(4) == nil)
+        #expect(pick(6, last: now - 3 * 86_400) == nil)            // shown 3 days ago
+        #expect(pick(6, last: now - 8 * 86_400) != nil)            // a week has passed
+    }
+
+    @Test func saysWhatThisRiderMissed() {
+        #expect(pick(1, bridge: 900, locked: true)?.kind == .bridge(minutes: 10, of: 34))
+        #expect(pick(1, bridge: 900, locked: false)?.kind == .programs)       // never hit the limit
+        #expect(pick(7, last: nil)?.kind == .history(ride: 7))
+        #expect(pick(3, plan: "Ausdauer 45")?.kind == .plan("Ausdauer 45"))
     }
 }

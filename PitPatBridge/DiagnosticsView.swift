@@ -47,7 +47,7 @@ struct DiagnosticsView: View {
                 } header: {
                     Text("Unbekannte Fitnessgeräte")
                 } footer: {
-                    Text("Geräte, die wie ein Bike aussehen, für die Upcycle aber noch keinen Treiber hat. Schick uns die Liste, dann können wir dein Bike ergänzen.")
+                    Text("Geräte, die wie ein Trainingsgerät aussehen, für die Upcycle aber noch keinen Treiber hat. Schick uns die Liste, dann können wir dein Gerät ergänzen.")
                 }
             }
             .navigationTitle("Diagnose")
