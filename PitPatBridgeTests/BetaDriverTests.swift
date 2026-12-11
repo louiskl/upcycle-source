@@ -492,4 +492,25 @@ struct NPECableBikeTests {
         p[1] = 0x1E
         #expect(NPECableDriver.level(fromUART: Data(p)) == nil)
     }
+
+    /// Real packets from a Skandika Morpheus HT221209158: 11 characters, but standard types 00/10 (10.12.).
+    @Test func skandikaMorpheusVariantFromPackets() {
+        let cadence = Data([0x20, 0x10, 0x00, 0x56, 0x00, 0x70, 0x00, 0x12, 0x00, 0x01, 0x15, 0x1E])
+        let speed = Data([0x20, 0x00, 0x02, 0x09, 0x00, 0x70, 0x00, 0x12, 0x00, 0x01, 0x15, 0xC3])
+        #expect(SkandikaDriver.isX2000(name: "HT221209158"))
+        #expect(SkandikaDriver.variantIsX2000(cadence) == false)
+        var s = SkandikaDriver.State()
+        _ = SkandikaDriver.apply(cadence, to: &s)
+        _ = SkandikaDriver.apply(speed, to: &s)
+        #expect(s.cadence == 56 && abs(s.speedKmh - 20.9) < 0.001 && s.watts == 115)
+    }
+
+    /// "BIKE 1" (Life Fitness IC5, 10.12.): the wake-up frames are well-formed ICG frames, and the names route here.
+    @Test func ic5WakeUpAndNames() {
+        #expect(NPECableDriver.ic5Init[0] == FlywheelDriver.frame(id: 0x05, data: Array("Unknown Device".utf8)))
+        #expect(NPECableDriver.ic5Init[1] == FlywheelDriver.frame(id: 0x02, data: [0x00, 0x2A, 0x5B, 0x02, 0x00, 0xE2, 0xB8, 0x01, 0x4A, 0x4A]))
+        #expect(NPECableDriver.matches(name: "BIKE 1", advertisedServices: []))
+        #expect(NPECableDriver.isICGName("BIKE 1") && !NPECableDriver.isICGName(">CABLE1"))
+    }
 }
+

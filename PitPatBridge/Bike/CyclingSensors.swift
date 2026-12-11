@@ -190,19 +190,34 @@ final class CadenceSensorDriver: SensorBikeDriver, BikeDriver {
     let capabilities = BikeCapabilities(measuresPower: false, canSetResistance: false, canSetTargetPower: false)
 }
 
-/// NPE CABLE bridge for studio bikes: CPS + CSC + FTMS data, nothing to control.
-/// (`BIKE n` names need a user choice in QZ and are left out.) Spec: npe-keiser.md A.
+/// NPE CABLE bridge for studio bikes: CPS + CSC + FTMS data, nothing to control. `BIKE n` names are an NPE CABLE
+/// or a Life Fitness IC5/IC8: those also get the IC5 wake-up and their ICG live frames on the Nordic UART are read.
+/// Spec: npe-keiser.md A, flywheel.md.
 final class NPECableDriver: SensorBikeDriver, BikeDriver {
     static let displayName = "NPE CABLE"
     static let isBeta = true
     static func matches(name: String, advertisedServices: [CBUUID]) -> Bool {
         let n = name.uppercased()
-        // QZ also routes "BIKE 1", "BIKE 2" … (exactly 6 characters) here.
-        return n.hasPrefix(">CABLE") || (n.count == 7 && n.hasPrefix("MD")) || (n.count == 6 && n.hasPrefix("BIKE"))
+        return n.hasPrefix(">CABLE") || (n.count == 7 && n.hasPrefix("MD")) || isICGName(n)
     }
     let capabilities = BikeCapabilities(measuresPower: true, canSetResistance: false, canSetTargetPower: false)
 
     static let uartTX = CBUUID(string: "6E400003-B5A3-F393-E0A9-E50E24DCCA9E")
+    static func isICGName(_ name: String) -> Bool { name.count == 6 && name.uppercased().hasPrefix("BIKE") }
+
+    /// IC5 wake-up (QZ, from a capture): phone name "Unknown Device", then user data. The bike streams after it.
+    static let ic5Init: [[UInt8]] = [
+        [0xFF, 0x10, 0x05, 0x55, 0x6E, 0x6B, 0x6E, 0x6F, 0x77, 0x6E, 0x20, 0x44, 0x65, 0x76, 0x69, 0x63, 0x65, 0x45, 0x55],
+        [0xFF, 0x0C, 0x02, 0x00, 0x2A, 0x5B, 0x02, 0x00, 0xE2, 0xB8, 0x01, 0x4A, 0x4A, 0x26, 0x55],
+    ]
+
+    private var isICG: Bool { Self.isICGName(peripheral.name ?? "") }
+    private var buffer: [UInt8] = []
+
+    override var activeGATT: GATT {
+        isICG ? GATT(service: nil, write: nordicUART.write, notify: []) : super.activeGATT
+    }
+    override var initSequence: [[UInt8]] { isICG ? Self.ic5Init : [] }
 
     /// "BIKE n" devices report their level on the Nordic UART: 20 bytes `FF 1F …`, level in byte 15 (QZ).
     static func level(fromUART data: Data) -> UInt8? {
@@ -211,8 +226,13 @@ final class NPECableDriver: SensorBikeDriver, BikeDriver {
     }
 
     override func received(vendor data: Data, from characteristic: CBUUID) {
-        guard characteristic == Self.uartTX, let l = Self.level(fromUART: data) else { return }
-        level = l
+        guard characteristic == Self.uartTX else { return }
+        if let l = Self.level(fromUART: data) { level = l }
+        buffer += data
+        for frame in FlywheelDriver.extractFrames(&buffer) where frame.id == 0x0C {
+            guard let r = FlywheelDriver.parseLive(frame.data) else { continue }
+            vendorCadence = r.cadence; vendorPower = r.watts; vendorSpeedKmh = r.speedKmh; level = r.level
+        }
         emit()
     }
 }

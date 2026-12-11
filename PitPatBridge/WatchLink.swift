@@ -266,11 +266,13 @@ final class WatchLink: NSObject, ObservableObject {
         // watch gave up on a ride that was then picked up again on the iPhone).
         let fresh = Date().timeIntervalSince1970 - at < 30
             && !(state == .ended && desired != .idle && at < desiredAt.timeIntervalSince1970)
-        let changed = state != watchState
+        let previous = watchState
+        let changed = state != previous
         if changed { EventLog.add("Watch: \(raw)") }
         watchState = state
         if state == .running, desired == .running { watchRecordedRide = true }
-        if changed, canAct, fresh { onWatchStateChange?(state) }
+        let follows = state != .ended || WatchRideRules.phoneFollowsEnd(previousWatchState: previous?.rawValue)
+        if changed, canAct, fresh, follows { onWatchStateChange?(state) }
     }
 }
 

@@ -671,6 +671,12 @@ object Sportsplus {
 /** Skandika Wiri / Morpheus / X-2000. docs/protocols/skandika.md. */
 object Skandika {
     fun isX2000(name: String) = name.uppercase().startsWith("HT") && name.length == 11
+    /** The 12-byte type byte tells the variant (00/10 standard, 20/30 X-2000): some 11-character Morpheus send standard. */
+    fun variantIsX2000(d: ByteArray): Boolean? = if (d.size != 12) null else when (d.u(1)) {
+        0x00, 0x10 -> false
+        0x20, 0x30 -> true
+        else -> null
+    }
     fun initSequence(x2000: Boolean): List<ByteArray> =
         if (x2000) List(2) { bytesOf(0x40, 0x00, 0x9A, 0x38, 0x12) } else listOf(bytesOf(0x40, 0x00, 0x9A, 0x24, 0xFE))
 
@@ -830,13 +836,18 @@ object HorizonGR7 {
         return BikeReading(cadence = d.u(11), level = BikeLevels.app(max(d.u(12), 1), 1, MAX_LEVEL))
     }
 
-    fun fromFtms(d: IndoorBikeData) = BikeReading(
-        cadence = (d.cadence ?: 0.0).roundedInt(),
-        watts = if ((d.power ?: 0) > 0) d.power else null,
-        speedKmh = d.speedKmh,
-        level = d.resistance?.let { BikeLevels.app(it.toInt(), 1, MAX_LEVEL) },
-        distanceKm = d.distanceMeters?.let { it / 1000.0 },
-    )
+    /** The bike splits its data over two packets ("More Data"): keep the cadence of the other one, and a speed of 0
+     *  while pedalling means "not measured" (estimate it). */
+    fun fromFtms(d: IndoorBikeData, previousCadence: Int = 0): BikeReading {
+        val cadence = d.cadence?.roundedInt() ?: previousCadence
+        return BikeReading(
+            cadence = cadence,
+            watts = if ((d.power ?: 0) > 0) d.power else null,
+            speedKmh = d.speedKmh?.takeIf { it > 0 || cadence == 0 },
+            level = d.resistance?.let { BikeLevels.app(it.toInt(), 1, MAX_LEVEL) },
+            distanceKm = d.distanceMeters?.let { it / 1000.0 },
+        )
+    }
 }
 
 /** Small read-only bikes that stream fixed packets. */
@@ -975,6 +986,15 @@ object KettlerC12 {
 }
 
 object NpeCable {
+    /** "BIKE 1", "BIKE 2" …: an NPE CABLE or a Life Fitness IC5/IC8 (ICG frames on the Nordic UART). */
+    fun isIcgName(name: String) = name.length == 6 && name.uppercase().startsWith("BIKE")
+
+    /** IC5 wake-up (QZ, from a capture): phone name "Unknown Device", then user data. The bike streams after it. */
+    val ic5Init = listOf(
+        bytesOf(0xFF, 0x10, 0x05, 0x55, 0x6E, 0x6B, 0x6E, 0x6F, 0x77, 0x6E, 0x20, 0x44, 0x65, 0x76, 0x69, 0x63, 0x65, 0x45, 0x55),
+        bytesOf(0xFF, 0x0C, 0x02, 0x00, 0x2A, 0x5B, 0x02, 0x00, 0xE2, 0xB8, 0x01, 0x4A, 0x4A, 0x26, 0x55),
+    )
+
     /** "BIKE n" devices: 20 bytes `FF 1F …` on the Nordic UART, level in byte 15. */
     fun level(fromUART: ByteArray): Int? {
         val d = fromUART

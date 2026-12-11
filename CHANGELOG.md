@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.2-source — 2026-12-11
+
+Source for App Store version 1.0.2 (build 20).
+
+- Bikes: Skandika (Morpheus) sends values again; Horizon GR7 keeps cadence across its split data packets; standard
+  FTMS bikes no longer drop cadence and watts to 0 between packets.
+- Bike matching and driver fixes from user reports (Flywheel, machine drivers, cycling sensors).
+- Apple Watch: ride rules and status fixes.
+- Tests: driver and equipment cases from real user packets.
+
 ## 1.0.1-source — 2026-12-09
 
 Source for App Store version 1.0.1 (build 18).

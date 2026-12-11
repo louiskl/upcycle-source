@@ -5,7 +5,7 @@ import CoreBluetooth
 import Foundation
 
 /// Skandika Wiri / Morpheus (BFCP…, HT + 9 or 10 characters): BCD values, the poll carries the
-/// wanted level 1...32. The X-2000 variant needs a user setting in QZ and is left out.
+/// wanted level 1...32. X-2000 (types 20/30) is guessed from the name and corrected by the first data packet.
 /// Spec: docs/protocols/skandika.md.
 final class SkandikaDriver: SerialBikeDriver, BikeDriver {
     static let displayName = "Skandika"
@@ -24,7 +24,7 @@ final class SkandikaDriver: SerialBikeDriver, BikeDriver {
     let capabilities = BikeCapabilities(measuresPower: true, canSetResistance: true, canSetTargetPower: false)
     /// Skandika X-2000 protocol: QZ uses it by default for 11-character `HT…` names
     /// (X-2000 Foldaway, HT211212095): other init, 6-byte level packets, types 20/30.
-    let x2000: Bool
+    private(set) var x2000: Bool
     private var target: UInt8 = 1
 
     required init(peripheral: CBPeripheral, events: BikeDriverEvents) {
@@ -33,6 +33,16 @@ final class SkandikaDriver: SerialBikeDriver, BikeDriver {
     }
 
     static func isX2000(name: String) -> Bool { name.uppercased().hasPrefix("HT") && name.count == 11 }
+
+    /// The 12-byte type byte tells the variant (00/10 standard, 20/30 X-2000): some 11-character Morpheus send standard.
+    static func variantIsX2000(_ data: Data) -> Bool? {
+        guard data.count == 12 else { return nil }
+        switch data.byte(1) {
+        case 0x00, 0x10: return false
+        case 0x20, 0x30: return true
+        default: return nil
+        }
+    }
     private var pollTick = 0
     private var state = State()
 
@@ -49,6 +59,7 @@ final class SkandikaDriver: SerialBikeDriver, BikeDriver {
     override func setLevel(_ level: UInt8) { target = level }
 
     override func received(_ data: Data) {
+        if let v = Self.variantIsX2000(data) { x2000 = v }
         guard Self.apply(data, to: &state, x2000: x2000) else { return }
         // The bike takes the level over slowly; like QZ, show the requested one.
         events.reading(BikeReading(cadence: state.cadence, watts: state.cadence == 0 ? 0 : state.watts,

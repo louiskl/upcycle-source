@@ -6,8 +6,8 @@ import Foundation
 import UpcycleCore
 
 // Treadmills, walking pads and rowers with their own protocol. Frames and parsing live in the shared Kotlin core
-// (core/.../Machines.kt, from QZ: deeruntreadmill.cpp, kingsmithr1protreadmill.cpp, echelonrower.cpp);
-// these classes only move bytes. Docs: docs/protocols/treadmills.md, rowers.md.
+// (core/.../Machines.kt, from QZ: deeruntreadmill.cpp, kingsmithr1protreadmill.cpp, echelonrower.cpp, eslinkertreadmill.cpp);
+// these classes only move bytes. Docs: docs/protocols/treadmills.md, rowers.md, eslinker.md.
 // Safety: a belt only ever starts or changes speed on the rider's tap.
 
 /// PitPat / DeerRun treadmills ("PITPAT-T…"). Beta.
@@ -101,6 +101,38 @@ final class KingsmithDriver: SerialBikeDriver, BikeDriver {
         if !running { cadence = 0 }
         events.reading(BikeReading(cadence: cadence > 0 ? cadence : MachineMath.treadmillCadence(speedKmh: s.speedKmh),
                                    watts: nil, speedKmh: s.speedKmh, level: nil, distanceKm: nil, equipment: .treadmill))
+    }
+}
+
+/// ESANGLINKER treadmills (SuperFit, app "Gymax"): answers the treadmill's handshake and pair code. They advertise
+/// FTMS too, but its data stays all zero. Beta.
+final class EslinkerDriver: SerialBikeDriver, BikeDriver {
+    static let displayName = "SuperFit (ESANGLINKER)"
+    static let isBeta = true
+    override class var gatt: GATT { GATT(service: CBUUID(string: "FFF0"), write: [CBUUID(string: "FFF2")], notify: [CBUUID(string: "FFF1")]) }
+
+    static func matches(name: String, advertisedServices: [CBUUID]) -> Bool { Eslinker.companion.matches(name: name) }
+
+    let capabilities = BikeCapabilities(canSetResistance: false, canSetSpeed: true, speedRange: 1...12)
+    var equipment: Equipment { .treadmill }
+    private let p = Eslinker(seed: Int32.random(in: .min ... .max))
+    private var e: Eslinker.Companion { Eslinker.companion }
+    private var now: Double { ProcessInfo.processInfo.systemUptime }
+
+    // Opening frames go out with the init sequence; the closing ones on the once-a-second tick.
+    override var initSequence: [[UInt8]] { p.start(now: now).map(\.bytes) }
+    override func tick(targetLevel: UInt8) { p.tick(now: now).forEach { send($0.bytes) } }
+
+    func setSpeed(_ kmh: Double) -> Bool { send(e.speedCommand(kmh: kmh).bytes); return true }
+
+    func startStop(_ start: Bool) {
+        if start { send(e.beltStart.bytes) } else { send(e.beltStop.bytes); send(e.speedCommand(kmh: 0).bytes) }
+    }
+
+    override func received(_ data: Data) {
+        let b = data.kotlin
+        p.received(data: b, now: now).forEach { send($0.bytes) }
+        if let r = BikeReading(e.parse(b: b)) { events.reading(r) }
     }
 }
 

@@ -38,6 +38,10 @@ struct EquipmentTests {
         #expect(BikeDrivers.driver(name: "PITPAT-B01", advertisedServices: [CBUUID(string: "FBA0")]) == PitPatDriver.self)
         #expect(BikeDrivers.driver(name: "ECH-ROW-1", advertisedServices: []) == EchelonRowerDriver.self)
         #expect(BikeManager.equipment(of: KingsmithDriver.self) == .treadmill)
+        // ESANGLINKER advertises FTMS but only sends zeros there.
+        #expect(BikeDrivers.driver(name: "EsangLinker", advertisedServices: [CBUUID(string: "1826"), CBUUID(string: "FFF0")]) == EslinkerDriver.self)
+        #expect(BikeManager.equipment(of: EslinkerDriver.self) == .treadmill)
+        #expect(EslinkerDriver.isBeta)
         #expect(BikeManager.equipment(of: FTMSDriver.self) == .bike)
     }
 

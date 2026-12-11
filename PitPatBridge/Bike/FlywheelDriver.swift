@@ -10,7 +10,7 @@ let nordicUART = SerialBikeDriver.GATT(service: CBUUID(string: "6E400001-B5A3-F3
                                         notify: [CBUUID(string: "6E400003-B5A3-F393-E0A9-E50E24DCCA9E")])
 
 /// Flywheel Home Bike (ICG protocol, like Life Fitness IC8): streams by itself, read-only,
-/// real power. `BIKE n` (IC5/IC8) needs a user choice in QZ and is left out.
+/// real power. `BIKE n` (IC5/IC8) is read by `NPECableDriver`, which also wakes an IC5.
 /// Spec: docs/protocols/flywheel.md.
 final class FlywheelDriver: SerialBikeDriver, BikeDriver {
     static let displayName = "Flywheel / ICG"

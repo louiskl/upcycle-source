@@ -17,6 +17,13 @@ enum WatchRideRules {
         return sentAt > rideStart
     }
 
+    /// "Ended" from the watch ends the iPhone ride only if the watch was riding (running or paused). Right after
+    /// "ready" it is the warm-up session ending on the way to the ride session (or failing to start in the
+    /// background), not the rider: that cut rides short seconds after the start (tester report 10.12.2026).
+    static func phoneFollowsEnd(previousWatchState: String?) -> Bool {
+        previousWatchState == "running" || previousWatchState == "paused"
+    }
+
     /// The iPhone was part of this ride and has gone silent: end it rather than leave a
     /// workout running for hours. A ride started on the watch alone is never cut short.
     static func isAbandoned(lastContact: Date, rideStart: Date?, now: Date) -> Bool {

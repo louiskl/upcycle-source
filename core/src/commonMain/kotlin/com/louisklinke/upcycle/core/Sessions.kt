@@ -71,6 +71,7 @@ abstract class DriverSession(protected val name: String, protected val link: Ses
         fun create(driverId: String, name: String, link: SessionLink): DriverSession = when (driverId) {
             "PitPatTreadmillDriver" -> PitPatTreadmillSession(name, link)
             "KingsmithDriver" -> KingsmithSession(name, link)
+            "EslinkerDriver" -> EslinkerSession(name, link)
             "EchelonRowerDriver" -> EchelonRowerSession(name, link)
             "PitPatDriver" -> PitPatSession(name, link)
             "DomyosDriver" -> DomyosSession(name, link)
@@ -372,7 +373,7 @@ private class SportsplusSession(name: String, link: SessionLink) : DriverSession
 }
 
 private class SkandikaSession(name: String, link: SessionLink) : DriverSession(name, link) {
-    private val x2000 = Skandika.isX2000(name)
+    private var x2000 = Skandika.isX2000(name)
     override val gatt = GattSpec("FFF0", listOf("FFF2"), listOf("FFF1"))
     override val capabilities = BikeCapabilities(true, true)
     override val pollInterval = 0.3
@@ -384,6 +385,7 @@ private class SkandikaSession(name: String, link: SessionLink) : DriverSession(n
     override fun tick(targetLevel: Int) { target = targetLevel }
     override fun setLevel(level: Int) { target = level }
     override fun received(data: ByteArray, from: String) {
+        Skandika.variantIsX2000(data)?.let { x2000 = it }
         if (!Skandika.apply(data, state, x2000)) return
         // The bike takes the level over slowly; like QZ, show the requested one.
         link.reading(BikeReading(state.cadence, if (state.cadence == 0) 0 else state.watts, state.speedKmh, target))
@@ -458,6 +460,7 @@ private class HorizonSession(name: String, link: SessionLink) : DriverSession(na
     override val capabilities = BikeCapabilities(false, true)
     private var vendorInitSent = false
     private var sentLevel: Int? = null
+    private var lastCadence = 0
     override fun tick(targetLevel: Int) {
         // The vendor init only exists without FTMS; decided once the write channel is known.
         if (!vendorInitSent && writeCharacteristic == "FFF3") { vendorInitSent = true; link.send(HorizonGR7.vendorInit) }
@@ -468,7 +471,11 @@ private class HorizonSession(name: String, link: SessionLink) : DriverSession(na
         link.send(HorizonGR7.resistanceCommand(BikeLevels.device(level, 1, HorizonGR7.MAX_LEVEL)))
     }
     override fun received(data: ByteArray, from: String) {
-        if (from == FtmsUuid.INDOOR_BIKE_DATA) FtmsParser.indoorBikeData(data)?.let { link.reading(HorizonGR7.fromFtms(it)) }
+        if (from == FtmsUuid.INDOOR_BIKE_DATA) FtmsParser.indoorBikeData(data)?.let {
+            val r = HorizonGR7.fromFtms(it, lastCadence)
+            lastCadence = r.cadence
+            link.reading(r)
+        }
         else if (from == "FFF4") HorizonGR7.parseVendor(data)?.let(link::reading)
     }
 }
@@ -593,10 +600,20 @@ private class KettlerSession(name: String, link: SessionLink) : SensorSession(na
     }
 }
 
+/** NPE CABLE, and "BIKE n" (NPE or Life Fitness IC5/IC8): standard sensors plus ICG live frames on the Nordic UART. */
 private class NpeSession(name: String, link: SessionLink) : SensorSession(name, link, BikeCapabilities(true, false)) {
+    private val icg = NpeCable.isIcgName(name)
+    // "BIKE n" may be an IC5, which only streams after its wake-up on the UART write characteristic.
+    override val gatt = if (icg) GattSpec(null, listOf(NORDIC_UART.write.first()), emptyList()) else super.gatt
+    override val initSequence get() = if (icg) NpeCable.ic5Init else emptyList()
+    private val buffer = Buffer()
     override fun receivedVendor(data: ByteArray, from: String) {
         if (from != "6E400003-B5A3-F393-E0A9-E50E24DCCA9E") return
-        level = NpeCable.level(data) ?: return
+        NpeCable.level(data)?.let { level = it }
+        buffer.bytes += data
+        for (f in Flywheel.extractFrames(buffer)) if (f.id == 0x0C) Flywheel.parseLive(f.data)?.let {
+            vendorCadence = it.cadence; vendorPower = it.watts; vendorSpeedKmh = it.speedKmh; level = it.level
+        }
         emit()
     }
 }
@@ -700,8 +717,10 @@ private class FtmsSession(name: String, link: SessionLink) : DriverSession(name,
                 if (kind != null && kind != Equipment.bike) return   // a few cross trainers also send bike data
                 val d = FtmsParser.indoorBikeData(data) ?: return
                 learned(Equipment.bike)
+                // Bikes that split their data over two packets ("More Data") send cadence in only one: keep it.
+                d.cadence?.let { lastBikeCadence = it }
                 link.reading(BikeReading(
-                    (d.cadence ?: 0.0).roundedInt(),
+                    lastBikeCadence.roundedInt(),
                     // Some budget bikes send the power field but always 0: estimate those instead.
                     if (features.powerMeasurement || (d.power ?: 0) > 0) d.power else null,
                     d.speedKmh,
@@ -739,6 +758,7 @@ private class FtmsSession(name: String, link: SessionLink) : DriverSession(name,
         }
     }
     private var lastRate = 0.0
+    private var lastBikeCadence = 0.0
     private var pendingStart = false
     private var controlAt = 0.0
 

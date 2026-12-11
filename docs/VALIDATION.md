@@ -1,3 +1,10 @@
+# Update validation — 11 December 2026 (source for App Store version 1.0.2, build 20)
+
+- Kotlin core built with Gradle (`assembleUpcycleCoreReleaseXCFramework`): 28 JVM tests passed. Then XcodeGen and Xcode.
+- `xcodebuild test` on an iOS Simulator: **167 Swift Testing tests passed**. Watch target built for the
+  watchOS Simulator (arm64).
+- Changed files checked for credentials; none found. Not a full security audit.
+
 # Update validation — 9 December 2026 (source for App Store version 1.0.1, build 18)
 
 - Kotlin core built with Gradle (`assembleUpcycleCoreReleaseXCFramework`), then XcodeGen and Xcode 27.1.

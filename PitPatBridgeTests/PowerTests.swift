@@ -232,4 +232,13 @@ struct ProNudgeTests {
         #expect(pick(7, last: nil)?.kind == .history(ride: 7))
         #expect(pick(3, plan: "Ausdauer 45")?.kind == .plan("Ausdauer 45"))
     }
+
+    /// Jim, 10.12.: watch "ready" → "ended" 2 s later (warm-up handing over) ended the iPhone ride.
+    @Test func watchEndOnlyCountsAfterRiding() {
+        #expect(WatchRideRules.phoneFollowsEnd(previousWatchState: "running"))
+        #expect(WatchRideRules.phoneFollowsEnd(previousWatchState: "paused"))
+        #expect(!WatchRideRules.phoneFollowsEnd(previousWatchState: "ready"))
+        #expect(!WatchRideRules.phoneFollowsEnd(previousWatchState: nil))
+    }
 }
+

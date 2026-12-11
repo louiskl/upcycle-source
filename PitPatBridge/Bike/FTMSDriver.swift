@@ -42,6 +42,7 @@ final class FTMSDriver: NSObject, BikeDriver {
     private var lastSentLevel: UInt8?
     private var lastResistanceWrite = Date.distantPast
     private var controlBackoffUntil = Date.distantPast
+    private var lastBikeCadence = 0.0
     /// Treadmill/rower/cross trainer extras (Kotlin core parses them).
     private var speedTarget = false
     private var inclineTarget = false
@@ -186,8 +187,10 @@ final class FTMSDriver: NSObject, BikeDriver {
             if let kind, kind != .bike { return }   // a few cross trainers also send bike data
             guard let d = FTMSParser.indoorBikeData(data) else { return }
             learned(.bike)
+            // Bikes that split their data over two packets ("More Data") send cadence in only one: keep it.
+            if let c = d.cadence { lastBikeCadence = c }
             events.reading(BikeReading(
-                cadence: Int((d.cadence ?? 0).rounded()),
+                cadence: Int(lastBikeCadence.rounded()),
                 // Some budget bikes send the power field but always 0: estimate those instead.
                 watts: features.powerMeasurement || (d.power ?? 0) > 0 ? d.power : nil,
                 speedKmh: d.speedKmh,

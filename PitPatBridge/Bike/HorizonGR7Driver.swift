@@ -21,6 +21,7 @@ final class HorizonGR7Driver: SerialBikeDriver, BikeDriver {
     let capabilities = BikeCapabilities(measuresPower: false, canSetResistance: true, canSetTargetPower: false)
     private var vendorInitSent = false
     private var sentLevel: UInt8?
+    private var lastCadence = 0
 
     override func tick(targetLevel: UInt8) {
         // The vendor init only exists without FTMS; decided once the write channel is known.
@@ -38,8 +39,12 @@ final class HorizonGR7Driver: SerialBikeDriver, BikeDriver {
 
     override func received(_ data: Data, from characteristic: CBUUID) {
         if characteristic == FTMSDriver.indoorBikeData, let d = FTMSParser.indoorBikeData(data) {
-            let cadence = Int((d.cadence ?? 0).rounded())
-            events.reading(BikeReading(cadence: cadence, watts: (d.power ?? 0) > 0 ? d.power : nil, speedKmh: d.speedKmh,
+            // The bike splits its data over two packets ("More Data"): keep the cadence of the other one, and a
+            // speed of 0 while pedalling means "not measured" (estimate it).
+            let cadence = d.cadence.map { Int($0.rounded()) } ?? lastCadence
+            lastCadence = cadence
+            let speed = d.speedKmh.flatMap { $0 > 0 || cadence == 0 ? $0 : nil }
+            events.reading(BikeReading(cadence: cadence, watts: (d.power ?? 0) > 0 ? d.power : nil, speedKmh: speed,
                                        level: d.resistance.map { BikeLevels.app(Int($0), lo: 1, hi: Self.maxLevel) },
                                        distanceKm: d.distanceMeters.map { Double($0) / 1000 }))
         } else if characteristic == CBUUID(string: "FFF4"), let r = Self.parseVendor(data) {

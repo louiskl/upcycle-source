@@ -4,7 +4,7 @@ package com.louisklinke.upcycle.core
 
 // Treadmills, walking pads and rowers with their own protocol (FTMS machines go through FtmsSession).
 // Protocols from QZ (qdomyos-zwift, GPL-3): deeruntreadmill.cpp (PitPat variant), kingsmithr1protreadmill.cpp,
-// echelonrower.cpp. Docs: docs/protocols/treadmills.md, rowers.md.
+// echelonrower.cpp, eslinkertreadmill.cpp (ESANGLINKER). Docs: docs/protocols/treadmills.md, rowers.md, eslinker.md.
 // Safety: a belt only ever starts or changes speed on the rider's tap.
 
 /** PitPat / DeerRun treadmills ("PITPAT-T…"): service FBA0, write FBA1, notify FBA2, unlock 2B2A or 2B11. */
@@ -133,6 +133,117 @@ internal class KingsmithSession(name: String, link: SessionLink) : DriverSession
         lastSteps = s.steps
         if (!running) cadence = 0
         link.reading(BikeReading(if (cadence > 0) cadence else TreadmillModel.cadence(s.speedKmh), null, s.speedKmh, null, null, Equipment.treadmill))
+    }
+}
+
+/**
+ * ESANGLINKER treadmills (SuperFit, app "Gymax"): service FFF0, write FFF2, notify FFF1, frames `a9 <cmd> <len> … <xor>`.
+ * The treadmill asks for a handshake and a pair code after the opening frames; this answers both and then sends the
+ * closing frames on a timer (`tick`, once a second). Never starts the belt by itself. Docs: docs/protocols/eslinker.md.
+ */
+class Eslinker(seed: Int) {
+    private val random = kotlin.random.Random(seed)
+    private var startedAt: Double? = null
+    /** When the closing frames' clock started (pair answered, or the fallback after 8 s). */
+    private var closeFrom: Double? = null
+    private var closed = 0
+
+    /** Opening frames, sent when notifications are on. */
+    fun start(now: Double): List<ByteArray> { startedAt = now; return hello }
+
+    /** Answers to the treadmill's handshake and pair requests (plus due closing frames). */
+    fun received(data: ByteArray, now: Double): List<ByteArray> = when {
+        isHandshake(data) -> listOf(handshakeReply(random.nextInt(256)))
+        isPairRequest(data) -> {
+            if (closeFrom == null) closeFrom = now
+            listOf(pairReply(data.u(3), random.nextInt(1, 16), random.nextInt(1, 16))) + tick(now)
+        }
+        else -> emptyList()
+    }
+
+    /** Once a second: the closing frames when due. No pair request within 8 s → go on anyway (as QZ does). */
+    fun tick(now: Double): List<ByteArray> {
+        val begun = startedAt ?: return emptyList()
+        if (closeFrom == null && now - begun >= 8) closeFrom = now
+        val from = closeFrom ?: return emptyList()
+        val out = mutableListOf<ByteArray>()
+        while (closed < closing.size && now - from >= closing[closed].first) out += closing[closed++].second
+        return out
+    }
+
+    companion object {
+        fun matches(name: String) = name.uppercase().startsWith("ESANGLINKER")
+
+        /** `a9 …` with the XOR of all bytes appended. */
+        fun frame(vararg b: Int): ByteArray = bytesOf(*b, b.fold(0) { x, v -> x xor v })
+
+        val hello = listOf(frame(0xa9, 0xf2, 0x01, 0x2f), frame(0xa9, 0x0a, 0x01, 0xc6), frame(0xa9, 0xae, 0x01, 0xfe),
+            frame(0xa9, 0xa0, 0x03, 0x00, 0x00, 0x00))
+        /** Seconds after pairing → frames. QZ also sends the belt start `a9 a3 01 01` here; we don't (safety). */
+        val closing = listOf(
+            0.0 to listOf(frame(0xa9, 0x1e, 0x01, 0xfe), frame(0xa9, 0xae, 0x01, 0xfe)),
+            2.0 to listOf(frame(0xa9, 0x8e, 0x01, 0x09), frame(0xa9, 0xb2, 0x01, 0xfe)),
+            5.0 to listOf(frame(0xa9, 0x8e, 0x01, 0x09), frame(0xa9, 0xae, 0x01, 0xfe)),
+        )
+        val beltStart = frame(0xa9, 0xa3, 0x01, 0x01)
+        val beltStop = frame(0xa9, 0xa3, 0x01, 0x00)
+
+        fun isHandshake(b: ByteArray) = b.size >= 5 && b.u(0) == 0xa9 && b.u(1) == 0x08 && b.u(2) == 0x01 && b.u(3) == 0xff && b.u(4) == 0x5f
+        fun isPairRequest(b: ByteArray) = b.size >= 4 && b.u(0) == 0xa9 && b.u(1) == 0x08 && b.u(2) == 0x04
+
+        /** CRC-8, polynomial 0x07, start 0, not reflected. */
+        fun crc8(b: List<Int>): Int = b.fold(0) { c0, v ->
+            var c = c0 xor v
+            repeat(8) { c = if (c and 0x80 != 0) ((c shl 1) xor 0x07) and 0xFF else (c shl 1) and 0xFF }
+            c
+        }
+
+        fun handshakeReply(r: Int) = bytesOf(0xa9, 0x08, 0x01, r, crc8(listOf(r)))
+
+        /** Pair code: two numbers 1…15, their sum and product, in an order chosen by `challenge` mod 6, then CRC-8. */
+        fun pairReply(challenge: Int, x: Int, y: Int): ByteArray {
+            val s = (x + y) and 0xFF
+            val p = (x * y) and 0xFF
+            val code = when (challenge % 6) {
+                0 -> listOf(x, y, s, p)
+                1 -> listOf(x, y, p, s)
+                2 -> listOf(s, x, y, p)
+                3 -> listOf(p, x, y, s)
+                4 -> listOf(s, p, x, y)
+                else -> listOf(p, s, x, y)
+            }
+            return bytesOf(0xa9, 0x08, 0x04, *code.toIntArray(), crc8(code))
+        }
+
+        /** Belt speed: mph × 10 in byte 3. */
+        fun speedCommand(kmh: Double) = frame(0xa9, 0x01, 0x01, (kmh / MILE_KM * 10).roundedInt().coerceIn(0, 255))
+
+        /** Status: 5 bytes, byte 1 = e0, byte 3 = mph × 10. The machine has no incline. */
+        fun parse(b: ByteArray): BikeReading? {
+            if (b.size != 5 || b.u(1) != 0xe0) return null
+            val kmh = b.u(3) / 10.0 * MILE_KM
+            return BikeReading(TreadmillModel.cadence(kmh), null, kmh, null, null, Equipment.treadmill)
+        }
+
+        private const val MILE_KM = 1.60934
+    }
+}
+
+internal class EslinkerSession(name: String, link: SessionLink) : DriverSession(name, link) {
+    override val gatt = GattSpec("FFF0", listOf("FFF2"), listOf("FFF1"))
+    override val capabilities = BikeCapabilities(false, false, canSetSpeed = true, speedRange = 1.0..12.0)
+    override val equipment = Equipment.treadmill
+    private val p = Eslinker(kotlin.random.Random.nextInt())
+
+    override fun start() = p.start(link.now()).forEach { link.send(it) }
+    override fun tick(targetLevel: Int) = p.tick(link.now()).forEach { link.send(it) }
+    override fun setSpeed(kmh: Double): Boolean { link.send(Eslinker.speedCommand(kmh)); return true }
+    override fun startStop(start: Boolean) {
+        if (start) link.send(Eslinker.beltStart) else { link.send(Eslinker.beltStop); link.send(Eslinker.speedCommand(0.0)) }
+    }
+    override fun received(data: ByteArray, from: String) {
+        p.received(data, link.now()).forEach { link.send(it) }
+        Eslinker.parse(data)?.let { link.reading(it) }
     }
 }
 

@@ -117,6 +117,62 @@ class SessionTest {
         assertEquals("KingsmithDriver", BikeDrivers.driver("KS-ST-A1P", emptyList())?.id)
     }
 
+    @Test fun eslinkerFramesAndPairing() {
+        assertEquals("a9f2012f75 a90a01c664 a9ae01fef8 a9a0030000000a", Eslinker.hello.joinToString(" ") { it.toHex() })
+        assertEquals("a9a301010a", Eslinker.beltStart.toHex())
+        assertEquals("a9a301000b", Eslinker.beltStop.toHex())
+        assertEquals("a901012089", Eslinker.speedCommand(5.15).toHex())                     // 3.2 mph
+        assertEquals(0xf4, Eslinker.crc8("123456789".map { it.code }))                      // CRC-8/SMBUS check value
+        assertEquals("a908010000", Eslinker.handshakeReply(0).toHex())
+        assertEquals("a908017742", Eslinker.handshakeReply(0x77).toHex())
+        assertEquals("a908040406180aec", Eslinker.pairReply(13, 4, 6).toHex())   // 13 % 6 = 1: x, y, x·y, x+y
+        assertEquals("a908040a18040629", Eslinker.pairReply(4, 4, 6).toHex())    // 4: x+y, x·y, x, y
+    }
+
+    @Test fun eslinkerSessionPairsThenWaitsForTheRider() {
+        val link = FakeLink()
+        val s = DriverSession.create("EslinkerDriver", "EsangLinker", link)
+        s.start()
+        assertEquals(Eslinker.hello.map { it.toHex() }, link.sent)
+        s.received(bytesOf(0xa9, 0x08, 0x01, 0xff, 0x5f), "FFF1")                   // handshake request
+        val hs = link.sent.last()
+        assertTrue(hs.startsWith("a90801") && hs.length == 10)
+        val r = hs.substring(6, 8).toInt(16)
+        assertEquals(Eslinker.crc8(listOf(r)), hs.substring(8).toInt(16))
+        link.t = 3.0
+        s.received(bytesOf(0xa9, 0x08, 0x04, 0x07, 0x00), "FFF1")                   // pair request, 7 % 6 = 1
+        val pair = link.sent[link.sent.size - 3]
+        val code = (0 until 4).map { pair.substring(6 + 2 * it, 8 + 2 * it).toInt(16) }
+        assertEquals(code[0] * code[1], code[2]); assertEquals(code[0] + code[1], code[3])
+        assertEquals(Eslinker.crc8(code), pair.substring(14).toInt(16))
+        assertEquals(listOf("a91e01fe48", "a9ae01fef8"), link.sent.takeLast(2))
+        link.t = 5.0; s.tick(0)
+        assertEquals(listOf("a98e01092f", "a9b201fee4"), link.sent.takeLast(2))
+        link.t = 8.0; s.tick(0); s.tick(0)
+        assertEquals(listOf("a98e01092f", "a9ae01fef8"), link.sent.takeLast(2))
+        assertEquals(12, link.sent.size)                                       // 4 hello, handshake, pair, 3 × 2 closing
+        assertTrue(link.sent.none { it == "a9a301010a" })                            // never starts the belt itself
+        s.received(bytesOf(0xa9, 0xe0, 0x01, 0x20, 0x00), "FFF1")                   // 3.2 mph
+        assertEquals(5.15, link.readings.single().speedKmh!!, 0.01)
+        assertEquals(Equipment.treadmill, link.readings.single().equipment)
+        s.startStop(false)
+        assertEquals(listOf("a9a301000b", "a9010100a9"), link.sent.takeLast(2))
+    }
+
+    @Test fun eslinkerGoesOnWithoutPairRequest() {
+        val link = FakeLink()
+        val s = DriverSession.create("EslinkerDriver", "ESANGLINKER", link)
+        s.start(); link.t = 7.0; s.tick(0)
+        assertEquals(4, link.sent.size)
+        link.t = 8.0; s.tick(0)
+        assertEquals(listOf("a91e01fe48", "a9ae01fef8"), link.sent.takeLast(2))
+    }
+
+    @Test fun eslinkerMatchesBeforeFtms() {
+        assertEquals("EslinkerDriver", BikeDrivers.driver("EsangLinker", listOf("1826", "FFF0"))?.id)
+        assertEquals("FTMSDriver", BikeDrivers.driver("Other", listOf("1826"))?.id)
+    }
+
     @Test fun echelonRowerJoinsTheSplitFrame() {
         val link = FakeLink()
         val s = DriverSession.create("EchelonRowerDriver", "ECH-ROW-1234", link)
@@ -130,4 +186,24 @@ class SessionTest {
         assertEquals(1.0, r.distanceKm)
         assertEquals("EchelonRowerDriver", BikeDrivers.driver("ECH-ROW-1234", emptyList())?.id)
     }
+
+    /** "BIKE 1" (Life Fitness IC5, user report 10.12.): wake-up on the UART, then ICG live frames split over notifications. */
+    @Test fun bikeNWakesAnIc5AndReadsIcgFrames() {
+        assertEquals(Flywheel.frame(0x05, "Unknown Device".encodeToByteArray()).toHex(), NpeCable.ic5Init[0].toHex())
+        assertEquals(Flywheel.frame(0x02, bytesOf(0x00, 0x2A, 0x5B, 0x02, 0x00, 0xE2, 0xB8, 0x01, 0x4A, 0x4A)).toHex(), NpeCable.ic5Init[1].toHex())
+        val link = FakeLink()
+        val s = DriverSession.create("NPECableDriver", "BIKE 1", link)
+        assertEquals(NpeCable.ic5Init.map { it.toHex() }, s.initSequence.map { it.toHex() })
+        assertTrue(DriverSession.create("NPECableDriver", ">CABLE x", link).initSequence.isEmpty())
+        val live = ByteArray(29).also { it[0] = 0; it[1] = 200.toByte(); it[9] = 85; it[10] = 0x01; it[11] = 0x2C; it[12] = 8 }
+        val frame = Flywheel.frame(0x0C, live)
+        val uart = "6E400003-B5A3-F393-E0A9-E50E24DCCA9E"
+        s.received(frame.copyOfRange(0, 20), uart)
+        s.received(frame.copyOfRange(20, frame.size), uart)
+        val r = link.readings.last()
+        assertEquals(85, r.cadence)
+        assertEquals(200, r.watts)
+        assertEquals(30.0, r.speedKmh)
+    }
 }
+

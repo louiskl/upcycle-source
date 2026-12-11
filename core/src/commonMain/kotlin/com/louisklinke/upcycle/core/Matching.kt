@@ -34,6 +34,8 @@ object BikeDrivers {
         // Treadmills first: a PitPat treadmill also advertises FBA0 like the PitPat bike.
         DriverInfo("PitPatTreadmillDriver", "PitPat / DeerRun Laufband", true, Equipment.treadmill) { n, _ -> n.uppercase().startsWith("PITPAT-T") },
         DriverInfo("KingsmithDriver", "Kingsmith WalkingPad", true, Equipment.treadmill) { n, s -> Kingsmith.matches(n) && (!s.has(FTMS) || s.has("FE00")) },
+        // Advertises FTMS too, but its FTMS data stays all zero.
+        DriverInfo("EslinkerDriver", "SuperFit (ESANGLINKER)", true, Equipment.treadmill) { n, _ -> Eslinker.matches(n) },
         DriverInfo("EchelonRowerDriver", "Echelon Rudergerät", true, Equipment.rower) { n, _ -> EchelonRower.matches(n) },
         DriverInfo("PitPatDriver", "PitPat / DeerRun", false) { n, s -> n.uppercase().contains("PITPAT") || s.has("FBA0") || s.has("FBB0") },
         DriverInfo("DomyosDriver", "Domyos (älteres Modell)", true) { n, s -> n.uppercase().startsWith("DOMYOS-BIKE") && !s.has(FTMS) },

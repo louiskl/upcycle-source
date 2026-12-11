@@ -100,4 +100,28 @@ class LogicTest {
         assertEquals("Schwelle", ok?.steps?.single()?.name)
         assertNull(ZwoImporter.parse("<workout_file><workout><SteadyState Duration=\"60\" Power=\"0.7\"/></workout_file>"))
     }
+
+    /** Real packets from a Horizon GR7 (10.12.): cadence and power in one packet, speed and energy in the next. */
+    @Test fun horizonKeepsCadenceAcrossSplitPackets() {
+        val withCadence = FtmsParser.indoorBikeData("fd08 5000 0000 db0500 0600 0000 0000 6b01".replace(" ", "").hexToBytes())!!
+        val energyOnly = FtmsParser.indoorBikeData("00010000 1300 1c01 0400".replace(" ", "").hexToBytes())!!
+        val a = HorizonGR7.fromFtms(withCadence)
+        assertEquals(40, a.cadence)
+        val b = HorizonGR7.fromFtms(energyOnly, a.cadence)
+        assertEquals(40, b.cadence)
+        assertNull(b.speedKmh)                       // 0 while pedalling = not measured
+    }
+
+    /** Real packets from a Skandika Morpheus HT221209158 (11 characters, but standard types 00/10). */
+    @Test fun skandikaDetectsVariantFromPackets() {
+        assertEquals(true, Skandika.isX2000("HT221209158"))
+        val cadence = "201000560070001200011 51e".replace(" ", "").hexToBytes()
+        val speed = "200002090070001200011 5c3".replace(" ", "").hexToBytes()
+        assertEquals(false, Skandika.variantIsX2000(cadence))
+        val s = Skandika.State()
+        Skandika.apply(cadence, s, false); Skandika.apply(speed, s, false)
+        assertEquals(56, s.cadence)
+        assertEquals(20.9, s.speedKmh, 1e-9)
+        assertEquals(115, s.watts)
+    }
 }

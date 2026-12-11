@@ -421,7 +421,7 @@ final class BikeManager: NSObject, ObservableObject {
     /// Known from the driver alone (a generic FTMS machine says what it is once connected).
     static func equipment(of driver: BikeDriver.Type) -> Equipment {
         switch driver {
-        case is PitPatTreadmillDriver.Type, is KingsmithDriver.Type: .treadmill
+        case is PitPatTreadmillDriver.Type, is KingsmithDriver.Type, is EslinkerDriver.Type: .treadmill
         case is EchelonRowerDriver.Type: .rower
         default: .bike
         }
