@@ -33,6 +33,22 @@ struct PowerTests {
         #expect(TrainingProgram.presets.contains { $0.steps.contains(where: \.measuresFTP) })
     }
 
+    @MainActor @Test func programKeepsTheRidersOwnAutoWatt() {
+        let runner = ProgramRunner()
+        var calls: [Int?] = []
+        runner.onErgTarget = { calls.append($0) }
+        let res = TrainingProgram.Step(name: "R", seconds: 60, resistanceDelta: 2)
+        let erg = TrainingProgram.Step(name: "E", seconds: 60, resistanceDelta: nil, ftpPercent: 0.5)
+        runner.start(TrainingProgram(id: "t", name: "t", detail: "", steps: [res, res, erg, res]))
+        runner.skipStep()                        // resistance step: rider's Auto-Watt untouched
+        #expect(calls.isEmpty)
+        runner.skipStep()                        // program's own ERG step
+        runner.skipStep()                        // back to resistance: the program releases its ERG
+        #expect(calls.count == 2 && calls[0] != nil && calls[1] == nil)
+        runner.stop()
+        #expect(calls.count == 2)
+    }
+
     @Test func startPowerFollowsLevelAndRetestAfterSixWeeks() {
         #expect(Power.startValue(level: "new") < Power.startValue(level: "regular"))
         #expect(Power.startValue(level: "regular") < Power.startValue(level: "sporty"))

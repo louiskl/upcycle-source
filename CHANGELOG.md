@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.4-beta-source.28 — 2026-12-14
+
+Source for TestFlight build 28 (1.0.4).
+
+- FTMS cross trainer data split over several packets: cadence and power are held between packets (JC303 bikes).
+- A program no longer switches off Auto-Watt the rider turned on.
+- Device sheet: sections, segmented demo choice, "This is a bike" switch for machines reporting as cross trainers.
+
 ## 1.0.3-source — 2026-12-14
 
 Source for App Store version 1.0.3 (build 27).

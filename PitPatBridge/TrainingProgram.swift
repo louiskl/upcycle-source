@@ -222,7 +222,16 @@ final class ProgramRunner: ObservableObject {
         program = nil
         isFinished = false
         isPaused = false
-        onErgTarget?(nil)
+        releaseErg()
+    }
+
+    /// Auto-Watt the program switched on itself. A rider's own Auto-Watt stays on through
+    /// resistance steps (Peter, 13.12.2026: it switched off at every zone change).
+    private var ergFromProgram = false
+
+    private func releaseErg() {
+        if ergFromProgram { onErgTarget?(nil) }
+        ergFromProgram = false
     }
 
     func skipStep() {
@@ -246,7 +255,12 @@ final class ProgramRunner: ObservableObject {
         stepIndex = index
         stepRemaining = program.steps[index].seconds
         let step = program.steps[index]
-        onErgTarget?(step.ftpPercent.map { Int((Double(UserDefaults.standard.ftp) * $0).rounded()) })
+        if let pct = step.ftpPercent {
+            onErgTarget?(Int((Double(UserDefaults.standard.ftp) * pct).rounded()))
+            ergFromProgram = true
+        } else {
+            releaseErg()
+        }
         if let delta = step.resistanceDelta { applyResistance(delta: delta) }
         if let incline = step.incline { onIncline?(incline) }
         if step.measuresFTP { ftpSum = 0; ftpCount = 0; ftpResult = nil }
@@ -256,7 +270,7 @@ final class ProgramRunner: ObservableObject {
     private func finish() {
         isFinished = true
         timer?.invalidate()
-        onErgTarget?(nil)
+        releaseErg()
         if program?.steps.contains(where: { $0.resistanceDelta != nil }) == true { applyResistance(delta: 0) }
         onStepChange?()
     }

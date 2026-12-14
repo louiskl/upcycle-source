@@ -56,6 +56,10 @@ final class FTMSDriver: NSObject, BikeDriver {
     private var pendingStart = false
     private var controlAt = Date.distantPast
     private var lastRate = 0.0
+    /// Cross trainer data split over several packets ("More Data"): step rate in one, power in another.
+    /// Hold the last of each, or cadence reads 0 in two of three packets (JC303 bike, Peter, 13.12.2026).
+    private var lastSteps = 0.0
+    private var lastCrossPower: Int?
     private var notified = false
     private var loggedDenied = false
 
@@ -222,8 +226,10 @@ final class FTMSDriver: NSObject, BikeDriver {
             guard Self.takes(.elliptical, after: kind),
                   let d = FtmsParser.shared.crossTrainerData(data: data.kotlin) else { return }
             learned(.elliptical)
-            events.reading(BikeReading(cadence: Int((d.cadence?.doubleValue ?? 0).rounded()),
-                                       watts: d.power.map { Int($0.int32Value) }.flatMap { $0 > 0 ? $0 : nil },
+            if let steps = d.cadence?.doubleValue { lastSteps = steps }
+            if let p = d.power { lastCrossPower = Int(p.int32Value) > 0 ? Int(p.int32Value) : nil }
+            events.reading(BikeReading(cadence: Int(lastSteps.rounded()),
+                                       watts: lastCrossPower,
                                        speedKmh: d.speedKmh?.doubleValue,
                                        level: d.resistance.map { range.appLevel(forDeviceValue: $0.doubleValue / 10 / quirks.levelScale, appMax: BikeManager.maxResistance) },
                                        distanceKm: d.distanceMeters.map { Double($0.int32Value) / 1000 },

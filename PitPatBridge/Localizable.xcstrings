@@ -5137,6 +5137,46 @@
         }
       }
     },
+    "Ausprobieren" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try it out"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essayer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prova"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uitproberen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wypróbuj"
+          }
+        }
+      }
+    },
     "Auto %lld W" : {
       "localizations" : {
         "de" : {
@@ -6805,6 +6845,46 @@
         }
       }
     },
+    "Das ist ein Fahrrad" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is a bike"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es una bicicleta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C’est un vélo"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "È una bici"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit is een fiets"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To jest rower"
+          }
+        }
+      }
+    },
     "Das war dein %lld. Training." : {
       "localizations" : {
         "de" : {
@@ -7219,6 +7299,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Twoje urządzenie jest smart.\nOdblokuj wszystko."
+          }
+        }
+      }
+    },
+    "Dein Gerät meldet sich als Crosstrainer. Ist es ein Fahrrad, schalte das ein – dann zählt das Training in Apple Health als Radfahren." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your machine reports itself as a cross trainer. If it’s a bike, turn this on – then the workout counts as cycling in Apple Health."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu aparato se identifica como elíptica. Si es una bicicleta, actívalo: así el entrenamiento cuenta como ciclismo en Apple Salud."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton appareil se présente comme un vélo elliptique. Si c’est un vélo, active ceci – l’entraînement comptera alors comme du vélo dans Apple Santé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo attrezzo si presenta come ellittica. Se è una bici, attivalo: l’allenamento conterà come ciclismo in Apple Salute."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je toestel meldt zich als crosstrainer. Is het een fiets, zet dit dan aan – dan telt de training in Apple Gezondheid als fietsen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje urządzenie zgłasza się jako orbitrek. Jeśli to rower, włącz to – wtedy trening liczy się w Apple Zdrowie jako jazda na rowerze."
           }
         }
       }
@@ -14665,6 +14785,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wyszukaj w aplikacji trenażer smart i wybierz Upcycle – widoczny jako „Upcycle Bike” lub pod nazwą Twojego iPhone’a, zależnie od aplikacji. Dla mocy, kadencji, sterowania i tętna."
+          }
+        }
+      }
+    },
+    "In der Nähe" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nearby"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerca"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À proximité"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nelle vicinanze"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In de buurt"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W pobliżu"
           }
         }
       }

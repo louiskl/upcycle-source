@@ -51,6 +51,16 @@ final class BikeManager: NSObject, ObservableObject {
     @Published private(set) var connectedID: UUID?
     /// Demo bike instead of real hardware ("Ohne Bike ausprobieren", also for App Review).
     @Published private(set) var isDemo = false
+    /// The connected machine sends cross trainer data. Some bike consoles do (JC303, Peter 13.12.2026),
+    /// so the rider can tell us it's a bike: then it rides, saves and bridges as one.
+    @Published private(set) var reportsAsCrossTrainer = false
+    @Published var crossTrainerIsBike = false {
+        didSet {
+            guard let id = connectedID else { return }
+            UserDefaults.standard.set(crossTrainerIsBike, forKey: "crossTrainerIsBike.\(id)")
+            if reportsAsCrossTrainer { equipment = crossTrainerIsBike ? .bike : .elliptical }
+        }
+    }
     /// Demo look (badge, sparkles); off for store screenshots (`-storeShots`).
     /// Store screenshots (`-storeShots`) and the App Store preview video (`-appPreview`) show the real look.
     var showsDemoLook: Bool { isDemo && !["-storeShots", "-appPreview"].contains(where: ProcessInfo.processInfo.arguments.contains) }
@@ -234,7 +244,12 @@ final class BikeManager: NSObject, ObservableObject {
         if packetHistory.count > 20 { packetHistory.removeFirst() }
     }
 
-    private func handle(_ r: BikeReading) {
+    private func handle(_ reading: BikeReading) {
+        var r = reading
+        if r.equipment == .elliptical {
+            if !reportsAsCrossTrainer { reportsAsCrossTrainer = true }
+            if crossTrainerIsBike { r.equipment = .bike }
+        }
         let level = r.level ?? targetResistance
         // Treadmills have no brake: walking/running power from speed, hill and body weight (ACSM).
         let newWatts = r.watts ?? (r.equipment == .treadmill
@@ -419,6 +434,7 @@ final class BikeManager: NSObject, ObservableObject {
         autoConnectSuppressed = false
         rememberedID = id
         connectedID = id
+        crossTrainerIsBike = UserDefaults.standard.bool(forKey: "crossTrainerIsBike.\(id)")
         central.stopScan()
         self.peripheral = peripheral
         driver = driverType.init(peripheral: peripheral, events: makeEvents())
@@ -471,6 +487,7 @@ final class BikeManager: NSObject, ObservableObject {
 
     private func reset() {
         connectedID = nil
+        reportsAsCrossTrainer = false
         isConnected = false
         timer?.invalidate()
         driver = nil

@@ -17,19 +17,31 @@ struct BikePickerView: View {
     var body: some View {
         NavigationStack {
             List {
-                Section {
-                    if bike.candidates.isEmpty, !bike.isDemo { SearchingRow(kind: homeKind) }
-                    ForEach(bike.candidates) { c in
-                        Button { bike.connect(to: c.id) } label: { BikeCandidateRow(candidate: c, bike: bike) }
-                            .buttonStyle(.plain)
-                    }
-                } footer: {
-                    if bike.candidates.contains(where: \.isBeta) {
-                        Text("Beta: Protokoll umgesetzt, aber noch nicht an einem echten Gerät bestätigt.")
+                if !bike.isDemo || !bike.candidates.isEmpty {
+                    Section {
+                        if bike.candidates.isEmpty { SearchingRow(kind: homeKind) }
+                        ForEach(bike.candidates) { c in
+                            Button { bike.connect(to: c.id) } label: { BikeCandidateRow(candidate: c, bike: bike) }
+                                .buttonStyle(.plain)
+                        }
+                    } header: {
+                        Text("In der Nähe")
+                    } footer: {
+                        if bike.candidates.contains(where: \.isBeta) {
+                            Text("Beta: Protokoll umgesetzt, aber noch nicht an einem echten Gerät bestätigt.")
+                        }
                     }
                 }
 
-                Section {
+                if bike.isConnected, bike.reportsAsCrossTrainer {
+                    Section {
+                        Toggle("Das ist ein Fahrrad", isOn: $bike.crossTrainerIsBike).tint(Theme.accent)
+                    } footer: {
+                        Text("Dein Gerät meldet sich als Crosstrainer. Ist es ein Fahrrad, schalte das ein – dann zählt das Training in Apple Health als Radfahren.")
+                    }
+                }
+
+                Section("Ausprobieren") {
                     DemoRow(bike: bike)
                 }
 
@@ -42,6 +54,8 @@ struct BikePickerView: View {
                 Section {
                     ReportButton(bike: bike, ftms: ftms, watch: watch)
                     NavigationLink("Diagnose") { DiagnosticsView(bike: bike, ftms: ftms, heart: heart, watch: watch) }
+                } header: {
+                    Text("Hilfe")
                 } footer: {
                     Text("Gerät fehlt oder spinnt? Schick uns einen Bericht, dann bauen wir es ein.")
                 }
@@ -76,12 +90,22 @@ struct SearchingRow: View {
 struct DemoRow: View {
     @ObservedObject var bike: BikeManager
     @AppStorage("homeEquipment") private var homeKind: Equipment = .bike
-    /// Chips to demo another machine (off in the onboarding, which has its own machine tiles).
+    /// Lets the rider demo another machine (off in the onboarding, which has its own machine tiles).
     var showOthers = true
+    @State private var kind: Equipment?
+
+    private var demoKind: Equipment { kind ?? (homeKind == .elliptical ? .bike : homeKind) }
 
     var body: some View {
+        if !bike.isDemo, showOthers {
+            Picker("Gerät", selection: Binding(get: { demoKind }, set: { kind = $0 })) {
+                ForEach([Equipment.bike, .treadmill, .rower], id: \.self) { Text($0.title).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .listRowSeparator(.hidden)
+        }
         Button {
-            bike.isDemo ? bike.stopDemo() : bike.startDemo(homeKind)
+            bike.isDemo ? bike.stopDemo() : bike.startDemo(showOthers ? demoKind : homeKind)
         } label: {
             HStack(spacing: 14) {
                 Glyph(bike.isDemo ? "xmark" : "sparkles", size: 22)
@@ -103,23 +127,6 @@ struct DemoRow: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        if !bike.isDemo, showOthers {
-            // Try a treadmill or rower without one.
-            HStack(spacing: 8) {
-                Text("Anderes Gerät:").font(.footnote).foregroundStyle(Theme.dim)
-                ForEach([Equipment.bike, .treadmill, .rower].filter { $0 != homeKind }, id: \.self) { kind in
-                    Button { bike.startDemo(kind) } label: {
-                        HStack(spacing: 6) {
-                            UCIcon(name: kind.icon, size: 16).foregroundStyle(Theme.accent)
-                            Text(kind.title).font(.footnote.weight(.semibold))
-                        }
-                        .padding(.horizontal, 12).padding(.vertical, 8)
-                        .background(UC.surfaceRaised, in: Capsule())
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-        }
     }
 }
 
