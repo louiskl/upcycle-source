@@ -246,7 +246,7 @@ struct OnboardingView: View {
                 if homeKind == .treadmill {
                     GestureHint(icon: "speedometer", title: "Tempo & Steigung ziehen", text: "Ziehen oder + und − tippen")
                 } else {
-                    GestureHint(icon: "dial.high.fill", title: "Ring ziehen", text: "Widerstand hoch und runter")
+                    GestureHint(icon: "dial.high.fill", title: "Ring drehen", text: "Im Uhrzeigersinn schwerer – oder − und + tippen")
                 }
                 GestureHint(icon: "pause.fill", title: "Doppeltippen", text: "Pause und weiter")
                 GestureHint(icon: "list.bullet.rectangle.fill", title: "Lange drücken", text: "Intervall überspringen")

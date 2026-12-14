@@ -52,7 +52,7 @@ struct DiagnosticsReport {
         lines.append("Andere Bluetooth-Geräte: " + (otherDevices.isEmpty ? "–" : otherDevices.joined(separator: ", ")))
         lines += [
             "Letzte Bike-Pakete:\n  \(lastPacket)",
-            "Brücke (Rad-App): \(bridge)",
+            "Brücke (Rad-App): \(bridge)" + (FTMSPeripheralManager.garminMode ? " · Garmin-Modus an" : ""),
             "Apple Watch: \(watch)",
             "",
             "Ablauf:",

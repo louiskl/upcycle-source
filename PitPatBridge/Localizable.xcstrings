@@ -8805,48 +8805,42 @@
         }
       }
     },
-    "Der Widerstand passt sich an, egal wie schnell du trittst. Ring ziehen = mehr oder weniger Watt." : {
+    "Der Widerstand passt sich an, egal wie schnell du trittst. Ring drehen oder − / + = mehr oder weniger Watt." : {
       "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der Widerstand passt sich an, egal wie schnell du trittst. Ring ziehen = mehr oder weniger Watt."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Resistance adapts however fast you pedal. Drag the ring for more or fewer watts."
+            "value" : "Resistance adapts, however fast you pedal. Turn the ring or tap − / + for more or fewer watts."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La resistencia se adapta a tu cadencia. Arrastra el anillo para más o menos vatios."
+            "value" : "La resistencia se adapta a tu ritmo de pedaleo. Gira el anillo o toca − / + para más o menos vatios."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La résistance s'adapte quelle que soit ta cadence. Fais glisser l'anneau pour plus ou moins de watts."
+            "value" : "La résistance s’adapte, quelle que soit ta cadence. Tourne l’anneau ou touche − / + pour plus ou moins de watts."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La resistenza si adatta a come pedali. Trascina l'anello per più o meno watt."
+            "value" : "La resistenza si adatta, a qualsiasi velocità pedali. Ruota l’anello o tocca − / + per più o meno watt."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De weerstand past zich aan, hoe snel je ook trapt. Sleep de ring voor meer of minder watt."
+            "value" : "De weerstand past zich aan, hoe snel je ook trapt. Draai de ring of tik op − / + voor meer of minder watt."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opór dopasowuje się do tempa pedałowania. Przeciągnij pierścień, by zmienić waty."
+            "value" : "Opór dopasowuje się, niezależnie od tempa pedałowania. Obróć pierścień lub dotknij − / +, by zmienić waty."
           }
         }
       }
@@ -14505,6 +14499,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Podczas treningu"
+          }
+        }
+      }
+    },
+    "Im Uhrzeigersinn schwerer – oder − und + tippen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clockwise is harder – or tap − and +"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En sentido horario, más duro – o toca − y +"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans le sens horaire, plus dur – ou touchez − et +"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In senso orario più duro – oppure tocca − e +"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Met de klok mee zwaarder – of tik op − en +"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zgodnie z ruchem wskazówek zegara trudniej – lub dotknij − i +"
           }
         }
       }
@@ -22093,42 +22127,42 @@
         }
       }
     },
-    "Ring ziehen" : {
+    "Ring drehen" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drag the ring"
+            "value" : "Turn the ring"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arrastrar el anillo"
+            "value" : "Gira el anillo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Glisser l’anneau"
+            "value" : "Tourner l’anneau"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trascina l’anello"
+            "value" : "Ruota l’anello"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sleep de ring"
+            "value" : "Draai de ring"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przeciągnij pierścień"
+            "value" : "Obróć pierścień"
           }
         }
       }
@@ -29337,46 +29371,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opór na płaskim"
-          }
-        }
-      }
-    },
-    "Widerstand hoch und runter" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Resistance up and down"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Subir y bajar la resistencia"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Résistance plus ou moins"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Resistenza su e giù"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Weerstand omhoog en omlaag"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opór w górę i w dół"
           }
         }
       }

@@ -59,6 +59,7 @@ final class BikeManager: NSObject, ObservableObject {
             guard let id = connectedID else { return }
             UserDefaults.standard.set(crossTrainerIsBike, forKey: "crossTrainerIsBike.\(id)")
             if reportsAsCrossTrainer { equipment = crossTrainerIsBike ? .bike : .elliptical }
+            bikeHasSpeed = false   // speed and distance switch source with it (see `handle`)
         }
     }
     /// iConsole+ consoles run bikes and treadmills under the same name: the rider tells us (cardiostrong TX50, 14.12.2026).
@@ -232,6 +233,11 @@ final class BikeManager: NSObject, ObservableObject {
     /// Hammer Ergo Motion sends FTMS; cardiostrong BX70i stays silent on FTMS; Finnlo "TC174" advertised FTMS only
     /// sometimes and sent nothing on the Toorx channel). 8 s without a packet after "ready": switch to the other
     /// driver on the same connection, once per connection.
+    /// iConsole+ consoles (by peripheral id) that sent nothing on FTMS: next connection starts with the iConsole protocol.
+    static var iConsoleOwnProtocol: Set<String> {
+        Set(UserDefaults.standard.stringArray(forKey: "iConsoleOwnProtocol") ?? [])
+    }
+
     private func switchDriverIfSilent() {
         guard !switchedDriver, let peripheral, let readyAt, Date().timeIntervalSince(readyAt) > 8,
               packetsReceived == packetsAtReady else { return }
@@ -243,6 +249,9 @@ final class BikeManager: NSObject, ObservableObject {
         } else { return }
         switchedDriver = true
         self.readyAt = nil
+        var own = Self.iConsoleOwnProtocol
+        if next == ToorxDriver.self { own.insert(peripheral.identifier.uuidString) } else { own.remove(peripheral.identifier.uuidString) }
+        UserDefaults.standard.set(Array(own), forKey: "iConsoleOwnProtocol")
         EventLog.add("Keine Daten von \(driverName), wechsle auf \(next.displayName)")
         driver = next.init(peripheral: peripheral, events: makeEvents())
         driverName = next.displayName
@@ -262,7 +271,13 @@ final class BikeManager: NSObject, ObservableObject {
         var r = reading
         if r.equipment == .elliptical {
             if !reportsAsCrossTrainer { reportsAsCrossTrainer = true }
-            if crossTrainerIsBike { r.equipment = .bike }
+            if crossTrainerIsBike {
+                // A cross trainer's speed and distance are per stride: 1.3 km in 20 min on a bike (Peter, 14.12.2026).
+                // As a bike they come from the cadence, like every bike without its own speed.
+                r.equipment = .bike
+                r.speedKmh = nil
+                r.distanceKm = nil
+            }
         }
         let level = r.level ?? targetResistance
         // Treadmills have no brake: walking/running power from speed, hill and body weight (ACSM).
@@ -539,7 +554,12 @@ extension BikeManager: CBCentralManagerDelegate {
         let shown = name.isEmpty ? "(unbenannt)" : name
         if !discoveredDeviceNames.contains(shown) { discoveredDeviceNames.append(shown) }
 
-        let driverType = BikeDrivers.driver(name: name, advertisedServices: services)
+        var driverType = BikeDrivers.driver(name: name, advertisedServices: services)
+        // An iConsole+ that stayed silent on FTMS last time starts with its own protocol (Wilfried, iConsole+0169:
+        // data came while the iConsole protocol went first, nothing since FTMS goes first, 14.12.2026).
+        if driverType is FTMSDriver.Type, Self.iConsoleOwnProtocol.contains(peripheral.identifier.uuidString) {
+            driverType = ToorxDriver.self
+        }
         if driverType == nil, Self.looksLikeFitnessEquipment(name: name, services: services) {
             let entry = "\(shown) [\(services.map(\.uuidString).joined(separator: ", "))]"
             if !unknownFitnessDevices.contains(entry), unknownFitnessDevices.count < 20 { unknownFitnessDevices.append(entry) }

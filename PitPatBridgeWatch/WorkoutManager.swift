@@ -176,12 +176,14 @@ final class WorkoutManager: NSObject, ObservableObject {
     /// "Training starten": the running warm-up session *becomes* the ride. Starting a new
     /// session isn't allowed while the app is in the background (wrist down), so no swap.
     /// The warm-up is marked as a pause, so duration and elapsed time count from here.
-    func begin() {
+    /// `start`: when the iPhone started the ride. The wish can arrive seconds late, and the watch clock
+    /// then ran behind the iPhone's (Peter, 14.12.2026: 20 s), so the ride counts from then, never before the warm-up.
+    func begin(at start: Date = Date()) {
         switch phase {
         case .ride: return
         case .warmup:
             guard let builder else { return startSession(ride: true) }
-            let now = Date()
+            let now = min(max(start, warmupStart), Date())
             phase = .ride
             rideStart = now
             phoneClosedSummary = false
@@ -347,7 +349,7 @@ final class WorkoutManager: NSObject, ObservableObject {
         case "running":
             // The session's own state, not the published copy: the wish arrives several times (message, context,
             // heartbeat) before the delegate updates `state` ("Unable to perform 'pause' from 'Paused'", 11.12.2026).
-            if phase == .ride, session?.state == .paused { session?.resume() } else if phase != .ride { begin() }
+            if phase == .ride, session?.state == .paused { session?.resume() } else if phase != .ride { begin(at: sent) }
         case "paused":
             if phase == .ride, session?.state == .running { session?.pause() }
         default: break

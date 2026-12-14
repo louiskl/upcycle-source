@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.4-beta-source.30 — 2026-12-14
+
+Source for TestFlight build 30 (1.0.4).
+
+- Power ring: turn along the arc (clockwise = more) or use the new − / + buttons; swiping still works.
+- Cross trainer ridden as a bike: speed and distance from cadence.
+- iConsole+ consoles that stay silent on FTMS start with the iConsole protocol on the next connection.
+- Apple Watch ride time counts from the iPhone's start; bridge events and Garmin mode in the problem report.
+
 ## 1.0.4-beta-source.29 — 2026-12-14
 
 Source for TestFlight build 29 (1.0.4).

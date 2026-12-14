@@ -45,6 +45,9 @@ struct ContentView: View {
         }
     }
     @State private var isDragging = false
+    @State private var ringSize = CGSize.zero
+    /// Angle where a turn of the ring last counted a step; nil = straight swipe.
+    @State private var ringTurn: Double?
     @State private var showDiagnostics = false
     @State private var showSettings = false
     @State private var showPower = UserDefaults.standard.string(forKey: "shot") == "power"
@@ -347,30 +350,76 @@ struct ContentView: View {
             .scaleEffect(isDragging ? 1.04 : 1)
             .animation(.spring(duration: 0.3), value: isDragging)
             .contentShape(Rectangle())
+            .onGeometryChange(for: CGSize.self) { $0.size } action: { ringSize = $0 }
             .gesture(
                 DragGesture(minimumDistance: 8)
                     .onChanged { value in
-                        isDragging = true
-                        let steps = Int(-value.translation.height / 24)
-                        if steps != dragSteps {
-                            // ERG: the same gesture moves the target power in 5 W steps. Treadmill: the hill.
-                            if bike.equipment == .treadmill {
-                                bike.changeIncline(by: Double(steps - dragSteps) * 0.5)
-                            } else if erg.isActive {
-                                erg.adjust(by: (steps - dragSteps) * 5)
-                            } else {
-                                bike.adjustResistance(by: steps - dragSteps)
+                        let c = CGPoint(x: ringSize.width / 2, y: ringSize.height / 2)
+                        func angle(_ p: CGPoint) -> Double { atan2(p.y - c.y, p.x - c.x) }
+                        if !isDragging {
+                            isDragging = true
+                            // Started on the arc: follow it round (riders trace the circle, 14.12.2026).
+                            // Started in the middle: swipe up/down as before.
+                            let r = hypot(value.startLocation.x - c.x, value.startLocation.y - c.y)
+                            ringTurn = r > min(ringSize.width, ringSize.height) * 0.3 ? angle(value.startLocation) : nil
+                        }
+                        if let last = ringTurn {
+                            // Clockwise (the way the arc fills) = more. One step per 9°.
+                            var d = angle(value.location) - last
+                            if d > .pi { d -= 2 * .pi } else if d < -.pi { d += 2 * .pi }
+                            let stepAngle = Double.pi / 20
+                            let steps = Int(d / stepAngle)
+                            if steps != 0 { nudge(steps); ringTurn = last + Double(steps) * stepAngle }
+                        } else {
+                            let steps = Int(-value.translation.height / 24)
+                            if steps != dragSteps {
+                                nudge(steps - dragSteps)
+                                dragSteps = steps
                             }
-                            dragSteps = steps
                         }
                     }
-                    .onEnded { _ in dragSteps = 0; isDragging = false })
+                    .onEnded { _ in dragSteps = 0; ringTurn = nil; isDragging = false })
             .onTapGesture(count: 2, perform: togglePause)
             .accessibilityElement(children: .combine)
             .accessibilityLabel("\(bike.watts) Watt, Widerstand \(bike.targetResistance)")
             .accessibilityAdjustableAction { direction in
                 bike.adjustResistance(by: direction == .increment ? 1 : -1)
             }
+            // − and + next to the ring: riders followed the circle with a finger instead of swiping up/down
+            // (Albert, Sebastian, 14.12.2026). The swipe stays.
+            .overlay(alignment: .bottom) {
+                if canNudge {
+                    HStack {
+                        nudgeButton("−", -1).accessibilityLabel("Weniger")
+                        Spacer()
+                        nudgeButton("+", 1).accessibilityLabel("Mehr")
+                    }
+                }
+            }
+    }
+
+    /// What the ring's swipe and −/+ change. ERG: target power in 5 W steps. Treadmill: the hill.
+    private func nudge(_ steps: Int) {
+        if bike.equipment == .treadmill {
+            bike.changeIncline(by: Double(steps) * 0.5)
+        } else if erg.isActive {
+            erg.adjust(by: steps * 5)
+        } else {
+            bike.adjustResistance(by: steps)
+        }
+    }
+
+    private var canNudge: Bool {
+        bike.equipment == .treadmill ? bike.capabilities.canSetIncline : (erg.isActive || bike.capabilities.canSetResistance)
+    }
+
+    private func nudgeButton(_ symbol: String, _ steps: Int) -> some View {
+        Button { nudge(steps) } label: {
+            Text(verbatim: symbol).font(.system(size: 26, weight: .bold)).foregroundStyle(Theme.accent)
+                .frame(width: 50, height: 50)
+                .background(UC.surfaceRaised, in: Circle())
+        }
+        .buttonStyle(PressScaleStyle())
     }
 
     // MARK: - Metrics
@@ -570,7 +619,7 @@ struct ContentView: View {
             if !UserDefaults.standard.bool(forKey: "ergExplained") {
                 UserDefaults.standard.set(true, forKey: "ergExplained")
                 bannerItem = UCBannerItem(icon: "target", title: String(localized: "Auto-Watt hält \(start) W"),
-                                          subtitle: String(localized: "Der Widerstand passt sich an, egal wie schnell du trittst. Ring ziehen = mehr oder weniger Watt."), seconds: 6)
+                                          subtitle: String(localized: "Der Widerstand passt sich an, egal wie schnell du trittst. Ring drehen oder − / + = mehr oder weniger Watt."), seconds: 6)
             }
         }
     }

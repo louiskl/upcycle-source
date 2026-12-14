@@ -96,7 +96,7 @@ final class FTMSDriver: NSObject, BikeDriver {
         // only when the service shows it's a bike (never a treadmill belt).
         if bikeOnly, kind == nil, !blindStartSent, !hasControl, Date().timeIntervalSince(notifiedAt) > 5 {
             blindStartSent = true
-            events.log("FTMS: keine Antwort, sende Start")
+            EventLog.add("FTMS: keine Antwort, sende Start")
             write(FTMSCommand.requestControl)
             write(FTMSCommand.startOrResume)
         }

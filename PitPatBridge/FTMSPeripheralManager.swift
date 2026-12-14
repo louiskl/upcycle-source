@@ -423,6 +423,16 @@ final class FTMSPeripheralManager: NSObject, ObservableObject {
         print("[FTMS] \(message)")
     }
 
+    /// Bridge events in "Problem melden": what a watch or ride app actually did (Garmin kept "connecting", 14.12.2026).
+    /// Capped, so a central retrying in a loop can't flood the log.
+    private var notedEvents = 0
+    private func note(_ message: String) {
+        log(message)
+        guard notedEvents < 40 else { return }
+        notedEvents += 1
+        EventLog.add("Brücke: \(message)")
+    }
+
     // MARK: - Control point handling
 
     private func handleControlPointWrite(_ data: Data) {
@@ -524,7 +534,7 @@ extension FTMSPeripheralManager: CBPeripheralManagerDelegate {
 
     func peripheralManager(_ peripheral: CBPeripheralManager, didAdd service: CBService, error: Error?) {
         if let error {
-            log("didAdd \(service.uuid) FAILED: \(error)")
+            note("Dienst \(service.uuid) fehlgeschlagen: \(error.localizedDescription)")
             return
         }
         servicesAdded += 1
@@ -535,14 +545,14 @@ extension FTMSPeripheralManager: CBPeripheralManagerDelegate {
     }
 
     func peripheralManagerDidStartAdvertising(_ peripheral: CBPeripheralManager, error: Error?) {
-        log("didStartAdvertising error=\(String(describing: error))")
+        if let error { note("Werben fehlgeschlagen: \(error.localizedDescription)") } else { note(Self.garminMode ? "sendet (Garmin-Modus)" : "sendet") }
         DispatchQueue.main.async {
             self.isAdvertising = (error == nil)
         }
     }
 
     func peripheralManager(_ peripheral: CBPeripheralManager, didReceiveRead request: CBATTRequest) {
-        log("didReceiveRead \(request.characteristic.uuid)")
+        note("liest \(request.characteristic.uuid)")
         switch request.characteristic.uuid {
         case Self.fitnessMachineFeatureUUID:
             request.value = FtmsBridge.shared.features(kind: coreKind).data
@@ -578,7 +588,7 @@ extension FTMSPeripheralManager: CBPeripheralManagerDelegate {
 
     func peripheralManager(_ peripheral: CBPeripheralManager, central: CBCentral,
                             didSubscribeTo characteristic: CBCharacteristic) {
-        log("didSubscribeTo \(characteristic.uuid) from \(central.identifier), maxUpdateLen=\(central.maximumUpdateValueLength)")
+        note("Abo \(characteristic.uuid) von \(central.identifier.uuidString.prefix(8))")
         let name = Self.channelName(for: characteristic.uuid)
         DispatchQueue.main.async {
             self.subscriberCount += 1
@@ -604,7 +614,7 @@ extension FTMSPeripheralManager: CBPeripheralManagerDelegate {
 
     func peripheralManager(_ peripheral: CBPeripheralManager, central: CBCentral,
                             didUnsubscribeFrom characteristic: CBCharacteristic) {
-        log("didUnsubscribeFrom \(characteristic.uuid) from \(central.identifier)")
+        note("Abo beendet \(characteristic.uuid)")
         let name = Self.channelName(for: characteristic.uuid)
         DispatchQueue.main.async {
             self.subscriberCount = max(0, self.subscriberCount - 1)
