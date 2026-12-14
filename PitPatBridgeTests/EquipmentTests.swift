@@ -45,6 +45,18 @@ struct EquipmentTests {
         #expect(BikeManager.equipment(of: FTMSDriver.self) == .bike)
     }
 
+    @Test func bikeDataWinsOverCrossTrainerData() {
+        // Finnlo "TC174": cross trainer packet first, then the same numbers as bike data.
+        #expect(FTMSDriver.takes(.elliptical, after: nil))
+        #expect(FTMSDriver.takes(.bike, after: .elliptical))
+        #expect(!FTMSDriver.takes(.elliptical, after: .bike))
+        // Machines sending only one kind are unchanged.
+        #expect(FTMSDriver.takes(.elliptical, after: .elliptical))
+        #expect(FTMSDriver.takes(.bike, after: .bike))
+        #expect(!FTMSDriver.takes(.bike, after: .treadmill))
+        #expect(!FTMSDriver.takes(.bike, after: .rower))
+    }
+
     @Test func oldRidesAreBikeRides() throws {
         var ride = Ride(date: Date(), name: "x", distanceKm: 1, samples: [])
         #expect(ride.kind == .bike)

@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.3-source — 2026-12-14
+
+Source for App Store version 1.0.3 (build 27).
+
+- iConsole+ consoles (Hammer, cardiostrong, Taurus, Toorx): FTMS first, automatic switch to the iConsole protocol in
+  both directions; iConsole+, Skandika and Horizon GR7 no longer marked beta.
+- New (beta): SmartRow rowers (protocol from QZ `smartrowrower`), with tests.
+- Bridge: Garmin mode (Cycling Power only, so Garmin watches pair it as a power meter).
+- End a ride without saving; machines sending bike and cross trainer data count as bikes; plant sensor
+  "Flower care" no longer matched as a bike; "Rate Upcycle" in Help.
+
 ## 1.0.2-source — 2026-12-11
 
 Source for App Store version 1.0.2 (build 20).

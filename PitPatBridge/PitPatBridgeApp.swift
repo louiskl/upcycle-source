@@ -53,7 +53,8 @@ struct PitPatBridgeApp: App {
                         .transition(.opacity.combined(with: .scale(scale: 1.05)))
                 } else if session.isActive {
                     ContentView(bike: bike, ftms: ftms, heart: heart, watch: watch, runner: runner,
-                                session: session, erg: erg, store: store, onEnd: endTraining)
+                                session: session, erg: erg, store: store, onEnd: { endTraining() },
+                                onDiscard: { endTraining(discard: true) })
                 } else {
                     TabView(selection: $tab) {
                         ConnectView(bike: bike, ftms: ftms, heart: heart, watch: watch, store: store, custom: custom,
@@ -170,7 +171,9 @@ struct PitPatBridgeApp: App {
     static let demoToHealth = false
     #endif
 
-    private func endTraining() {
+    /// `discard`: the rider ended without saving (Dietmar, 11.12.2026) – nothing goes to history, Health or Strava.
+    /// The Watch never saves its own workout, so ending it there is enough.
+    private func endTraining(discard: Bool = false) {
         erg.set(nil)
         guard session.isActive else { return }
         let finished = runner.isFinished
@@ -178,8 +181,9 @@ struct PitPatBridgeApp: App {
         runner.stop()
         watch.endWorkout()
         watch.wantsWarmup = false
-        lastRide = session.end(save: !bike.isDemo, completedProgram: finished)
-        EventLog.add("Fahrt beendet")
+        lastRide = session.end(save: !bike.isDemo && !discard, completedProgram: finished)
+        EventLog.add(discard ? "Fahrt verworfen" : "Fahrt beendet")
+        if discard { lastRide = nil }
         if !bike.isDemo || Self.demoToHealth, let lastRide { watch.saveToHealth(lastRide) }
         WidgetCenter.shared.reloadAllTimelines()
     }
@@ -204,6 +208,7 @@ struct PitPatBridgeApp: App {
         watch.equipment = { bike.equipment }
         session.onBanner = { watch.sendBanner($0) }
         EventLog.add("App gestartet \(AppLinks.version)")
+        ExitReasons.shared.start()
         // iOS closed the app mid-ride: continue if it was just now,
         // otherwise the ride goes into the history and its summary shows.
         let screenshotRun = ["-storeShots", "-appPreview"].contains(where: ProcessInfo.processInfo.arguments.contains)

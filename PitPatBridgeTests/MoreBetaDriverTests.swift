@@ -118,6 +118,21 @@ struct ToorxTests {
         }
     }
 
+    @Test func iConsoleNamesFromUserReports() {
+        // 11.12.2026: Taurus Z9 Pro "i-CONSOLE+ 0198" and "iConsole+0165", no services advertised.
+        for name in ["i-CONSOLE+ 0198", "iConsole+0165"] {
+            #expect(BikeDrivers.driver(name: name, advertisedServices: []) == ToorxDriver.self, "\(name)")
+            #expect(ToorxDriver.variant(name: name)?.id == [0x01, 0x01])
+        }
+        // With FTMS: the standard driver first (Hammer Ergo Motion works there); BikeManager falls back if silent.
+        #expect(!ToorxDriver.matches(name: "iConsole+0474", advertisedServices: [FTMSDriver.service]))
+        #expect(ToorxDriver.isIConsolePlus("i-Console+0054") && ToorxDriver.isIConsolePlus("iConsole+0169"))
+        #expect(!ToorxDriver.matches(name: "TC174", advertisedServices: [FTMSDriver.service]))
+        // A Xiaomi plant sensor is not a Carefitness bike; CARE + 7 digits still is.
+        #expect(SportsplusDriver.variant(name: "Flower care") == nil)
+        #expect(SportsplusDriver.variant(name: "CARE9040177") == .care)
+    }
+
     @Test func commandsMatchSpecExamples() {
         #expect(ToorxDriver.pollCommand(ToorxDriver.variant(name: "TC123")!) == [0xF0, 0xA2, 0x23, 0xD3, 0x88])
         #expect(ToorxDriver.pollCommand(ToorxDriver.variant(name: "BIKZU_1")!) == [0xF0, 0xA2, 0x54, 0x31, 0x17])
@@ -136,7 +151,6 @@ struct ToorxTests {
 
     @Test func treadmillNamesNeedAUserChoice() {
         #expect(!ToorxDriver.matches(name: "TOORX 1", advertisedServices: []))
-        #expect(!ToorxDriver.matches(name: "ICONSOLE+", advertisedServices: []))
         #expect(!ToorxDriver.matches(name: "VIFHTR2.1", advertisedServices: []))
     }
 }

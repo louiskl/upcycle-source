@@ -25,7 +25,7 @@ final class SportsplusDriver: SerialBikeDriver, BikeDriver {
         let n = name.uppercased()
         if n.hasPrefix("CARDIOFIT") { return .cardiofit }
         if n.count == 10, n.hasPrefix("HT"), n.dropFirst(2).allSatisfy(\.isNumber) { return .ht }
-        if n.count == 11, n.contains("CARE") { return .care }
+        if n.count == 11, n.hasPrefix("CARE"), n.dropFirst(4).allSatisfy(\.isNumber) { return .care } // not "Flower care" (plant sensor)
         return nil
     }
 

@@ -49,6 +49,16 @@ class SessionTest {
         assertTrue(f.capabilities.canSetResistance)
     }
 
+    @Test fun iConsoleAlsoReadsFtmsBikeData() {
+        // cardiostrong BX70i "iConsole+0169" (11.12.2026): commands on FFF2 work, FFF1 stays silent.
+        val link = FakeLink()
+        val s = DriverSession.create("ToorxDriver", "iConsole+0169", link)
+        assertTrue(FtmsUuid.INDOOR_BIKE_DATA in s.gatt.notify)
+        s.received("fd0858005d00aa080002000c000c00e101".hexToBytes(), FtmsUuid.INDOOR_BIKE_DATA)
+        val r = link.readings.single()
+        assertEquals(44, r.cadence); assertEquals(12, r.watts); assertEquals(null, r.level)
+    }
+
     @Test fun lifespanMatchesAnswersToQuestions() {
         val link = FakeLink()
         val s = DriverSession.create("LifespanDriver", "LIFESPAN", link)

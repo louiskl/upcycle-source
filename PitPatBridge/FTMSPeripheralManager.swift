@@ -45,7 +45,18 @@ final class FTMSPeripheralManager: NSObject, ObservableObject {
     private static let rowerDataUUID = CBUUID(string: "2AD1")
     private static let inclinationRangeUUID = CBUUID(string: "2AD5")
 
-    private static let expectedServiceCount = 4
+    private var expectedServiceCount: Int { Self.garminMode ? 1 : 4 }
+    /// Garmin watches pair "Upcycle Bike" as a heart rate sensor when it offers several services; in this mode the
+    /// bridge offers only Cycling Power, like a plain power meter (Bodytone SMB1 + fenix, 13.12.2026). Off: unchanged.
+    static var garminMode: Bool { UserDefaults.standard.bool(forKey: "bridgeGarminMode") }
+
+    /// Re-publishes the services, e.g. after the Garmin mode changed.
+    func restart() {
+        guard peripheralManager.state == .poweredOn else { return }
+        peripheralManager.stopAdvertising()
+        peripheralManager.removeAllServices()
+        setupServices()
+    }
 
     /// Real trainers stream at a steady 1-4 Hz. We notify on our own clock rather than only
     /// when a bike packet happens to arrive, so a hiccup on the bike side can never stall the
@@ -374,6 +385,14 @@ final class FTMSPeripheralManager: NSObject, ObservableObject {
         let rscService = CBMutableService(type: Self.runningServiceUUID, primary: true)
         rscService.characteristics = [rscMeasurement, rscFeature]
 
+        if Self.garminMode {
+            log("Garmin mode: adding Cycling Power only")
+            // Nothing may be sent on characteristics that aren't published.
+            indoorBikeDataChar = nil; controlPointChar = nil; trainingStatusChar = nil
+            heartRateMeasurementChar = nil; rscMeasurementChar = nil; treadmillDataChar = nil; rowerDataChar = nil
+            peripheralManager.add(cpsService)
+            return
+        }
         log("adding FTMS + Cycling Power + Heart Rate + Running services")
         peripheralManager.add(ftmsService)
         peripheralManager.add(cpsService)
@@ -384,7 +403,7 @@ final class FTMSPeripheralManager: NSObject, ObservableObject {
     private func beginAdvertising() {
         log("startAdvertising…")
         peripheralManager.startAdvertising([
-            CBAdvertisementDataServiceUUIDsKey: [
+            CBAdvertisementDataServiceUUIDsKey: Self.garminMode ? [Self.cyclingPowerServiceUUID] : [
                 Self.fitnessMachineServiceUUID,
                 Self.cyclingPowerServiceUUID,
                 Self.heartRateServiceUUID
@@ -506,8 +525,8 @@ extension FTMSPeripheralManager: CBPeripheralManagerDelegate {
             return
         }
         servicesAdded += 1
-        log("didAdd \(service.uuid) succeeded (\(servicesAdded)/\(Self.expectedServiceCount))")
-        guard servicesAdded == Self.expectedServiceCount else { return }
+        log("didAdd \(service.uuid) succeeded (\(servicesAdded)/\(expectedServiceCount))")
+        guard servicesAdded == expectedServiceCount else { return }
         beginAdvertising()
         startNotifyLoop()
     }

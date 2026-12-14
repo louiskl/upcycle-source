@@ -107,11 +107,13 @@ struct RideSummaryView: View {
                         }
                         Button {
                             onClose()
-                            // Happy moments after a real ride: a new personal record, or the 3rd saved ride
-                            // (iOS shows it at most 3x a year; demo rides are never saved).
+                            // Happy moments after a real ride: a new personal record, or from the 2nd saved ride of
+                            // 10+ min (iOS shows it at most 3x a year; demo rides are never saved). Asked 1 s after the
+                            // summary closes: a prompt requested while the cover goes away can be dropped.
                             let isRecord = previousBest.map { ride.maxWatts > $0 } ?? false
-                            if (isRecord && ride.duration >= 300) || (ride.duration >= 600 && RideStore.all().count >= 3) {
-                                requestReview()
+                            if (isRecord && ride.duration >= 300) || (ride.duration >= 600 && RideStore.all().count >= 2) {
+                                let ask = requestReview
+                                Task { @MainActor in try? await Task.sleep(for: .seconds(1)); ask() }
                             }
                         } label: {
                             Text("Fertig").frame(maxWidth: .infinity)

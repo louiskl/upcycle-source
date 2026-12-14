@@ -69,6 +69,10 @@ final class BikeManager: NSObject, ObservableObject {
     private var peripheral: CBPeripheral?
     private var driver: BikeDriver?
     private var timer: Timer?
+    /// When the driver became ready and how many packets had arrived by then (iConsole+ fallback).
+    private var readyAt: Date?
+    private var packetsAtReady = 0
+    private var switchedDriver = false
     private var lastTargetChange = Date.distantPast
     private var distanceBase = 0.0
     private var distanceCarry = 0.0
@@ -185,6 +189,8 @@ final class BikeManager: NSObject, ObservableObject {
         isConnected = true
         statusText = String(localized: "Verbunden")
         capabilities = driver?.capabilities ?? BikeCapabilities()
+        readyAt = Date()
+        packetsAtReady = packetsReceived
         timer?.invalidate()
         // First tick right away so telemetry starts without waiting a second.
         tick()
@@ -193,8 +199,31 @@ final class BikeManager: NSObject, ObservableObject {
 
     private func tick() {
         if cadence > 0 { elapsedSeconds += 1 }
+        switchDriverIfSilent()
         driver?.tick(targetLevel: targetResistance)
         capabilities = driver?.capabilities ?? capabilities
+    }
+
+    /// Toorx-type consoles speak FTMS, their own protocol, or both, and don't always advertise FTMS (11.12.2026:
+    /// Hammer Ergo Motion sends FTMS; cardiostrong BX70i stays silent on FTMS; Finnlo "TC174" advertised FTMS only
+    /// sometimes and sent nothing on the Toorx channel). 8 s without a packet after "ready": switch to the other
+    /// driver on the same connection, once per connection.
+    private func switchDriverIfSilent() {
+        guard !switchedDriver, let peripheral, let readyAt, Date().timeIntervalSince(readyAt) > 8,
+              packetsReceived == packetsAtReady else { return }
+        let next: BikeDriver.Type
+        if driver is FTMSDriver, ToorxDriver.isIConsolePlus(peripheral.name ?? "") {
+            next = ToorxDriver.self
+        } else if driver is ToorxDriver, peripheral.services?.contains(where: { $0.uuid == FTMSDriver.service }) == true {
+            next = FTMSDriver.self
+        } else { return }
+        switchedDriver = true
+        self.readyAt = nil
+        EventLog.add("Keine Daten von \(driverName), wechsle auf \(next.displayName)")
+        driver = next.init(peripheral: peripheral, events: makeEvents())
+        driverName = next.displayName
+        isBetaDriver = next.isBeta
+        driver?.start()
     }
 
     private func recordRaw(_ data: Data) {
@@ -422,7 +451,7 @@ final class BikeManager: NSObject, ObservableObject {
     static func equipment(of driver: BikeDriver.Type) -> Equipment {
         switch driver {
         case is PitPatTreadmillDriver.Type, is KingsmithDriver.Type, is EslinkerDriver.Type: .treadmill
-        case is EchelonRowerDriver.Type: .rower
+        case is EchelonRowerDriver.Type, is SmartRowDriver.Type: .rower
         default: .bike
         }
     }
@@ -445,6 +474,8 @@ final class BikeManager: NSObject, ObservableObject {
         isConnected = false
         timer?.invalidate()
         driver = nil
+        readyAt = nil
+        switchedDriver = false
         peripheral = nil
         bikeHasOdometer = false
         bikeHasSpeed = false

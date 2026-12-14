@@ -403,10 +403,11 @@ struct DriverRegistryTests {
         // FTMS after every specific protocol; only bare power meters and cadence sensors follow.
         #expect(BikeDrivers.all.suffix(3).map { $0.displayName } ==
                 [FTMSDriver.displayName, CyclingPowerDriver.displayName, CadenceSensorDriver.displayName])
-        // Everything except the hardware-verified drivers (PitPat, standard FTMS, Schwinn 170/270
-        // confirmed by a tester on 30.11.2026) is beta.
+        // Everything except the hardware-verified drivers is beta: PitPat, standard FTMS, Schwinn 170/270 (30.11.2026),
+        // iConsole+ (two testers), Skandika and Horizon GR7 (13.12.2026).
         #expect(Set(BikeDrivers.all.filter { !$0.isBeta }.map { $0.displayName }) ==
-                [PitPatDriver.displayName, FTMSDriver.displayName, Schwinn170Driver.displayName])
+                [PitPatDriver.displayName, FTMSDriver.displayName, Schwinn170Driver.displayName,
+                 ToorxDriver.displayName, SkandikaDriver.displayName, HorizonGR7Driver.displayName])
     }
 
     @Test func unknownFitnessDevices() {
@@ -506,6 +507,17 @@ struct NPECableBikeTests {
     }
 
     /// "BIKE 1" (Life Fitness IC5, 10.12.): the wake-up frames are well-formed ICG frames, and the names route here.
+    @Test func splitFtmsPacketsKeepPowerAndLevel() {
+        // Dietmar's Horizon GR7 (11.12.2026, build 20): power and level only in the 17-byte packet.
+        func d(_ h: String) -> Data { Data(h.split(separator: " ").map { UInt8($0, radix: 16)! }) }
+        let full = FTMSParser.indoorBikeData(d("fd 08 58 00 5d 00 aa 08 00 02 00 0c 00 0c 00 e1 01"))!
+        let speedOnly = FTMSParser.indoorBikeData(d("00 01 e7 04 23 00 2e 00 00 00"))!
+        #expect(speedOnly.power == nil)
+        let held = speedOnly.held(from: full)
+        #expect(held.power == 12 && held.resistance == 2 && held.cadence == 44)
+        #expect(abs((held.speedKmh ?? 0) - 12.55) < 0.01)
+    }
+
     @Test func ic5WakeUpAndNames() {
         #expect(NPECableDriver.ic5Init[0] == FlywheelDriver.frame(id: 0x05, data: Array("Unknown Device".utf8)))
         #expect(NPECableDriver.ic5Init[1] == FlywheelDriver.frame(id: 0x02, data: [0x00, 0x2A, 0x5B, 0x02, 0x00, 0xE2, 0xB8, 0x01, 0x4A, 0x4A]))

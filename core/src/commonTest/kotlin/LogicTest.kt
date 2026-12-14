@@ -101,6 +101,28 @@ class LogicTest {
         assertNull(ZwoImporter.parse("<workout_file><workout><SteadyState Duration=\"60\" Power=\"0.7\"/></workout_file>"))
     }
 
+    @Test fun iConsoleNamesAndPlantSensor() {
+        // 11.12.2026 reports: "i-CONSOLE+ 0198" (Taurus Z9 Pro), "iConsole+0165"; and a "Flower care" plant sensor.
+        for (name in listOf("i-CONSOLE+ 0198", "iConsole+0165")) assertEquals("ToorxDriver", BikeDrivers.driver(name, emptyList())?.id)
+        assertEquals("FTMSDriver", BikeDrivers.driver("iConsole+0474", listOf(FtmsUuid.SERVICE))?.id)  // FTMS first
+        assertEquals("FTMSDriver", BikeDrivers.driver("TC174", listOf(FtmsUuid.SERVICE))?.id)
+        assertEquals(null, Sportsplus.variant("Flower care"))
+        assertEquals(Sportsplus.Variant.care, Sportsplus.variant("CARE9040177"))
+    }
+
+    @Test fun horizonKeepsPowerAndLevelAcrossSplitPackets() {
+        // Dietmar's GR7 (11.12.2026, build 20): a 17-byte packet with cadence, distance, level, power and
+        // a 10-byte one with speed and energy. Power and level must not flip to the estimate on the second.
+        val full = FtmsParser.indoorBikeData("fd0858005d00aa080002000c000c00e101".hexToBytes())!!
+        val speedOnly = FtmsParser.indoorBikeData("0001e70423002e000000".hexToBytes())!!
+        assertEquals(null, speedOnly.power)
+        val held = speedOnly.heldFrom(full)
+        assertEquals(12, held.power)
+        assertEquals(2.0, held.resistance)
+        assertEquals(44.0, held.cadence)
+        assertEquals(12.55, held.speedKmh!!, 0.01)
+    }
+
     /** Real packets from a Horizon GR7 (10.12.): cadence and power in one packet, speed and energy in the next. */
     @Test fun horizonKeepsCadenceAcrossSplitPackets() {
         val withCadence = FtmsParser.indoorBikeData("fd08 5000 0000 db0500 0600 0000 0000 6b01".replace(" ", "").hexToBytes())!!

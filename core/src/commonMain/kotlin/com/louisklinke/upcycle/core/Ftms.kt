@@ -136,7 +136,12 @@ data class IndoorBikeData(
     val resistance: Double? = null,
     val power: Int? = null,
     val heartRate: Int? = null,
-)
+) {
+    /** Bikes that split their data over two packets ("More Data") send cadence, power and level in only one:
+     *  keep the other packet's values instead of dropping to 0 or an estimate (Horizon GR7, 11.12.2026). */
+    fun heldFrom(prev: IndoorBikeData?): IndoorBikeData = if (prev == null) this
+        else copy(cadence = cadence ?: prev.cadence, resistance = resistance ?: prev.resistance, power = power ?: prev.power)
+}
 
 /** One packet of treadmill, rower or cross trainer data. */
 data class MachineData(

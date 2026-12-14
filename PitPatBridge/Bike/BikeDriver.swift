@@ -95,7 +95,7 @@ struct BikeCapabilities: Equatable {
 enum BikeDrivers {
     static let all: [BikeDriver.Type] = [
         // Treadmills first: a PitPat treadmill also advertises FBA0 like the PitPat bike.
-        PitPatTreadmillDriver.self, KingsmithDriver.self, EslinkerDriver.self, EchelonRowerDriver.self,
+        PitPatTreadmillDriver.self, KingsmithDriver.self, EslinkerDriver.self, EchelonRowerDriver.self, SmartRowDriver.self,
         PitPatDriver.self,
         // Beta, from docs/protocols (not yet confirmed on a real bike).
         DomyosDriver.self, EchelonDriver.self, SportstechDriver.self, YesoulDriver.self,

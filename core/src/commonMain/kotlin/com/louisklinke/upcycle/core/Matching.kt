@@ -52,7 +52,7 @@ object BikeDrivers {
         DriverInfo("LifespanDriver", "Lifespan", true) { n, _ -> n.uppercase().startsWith("LIFESPAN") },
         DriverInfo("KeepDriver", "Keep", true) { n, _ -> n.hasAnyPrefix("KEEP_BIKE_", "KEEP_CC_") },
         DriverInfo("SoleDriver", "Sole", true) { n, _ -> n.hasAnyPrefix("LCB", "LCR", "R92") },
-        DriverInfo("ToorxDriver", "Toorx / iConsole", true) { n, _ -> Toorx.variant(n) != null },
+        DriverInfo("ToorxDriver", "Toorx / iConsole", true) { n, s -> !s.has(FTMS) && Toorx.variant(n) != null },
         DriverInfo("SportsplusDriver", "Sportsplus / Carefitness", true) { n, s -> !s.has(FTMS) && Sportsplus.variant(n) != null },
         DriverInfo("SkandikaDriver", "Skandika", true) { n, s ->
             val u = n.uppercase()

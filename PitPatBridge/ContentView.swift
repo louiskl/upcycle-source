@@ -17,6 +17,8 @@ struct ContentView: View {
     @ObservedObject var erg: ErgController
     @ObservedObject var store: ProStore
     let onEnd: () -> Void
+    var onDiscard: () -> Void = {}
+    @State private var confirmDiscard = false
 
     @State private var dragSteps = 0
     /// Treadmill: target speed shown while dragging the speed dial; sent to the belt on release.
@@ -106,6 +108,12 @@ struct ContentView: View {
             if runner.isFinished { ConfettiView() }
         }
         .preferredColorScheme(.dark)
+        .alert("Training verwerfen?", isPresented: $confirmDiscard) {
+            Button("Verwerfen", role: .destructive, action: onDiscard)
+            Button("Abbrechen", role: .cancel) {}
+        } message: {
+            Text("Das Training wird nicht gespeichert – auch nicht in Apple Health oder Strava.")
+        }
         .sheet(isPresented: $showSettings) { SettingsView(bike: bike, ftms: ftms, heart: heart, watch: watch, store: store) }
         .sheet(isPresented: $showDiagnostics) { DiagnosticsView(bike: bike, ftms: ftms, heart: heart, watch: watch) }
         .sheet(isPresented: $showPower) { PowerSetupView(bike: bike) }
@@ -532,6 +540,8 @@ struct ContentView: View {
             }
             .buttonStyle(PressScaleStyle())
             SlideToConfirm(label: "Beenden", icon: "stop.fill", tint: .red, action: onEnd)
+            Button("Ohne Speichern beenden") { confirmDiscard = true }
+                .font(Theme.label(14)).foregroundStyle(Theme.dim)
         }
         .padding(.horizontal, 24)
         .padding(.bottom, 12)

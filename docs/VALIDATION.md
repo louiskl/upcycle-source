@@ -1,3 +1,10 @@
+# Update validation — 14 December 2026 (source for App Store version 1.0.3, build 27)
+
+- `xcodebuild test` on an iOS Simulator in the development repository at this source state: **174 Swift Testing
+  tests passed**. This export was not rebuilt separately.
+- Changed files checked for credentials; none found (only the empty Strava build-setting placeholders). Not a full
+  security audit.
+
 # Update validation — 11 December 2026 (source for App Store version 1.0.2, build 20)
 
 - Kotlin core built with Gradle (`assembleUpcycleCoreReleaseXCFramework`): 28 JVM tests passed. Then XcodeGen and Xcode.

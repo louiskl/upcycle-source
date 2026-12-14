@@ -343,7 +343,9 @@ private class SoleSession(name: String, link: SessionLink) : DriverSession(name,
 
 private class ToorxSession(name: String, link: SessionLink) : DriverSession(name, link) {
     private val variant = Toorx.variant(name) ?: Toorx.variant("TC123")!!
-    override val gatt = GattSpec(null, listOf(ISSC_WRITE, "FFF2"), listOf(ISSC_NOTIFY, "FFF1", "49535343-4C8A-39B3-2F49-511CFF073B7E"))
+    // + FTMS bike data: an iConsole+ took commands on FFF2 but never answered on FFF1 (cardiostrong BX70i, 11.12.2026).
+    override val gatt = GattSpec(null, listOf(ISSC_WRITE, "FFF2"),
+        listOf(ISSC_NOTIFY, "FFF1", "49535343-4C8A-39B3-2F49-511CFF073B7E", FtmsUuid.INDOOR_BIKE_DATA))
     override val capabilities = BikeCapabilities(true, true)
     override val pollInterval = 0.2
     override val initSequence get() = variant.initSequence
@@ -351,7 +353,13 @@ private class ToorxSession(name: String, link: SessionLink) : DriverSession(name
     override fun poll() = Toorx.pollCommand(variant)
     override fun tick(targetLevel: Int) { if (sentLevel != targetLevel) setLevel(targetLevel) }
     override fun setLevel(level: Int) { sentLevel = level; link.send(Toorx.resistanceCommand(level, variant)) }
-    override fun received(data: ByteArray, from: String) { Toorx.parse(data, variant)?.let(link::reading) }
+    private var lastFtms: IndoorBikeData? = null
+    override fun received(data: ByteArray, from: String) {
+        if (from != FtmsUuid.INDOOR_BIKE_DATA) return Toorx.parse(data, variant)?.let(link::reading) ?: Unit
+        val d = FtmsParser.indoorBikeData(data)?.heldFrom(lastFtms) ?: return
+        lastFtms = d
+        link.reading(HorizonGR7.fromFtms(d).copy(level = null))  // the console's FTMS level scale is unknown
+    }
 }
 
 private class SportsplusSession(name: String, link: SessionLink) : DriverSession(name, link) {
@@ -457,10 +465,10 @@ private class ApexSession(name: String, link: SessionLink) : DriverSession(name,
 
 private class HorizonSession(name: String, link: SessionLink) : DriverSession(name, link) {
     override val gatt = GattSpec(null, listOf(FtmsUuid.CONTROL_POINT, "FFF3"), listOf(FtmsUuid.INDOOR_BIKE_DATA, "FFF4"))
-    override val capabilities = BikeCapabilities(false, true)
+    override val capabilities = BikeCapabilities(false, false)  // level only from its lever (Dietmar, 11.12.2026)
     private var vendorInitSent = false
     private var sentLevel: Int? = null
-    private var lastCadence = 0
+    private var lastData: IndoorBikeData? = null
     override fun tick(targetLevel: Int) {
         // The vendor init only exists without FTMS; decided once the write channel is known.
         if (!vendorInitSent && writeCharacteristic == "FFF3") { vendorInitSent = true; link.send(HorizonGR7.vendorInit) }
@@ -472,9 +480,9 @@ private class HorizonSession(name: String, link: SessionLink) : DriverSession(na
     }
     override fun received(data: ByteArray, from: String) {
         if (from == FtmsUuid.INDOOR_BIKE_DATA) FtmsParser.indoorBikeData(data)?.let {
-            val r = HorizonGR7.fromFtms(it, lastCadence)
-            lastCadence = r.cadence
-            link.reading(r)
+            val d = it.heldFrom(lastData)
+            lastData = d
+            link.reading(HorizonGR7.fromFtms(d))
         }
         else if (from == "FFF4") HorizonGR7.parseVendor(data)?.let(link::reading)
     }
@@ -715,12 +723,11 @@ private class FtmsSession(name: String, link: SessionLink) : DriverSession(name,
         when (from) {
             FtmsUuid.INDOOR_BIKE_DATA -> {
                 if (kind != null && kind != Equipment.bike) return   // a few cross trainers also send bike data
-                val d = FtmsParser.indoorBikeData(data) ?: return
+                val d = (FtmsParser.indoorBikeData(data) ?: return).heldFrom(lastBikeData)
+                lastBikeData = d
                 learned(Equipment.bike)
-                // Bikes that split their data over two packets ("More Data") send cadence in only one: keep it.
-                d.cadence?.let { lastBikeCadence = it }
                 link.reading(BikeReading(
-                    lastBikeCadence.roundedInt(),
+                    (d.cadence ?: 0.0).roundedInt(),
                     // Some budget bikes send the power field but always 0: estimate those instead.
                     if (features.powerMeasurement || (d.power ?: 0) > 0) d.power else null,
                     d.speedKmh,
@@ -758,7 +765,7 @@ private class FtmsSession(name: String, link: SessionLink) : DriverSession(name,
         }
     }
     private var lastRate = 0.0
-    private var lastBikeCadence = 0.0
+    private var lastBikeData: IndoorBikeData? = null
     private var pendingStart = false
     private var controlAt = 0.0
 

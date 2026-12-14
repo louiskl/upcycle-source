@@ -345,9 +345,11 @@ final class WorkoutManager: NSObject, ObservableObject {
         guard Date().timeIntervalSince(sent) < WatchRideRules.wishFreshness else { return }
         switch raw {
         case "running":
-            if phase == .ride, state == .paused { session?.resume() } else if phase != .ride { begin() }
+            // The session's own state, not the published copy: the wish arrives several times (message, context,
+            // heartbeat) before the delegate updates `state` ("Unable to perform 'pause' from 'Paused'", 11.12.2026).
+            if phase == .ride, session?.state == .paused { session?.resume() } else if phase != .ride { begin() }
         case "paused":
-            if phase == .ride, state == .running { session?.pause() }
+            if phase == .ride, session?.state == .running { session?.pause() }
         default: break
         }
     }

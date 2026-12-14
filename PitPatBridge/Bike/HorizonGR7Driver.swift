@@ -9,7 +9,7 @@ import Foundation
 /// command with the level as grade. Spec: docs/protocols/horizon-gr7.md.
 final class HorizonGR7Driver: SerialBikeDriver, BikeDriver {
     static let displayName = "Horizon GR7"
-    static let isBeta = true
+    static let isBeta = false
     override class var gatt: GATT {
         GATT(service: nil, write: [FTMSDriver.controlPoint, CBUUID(string: "FFF3")],
              notify: [FTMSDriver.indoorBikeData, CBUUID(string: "FFF4")])
@@ -18,10 +18,11 @@ final class HorizonGR7Driver: SerialBikeDriver, BikeDriver {
 
     static func matches(name: String, advertisedServices: [CBUUID]) -> Bool { name.hasAnyPrefix(["JFIC"]) }
 
-    let capabilities = BikeCapabilities(measuresPower: false, canSetResistance: true, canSetTargetPower: false)
+    // The GR7 takes no level from software, only from its lever (Dietmar, 11.12.2026): show its level, don't offer one.
+    let capabilities = BikeCapabilities(measuresPower: false, canSetResistance: false, canSetTargetPower: false)
     private var vendorInitSent = false
     private var sentLevel: UInt8?
-    private var lastCadence = 0
+    private var lastData: FTMSIndoorBikeData?
 
     override func tick(targetLevel: UInt8) {
         // The vendor init only exists without FTMS; decided once the write channel is known.
@@ -38,11 +39,11 @@ final class HorizonGR7Driver: SerialBikeDriver, BikeDriver {
     }
 
     override func received(_ data: Data, from characteristic: CBUUID) {
-        if characteristic == FTMSDriver.indoorBikeData, let d = FTMSParser.indoorBikeData(data) {
-            // The bike splits its data over two packets ("More Data"): keep the cadence of the other one, and a
-            // speed of 0 while pedalling means "not measured" (estimate it).
-            let cadence = d.cadence.map { Int($0.rounded()) } ?? lastCadence
-            lastCadence = cadence
+        if characteristic == FTMSDriver.indoorBikeData, let d = FTMSParser.indoorBikeData(data)?.held(from: lastData) {
+            // The bike splits its data over two packets ("More Data"): cadence, power and level come from the
+            // other one, and a speed of 0 while pedalling means "not measured" (estimate it).
+            lastData = d
+            let cadence = d.cadence.map { Int($0.rounded()) } ?? 0
             let speed = d.speedKmh.flatMap { $0 > 0 || cadence == 0 ? $0 : nil }
             events.reading(BikeReading(cadence: cadence, watts: (d.power ?? 0) > 0 ? d.power : nil, speedKmh: speed,
                                        level: d.resistance.map { BikeLevels.app(Int($0), lo: 1, hi: Self.maxLevel) },

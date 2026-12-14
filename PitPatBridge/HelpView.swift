@@ -14,6 +14,8 @@ struct HelpView: View {
     private let faq: [(q: LocalizedStringKey, a: LocalizedStringKey)] = [
         ("Mein Gerät wird nicht gefunden",
          "Kurz treten, rudern oder das Laufband einschalten, damit es aufwacht. Die Hersteller-App muss geschlossen sein, denn viele Geräte erlauben nur eine Verbindung. Dann auf den Geräte-Kreis tippen und dein Gerät wählen. Steht es unter „Noch nicht unterstützt“, schick uns einen Bericht."),
+        ("Adapter wie NPE CABLE liefert keine Werte",
+         "Manche Adapter senden erst, wenn am Gerät ein Training läuft. Beim NPE CABLE z. B. am Gerät „Watt-Training“ oder „HF-Training“ starten (nicht Quick Start), dann in Upcycle verbinden."),
         ("Warum steht „≈ Watt“?",
          "Die meisten Heimtrainer messen keine Leistung. Upcycle schätzt sie aus Widerstand × Trittfrequenz. Unter ⋯ → Deine Leistung kannst du sie mit einem echten Messwert kalibrieren."),
         ("Mit Zwift, MyWhoosh oder Rouvy fahren",
@@ -45,6 +47,14 @@ struct HelpView: View {
                 ReportButton(bike: bike, ftms: ftms, watch: watch)
             } footer: {
                 Text("Enthält Gerät, Verbindung und App-Version, keine Gesundheitsdaten.")
+            }
+
+            Section {
+                Link(destination: URL(string: "https://apps.apple.com/app/id6839647573?action=write-review")!) {
+                    Label("Upcycle bewerten", systemImage: "star")
+                }
+            } footer: {
+                Text("Eine Bewertung im App Store hilft anderen, Upcycle zu finden. Danke!")
             }
 
             if !AppLinks.privacyURL.isEmpty || !AppLinks.imprintURL.isEmpty {

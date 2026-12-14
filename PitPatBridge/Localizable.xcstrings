@@ -3595,6 +3595,46 @@
         }
       }
     },
+    "Adapter wie NPE CABLE liefert keine Werte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adapter like NPE CABLE sends no values"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un adaptador como NPE CABLE no envía datos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un adaptateur comme NPE CABLE n'envoie aucune valeur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un adattatore come NPE CABLE non invia valori"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adapter zoals NPE CABLE stuurt geen waarden"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adapter taki jak NPE CABLE nie wysyła danych"
+          }
+        }
+      }
+    },
     "Aktiv" : {
       "localizations" : {
         "en" : {
@@ -6725,6 +6765,46 @@
         }
       }
     },
+    "Das Training wird nicht gespeichert – auch nicht in Apple Health oder Strava." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The workout won’t be saved – not in Apple Health or Strava either."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El entrenamiento no se guardará, tampoco en Apple Health ni en Strava."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’entraînement ne sera pas enregistré, ni dans Apple Health ni dans Strava."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’allenamento non verrà salvato, nemmeno in Apple Health o Strava."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De training wordt niet opgeslagen – ook niet in Apple Health of Strava."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trening nie zostanie zapisany – także w Apple Health ani w Strava."
+          }
+        }
+      }
+    },
     "Das war dein %lld. Training." : {
       "localizations" : {
         "de" : {
@@ -9801,6 +9881,46 @@
         }
       }
     },
+    "Eine Bewertung im App Store hilft anderen, Upcycle zu finden. Danke!" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A rating in the App Store helps others find Upcycle. Thank you!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una valoración en el App Store ayuda a otros a encontrar Upcycle. ¡Gracias!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une note sur l’App Store aide d’autres personnes à trouver Upcycle. Merci !"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una valutazione nell’App Store aiuta altri a trovare Upcycle. Grazie!"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een beoordeling in de App Store helpt anderen Upcycle te vinden. Bedankt!"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocena w App Store pomaga innym znaleźć Upcycle. Dziękuję!"
+          }
+        }
+      }
+    },
     "Einfahren" : {
       "localizations" : {
         "en" : {
@@ -11903,6 +12023,46 @@
         }
       }
     },
+    "Für Garmin-Uhren: Upcycle sendet dann nur Watt und Trittfrequenz, wie ein Leistungsmesser. Auf der Uhr als Leistungssensor hinzufügen. Für Zwift & Co. wieder ausschalten." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For Garmin watches: Upcycle then sends only watts and cadence, like a power meter. Add it on the watch as a power sensor. Turn it off again for Zwift and similar apps."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para relojes Garmin: Upcycle envía solo vatios y cadencia, como un medidor de potencia. Añádelo en el reloj como sensor de potencia. Desactívalo para Zwift y apps similares."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour les montres Garmin : Upcycle envoie alors uniquement les watts et la cadence, comme un capteur de puissance. Ajoutez-le sur la montre comme capteur de puissance. Désactivez-le pour Zwift et apps similaires."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per orologi Garmin: Upcycle invia solo watt e cadenza, come un misuratore di potenza. Aggiungilo sull'orologio come sensore di potenza. Disattivalo per Zwift e app simili."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voor Garmin-horloges: Upcycle stuurt dan alleen watt en cadans, zoals een vermogensmeter. Voeg het op het horloge toe als vermogenssensor. Zet het weer uit voor Zwift en vergelijkbare apps."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dla zegarków Garmin: Upcycle wysyła wtedy tylko waty i kadencję, jak miernik mocy. Dodaj go w zegarku jako czujnik mocy. Wyłącz dla Zwift i podobnych aplikacji."
+          }
+        }
+      }
+    },
     "Für Puls von der Watch und Kalorien in Fitness." : {
       "localizations" : {
         "de" : {
@@ -12077,6 +12237,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pełna historia i analizy"
+          }
+        }
+      }
+    },
+    "Garmin-Modus" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garmin mode"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modo Garmin"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mode Garmin"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modalità Garmin"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garmin-modus"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tryb Garmin"
           }
         }
       }
@@ -17359,6 +17559,46 @@
         }
       }
     },
+    "Manche Adapter senden erst, wenn am Gerät ein Training läuft. Beim NPE CABLE z. B. am Gerät „Watt-Training“ oder „HF-Training“ starten (nicht Quick Start), dann in Upcycle verbinden." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some adapters only send once a workout is running on the machine. With the NPE CABLE, for example, start “Watt training” or “HR training” on the machine (not Quick Start), then connect in Upcycle."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algunos adaptadores solo envían datos cuando hay un entrenamiento en marcha en la máquina. Con el NPE CABLE, por ejemplo, inicia «entrenamiento por vatios» o «entrenamiento por FC» en la máquina (no Quick Start) y luego conecta en Upcycle."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certains adaptateurs n'envoient des données que lorsqu'un entraînement est en cours sur l'appareil. Avec le NPE CABLE, par exemple, lancez « entraînement en watts » ou « entraînement FC » sur l'appareil (pas Quick Start), puis connectez-vous dans Upcycle."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alcuni adattatori inviano dati solo quando sull'attrezzo è in corso un allenamento. Con l'NPE CABLE, per esempio, avvia «allenamento a watt» o «allenamento FC» sull'attrezzo (non Quick Start), poi collegati in Upcycle."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sommige adapters sturen pas iets als er op het toestel een training loopt. Bij de NPE CABLE start je bijvoorbeeld „wattraining” of „HF-training” op het toestel (niet Quick Start) en verbind je daarna in Upcycle."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niektóre adaptery wysyłają dane dopiero, gdy na urządzeniu trwa trening. Przy NPE CABLE uruchom np. na urządzeniu „trening mocy” lub „trening tętna” (nie Quick Start), a potem połącz w Upcycle."
+          }
+        }
+      }
+    },
     "Max Watt" : {
       "localizations" : {
         "en" : {
@@ -19597,6 +19837,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bez limitu"
+          }
+        }
+      }
+    },
+    "Ohne Speichern beenden" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End without saving"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminar sin guardar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminer sans enregistrer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termina senza salvare"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stoppen zonder opslaan"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zakończ bez zapisywania"
           }
         }
       }
@@ -25265,6 +25545,46 @@
         }
       }
     },
+    "Training verwerfen?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard workout?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Descartar entrenamiento?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abandonner l’entraînement ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scartare l’allenamento?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Training verwijderen?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odrzucić trening?"
+          }
+        }
+      }
+    },
     "Training wählen" : {
       "localizations" : {
         "en" : {
@@ -26217,6 +26537,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kup Upcycle Pro"
+          }
+        }
+      }
+    },
+    "Upcycle bewerten" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rate Upcycle"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valorar Upcycle"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noter Upcycle"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valuta Upcycle"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle beoordelen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oceń Upcycle"
+          }
+        }
+      }
+    },
+    "Upcycle fehlt auf der Watch" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle isn't on your watch yet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle aún no está en el reloj"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle n'est pas encore sur la montre"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle non è ancora sull'orologio"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle staat nog niet op je horloge"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle nie jest jeszcze na zegarku"
           }
         }
       }
@@ -27223,6 +27623,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wersja"
+          }
+        }
+      }
+    },
+    "Verwerfen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descartar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abandonner"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scarta"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verwijderen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odrzuć"
           }
         }
       }
@@ -33852,6 +34292,46 @@
     "y" : {
       "localizations" : {},
       "shouldTranslate" : false
+    },
+    "Öffne auf dem iPhone die App „Watch“, tippe bei Upcycle auf „Installieren“ und öffne Upcycle danach einmal auf der Watch." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the Watch app on your iPhone, tap Install next to Upcycle, then open Upcycle once on your watch."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre la app Watch en el iPhone, toca «Instalar» junto a Upcycle y luego abre Upcycle una vez en el reloj."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrez l'app Watch sur l'iPhone, touchez « Installer » à côté d'Upcycle, puis ouvrez Upcycle une fois sur la montre."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri l'app Watch sull'iPhone, tocca «Installa» accanto a Upcycle, poi apri Upcycle una volta sull'orologio."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open de Watch-app op je iPhone, tik bij Upcycle op ‘Installeer’ en open Upcycle daarna één keer op je horloge."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz aplikację Watch na iPhonie, stuknij „Zainstaluj” przy Upcycle, a potem raz otwórz Upcycle na zegarku."
+          }
+        }
+      }
     },
     "Ø / Max Puls" : {
       "localizations" : {

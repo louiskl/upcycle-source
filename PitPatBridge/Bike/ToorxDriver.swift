@@ -10,13 +10,14 @@ import Foundation
 /// Spec: docs/protocols/toorx.md.
 final class ToorxDriver: SerialBikeDriver, BikeDriver {
     static let displayName = "Toorx / iConsole"
-    static let isBeta = true
+    static let isBeta = false
     override class var gatt: GATT {
-        // Microchip UART preferred, else FFF0; both notify channels if present.
+        // Microchip UART preferred, else FFF0; both notify channels if present. Plus FTMS bike data: an iConsole+
+        // with FTMS took our commands on FFF2 but never answered on FFF1 (cardiostrong BX70i, 11.12.2026).
         GATT(service: nil,
              write: [CBUUID(string: "49535343-8841-43F4-A8D4-ECBE34729BB3"), CBUUID(string: "FFF2")],
              notify: [CBUUID(string: "49535343-1E4D-4BD9-BA61-23C647249616"), CBUUID(string: "FFF1"),
-                      CBUUID(string: "49535343-4C8A-39B3-2F49-511CFF073B7E")])
+                      CBUUID(string: "49535343-4C8A-39B3-2F49-511CFF073B7E"), FTMSDriver.indoorBikeData])
     }
     override class var pollInterval: TimeInterval { 0.2 }
 
@@ -61,7 +62,8 @@ final class ToorxDriver: SerialBikeDriver, BikeDriver {
                 [0xF0, 0xA3, 0x54, 0x31, 0x01, 0x19], [0xF0, 0xA4, 0x54, 0x31] + ones(10) + [0x23],
                 [0xF0, 0xA5, 0x54, 0x31, 0x02, 0x1C]])
         }
-        if n.hasPrefix("PASYOU-") || n.hasPrefix("IBIKING+") {
+        // I-CONSOLE+ / ICONSOLE+ (Taurus Z9 Pro, 11.12.2026 reports): QZ needs a user option; iConsole ID 01 01 is its default.
+        if n.hasPrefix("PASYOU-") || n.hasPrefix("IBIKING+") || n.hasPrefix("I-CONSOLE+") || n.hasPrefix("ICONSOLE+") {
             return Variant(name: "iConsole", id: [0x01, 0x01], lengths: n.hasPrefix("PASYOU-") ? [19] : [21], initSequence: [
                 [0xF0, 0xA0, 0x01, 0x01, 0x92], [0xF0, 0xA1, 0x01, 0x01, 0x93], [0xF0, 0xA3, 0x01, 0x01, 0x01, 0x96],
                 [0xF0, 0xA5, 0x01, 0x01, 0x02, 0x99], [0xF0, 0xA6, 0x01, 0x01, 0x06, 0x9E]])
@@ -83,7 +85,12 @@ final class ToorxDriver: SerialBikeDriver, BikeDriver {
 
     private static func ones(_ n: Int) -> [UInt8] { [UInt8](repeating: 0x01, count: n) }
 
-    static func matches(name: String, advertisedServices: [CBUUID]) -> Bool { variant(name: name) != nil }
+    /// Consoles with FTMS go to the standard driver first. An iConsole+ that stays silent there is switched over to
+    /// this driver by BikeManager, and a silent one here back to FTMS (`BikeManager.switchDriverIfSilent`).
+    static func matches(name: String, advertisedServices: [CBUUID]) -> Bool {
+        !advertisedServices.contains(FTMSDriver.service) && variant(name: name) != nil
+    }
+    static func isIConsolePlus(_ name: String) -> Bool { name.hasAnyPrefix(["I-CONSOLE+", "ICONSOLE+"]) }
 
     let capabilities = BikeCapabilities(measuresPower: true, canSetResistance: true, canSetTargetPower: false)
     private let variant: Variant
@@ -105,6 +112,19 @@ final class ToorxDriver: SerialBikeDriver, BikeDriver {
     override func setLevel(_ level: UInt8) {
         sentLevel = level
         send(Self.resistanceCommand(Int(level), variant: variant))
+    }
+
+    private var lastFtms: FTMSIndoorBikeData?
+
+    override func received(_ data: Data, from characteristic: CBUUID) {
+        guard characteristic == FTMSDriver.indoorBikeData else { return received(data) }
+        // Level stays the app's own: the console's FTMS resistance scale is unknown.
+        guard let d = FTMSParser.indoorBikeData(data)?.held(from: lastFtms) else { return }
+        lastFtms = d
+        let cadence = Int((d.cadence ?? 0).rounded())
+        events.reading(BikeReading(cadence: cadence, watts: (d.power ?? 0) > 0 ? d.power : nil,
+                                   speedKmh: d.speedKmh.flatMap { $0 > 0 || cadence == 0 ? $0 : nil }, level: nil,
+                                   distanceKm: d.distanceMeters.map { Double($0) / 1000 }))
     }
 
     override func received(_ data: Data) {

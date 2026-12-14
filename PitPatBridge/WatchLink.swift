@@ -24,6 +24,8 @@ final class WatchLink: NSObject, ObservableObject {
     /// What the watch last reported; nil until the watch app has answered at all.
     @Published var watchState: WatchState?
     @Published var isPaired = false
+    /// A watch is paired but Upcycle is not installed on it (no automatic app install).
+    @Published var watchLacksApp = false
     @Published var isReachable = false
     /// Status line the watch sends every 2 s (phase, HR count, auth, last error).
     @Published var diagnostics = "–"
@@ -280,13 +282,17 @@ extension WatchLink: WCSessionDelegate {
     func session(_ session: WCSession, activationDidCompleteWith state: WCSessionActivationState, error: Error?) {
         DispatchQueue.main.async {
             self.isPaired = session.isPaired && session.isWatchAppInstalled
+            self.watchLacksApp = session.isPaired && !session.isWatchAppInstalled
             self.isReachable = session.isReachable
             self.handleWatchState(session.receivedApplicationContext, canAct: false)
         }
     }
 
     func sessionWatchStateDidChange(_ session: WCSession) {
-        DispatchQueue.main.async { self.isPaired = session.isPaired && session.isWatchAppInstalled }
+        DispatchQueue.main.async {
+            self.isPaired = session.isPaired && session.isWatchAppInstalled
+            self.watchLacksApp = session.isPaired && !session.isWatchAppInstalled
+        }
     }
 
     func sessionReachabilityDidChange(_ session: WCSession) {

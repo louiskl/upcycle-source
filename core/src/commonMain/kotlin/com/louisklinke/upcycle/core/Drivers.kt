@@ -578,7 +578,8 @@ object Toorx {
                 bytesOf(0xF0, 0xA3, 0x54, 0x31, 0x01, 0x19), bytesOf(0xF0, 0xA4, 0x54, 0x31) + ones(10) + bytesOf(0x23),
                 bytesOf(0xF0, 0xA5, 0x54, 0x31, 0x02, 0x1C)))
         }
-        if (n.startsWith("PASYOU-") || n.startsWith("IBIKING+")) {
+        // I-CONSOLE+ / ICONSOLE+ (Taurus Z9 Pro, 11.12.2026 reports): QZ needs a user option; iConsole ID 01 01 is its default.
+        if (n.startsWith("PASYOU-") || n.startsWith("IBIKING+") || n.startsWith("I-CONSOLE+") || n.startsWith("ICONSOLE+")) {
             return Variant("iConsole", bytesOf(0x01, 0x01), lengths = if (n.startsWith("PASYOU-")) setOf(19) else setOf(21), initSequence = listOf(
                 bytesOf(0xF0, 0xA0, 0x01, 0x01, 0x92), bytesOf(0xF0, 0xA1, 0x01, 0x01, 0x93), bytesOf(0xF0, 0xA3, 0x01, 0x01, 0x01, 0x96),
                 bytesOf(0xF0, 0xA5, 0x01, 0x01, 0x02, 0x99), bytesOf(0xF0, 0xA6, 0x01, 0x01, 0x06, 0x9E)))
@@ -625,7 +626,7 @@ object Sportsplus {
         return when {
             n.startsWith("CARDIOFIT") -> Variant.cardiofit
             n.length == 10 && n.startsWith("HT") && n.drop(2).all { it.isDigit() } -> Variant.ht
-            n.length == 11 && n.contains("CARE") -> Variant.care
+            n.length == 11 && n.startsWith("CARE") && n.drop(4).all { it.isDigit() } -> Variant.care // CARE9040177; not "Flower care" (Xiaomi plant sensor)
             else -> null
         }
     }

@@ -141,6 +141,7 @@ class SerialBikeDriver: NSObject, CBPeripheralDelegate {
 
     func peripheral(_ peripheral: CBPeripheral, didDiscoverCharacteristicsFor service: CBService, error: Error?) {
         let gatt = activeGATT
+        Self.logLayoutOnce(peripheral, service)
         for c in service.characteristics ?? [] {
             characteristics[c.uuid] = c
             if let rank = gatt.write.firstIndex(of: c.uuid),
@@ -155,13 +156,31 @@ class SerialBikeDriver: NSObject, CBPeripheralDelegate {
         pump()
     }
 
+    /// What the machine offers (services, characteristics, w = write, n = notify), once per machine and launch, so
+    /// "Report a problem" shows why a connected machine sends nothing (Finnlo "TC174", 11.12.2026).
+    private static var loggedLayouts = Set<String>()
+    private static func logLayoutOnce(_ peripheral: CBPeripheral, _ service: CBService) {
+        let key = "\(peripheral.identifier) \(service.uuid)"
+        guard loggedLayouts.insert(key).inserted else { return }
+        let chars = (service.characteristics ?? []).map { c in
+            let p = c.properties
+            return c.uuid.uuidString + (p.isDisjoint(with: [.write, .writeWithoutResponse]) ? "" : " w")
+                + (p.isDisjoint(with: [.notify, .indicate]) ? "" : " n")
+        }
+        EventLog.add("Dienst \(service.uuid.uuidString): \(chars.joined(separator: ", "))")
+    }
+
     func peripheral(_ peripheral: CBPeripheral, didUpdateNotificationStateFor characteristic: CBCharacteristic,
                     error: Error?) {
+        if let error { EventLog.add("Abo \(characteristic.uuid.uuidString) fehlgeschlagen: \(error.localizedDescription)") }
         if characteristic.isNotifying { becomeReady() }
     }
 
     func peripheral(_ peripheral: CBPeripheral, didUpdateValueFor characteristic: CBCharacteristic, error: Error?) {
         guard let data = characteristic.value else { return }
+        if Self.loggedLayouts.insert("\(peripheral.identifier) first \(characteristic.uuid)").inserted {
+            EventLog.add("Erstes Paket von \(characteristic.uuid.uuidString) (\(data.count) B)")
+        }
         events.raw(data)
         // An answer frees the line for the next command.
         if isAnswer(data) {

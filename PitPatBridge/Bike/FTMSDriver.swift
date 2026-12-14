@@ -42,7 +42,7 @@ final class FTMSDriver: NSObject, BikeDriver {
     private var lastSentLevel: UInt8?
     private var lastResistanceWrite = Date.distantPast
     private var controlBackoffUntil = Date.distantPast
-    private var lastBikeCadence = 0.0
+    private var lastBikeData: FTMSIndoorBikeData?
     /// Treadmill/rower/cross trainer extras (Kotlin core parses them).
     private var speedTarget = false
     private var inclineTarget = false
@@ -57,6 +57,7 @@ final class FTMSDriver: NSObject, BikeDriver {
     private var controlAt = Date.distantPast
     private var lastRate = 0.0
     private var notified = false
+    private var loggedDenied = false
 
     init(peripheral: CBPeripheral, events: BikeDriverEvents) {
         self.peripheral = peripheral
@@ -184,13 +185,12 @@ final class FTMSDriver: NSObject, BikeDriver {
         switch characteristic.uuid {
         case Self.indoorBikeData:
             events.raw(data)
-            if let kind, kind != .bike { return }   // a few cross trainers also send bike data
-            guard let d = FTMSParser.indoorBikeData(data) else { return }
+            guard Self.takes(.bike, after: kind) else { return }
+            guard let d = FTMSParser.indoorBikeData(data)?.held(from: lastBikeData) else { return }
+            lastBikeData = d
             learned(.bike)
-            // Bikes that split their data over two packets ("More Data") send cadence in only one: keep it.
-            if let c = d.cadence { lastBikeCadence = c }
             events.reading(BikeReading(
-                cadence: Int(lastBikeCadence.rounded()),
+                cadence: Int((d.cadence ?? 0).rounded()),
                 // Some budget bikes send the power field but always 0: estimate those instead.
                 watts: features.powerMeasurement || (d.power ?? 0) > 0 ? d.power : nil,
                 speedKmh: d.speedKmh,
@@ -219,7 +219,8 @@ final class FTMSDriver: NSObject, BikeDriver {
                                        equipment: .rower, strokes: d.strokes.map { Int($0.int32Value) }))
         case Self.crossTrainerData:
             events.raw(data)
-            guard let d = FtmsParser.shared.crossTrainerData(data: data.kotlin) else { return }
+            guard Self.takes(.elliptical, after: kind),
+                  let d = FtmsParser.shared.crossTrainerData(data: data.kotlin) else { return }
             learned(.elliptical)
             events.reading(BikeReading(cadence: Int((d.cadence?.doubleValue ?? 0).rounded()),
                                        watts: d.power.map { Int($0.int32Value) }.flatMap { $0 > 0 ? $0 : nil },
@@ -259,10 +260,21 @@ final class FTMSDriver: NSObject, BikeDriver {
     }
 
     /// First data packet: now we know the kind and may send the deferred start (never to a treadmill).
+    /// Some machines send the same numbers as both cross trainer and bike data (Finnlo "TC174", 12.12.2026):
+    /// bike data wins, so they show and bridge as a bike. Machines sending only one kind are unchanged.
+    static func takes(_ packet: Equipment, after kind: Equipment?) -> Bool {
+        switch packet {
+        case .bike: kind == nil || kind == .bike || kind == .elliptical
+        case .elliptical: kind != .bike
+        default: true
+        }
+    }
+
     private func learned(_ k: Equipment) {
         let first = kind == nil
+        let changed = kind != k
         kind = k
-        if first { updateCapabilities() }
+        if changed { updateCapabilities() }
         if first, pendingStart {
             pendingStart = false
             if k != .treadmill { write(FTMSCommand.startOrResume) }
@@ -275,6 +287,7 @@ final class FTMSDriver: NSObject, BikeDriver {
             guard !hasControl else { return }   // duplicate answer: don't start twice
             hasControl = true
             controlAt = Date()
+            events.log("FTMS: Steuerung erlaubt")
             if quirks.stopBeforeStart { write(FTMSCommand.stop) }
             // A treadmill's belt starts only when the rider asks for it: no start before the first data packet
             // says what the machine is, and never one for a treadmill.
@@ -283,6 +296,7 @@ final class FTMSDriver: NSObject, BikeDriver {
             if quirks.wakeWithSimulation { write(FTMSCommand.simulation(gradePercent: 2.43)) }
             lastSentLevel = nil   // send the current level on the next tick
         case (_, .controlNotPermitted):
+            if !loggedDenied { loggedDenied = true; events.log("FTMS op \(String(format: "%02x", r.opcode)) → Steuerung abgelehnt") }
             hasControl = false
             controlBackoffUntil = Date().addingTimeInterval(quirks.controlRetryDelay)
         case (_, .success):
@@ -416,6 +430,17 @@ struct FTMSIndoorBikeData: Equatable {
     var resistance: Double?
     var power: Int?
     var heartRate: Int?
+
+    /// Bikes that split their data over two packets ("More Data") send cadence, power and level in only one:
+    /// keep the other packet's values instead of dropping to 0 or an estimate (Horizon GR7, 11.12.2026).
+    func held(from prev: FTMSIndoorBikeData?) -> FTMSIndoorBikeData {
+        guard let prev else { return self }
+        var d = self
+        d.cadence = cadence ?? prev.cadence
+        d.resistance = resistance ?? prev.resistance
+        d.power = power ?? prev.power
+        return d
+    }
 }
 
 struct FTMSFeatures: Equatable {

@@ -65,7 +65,10 @@ import Testing
     @Test func eventLogKeepsTheLatestLines() async throws {
         EventLog.clear()
         for i in 0..<(EventLog.maxLines + 5) { EventLog.add("e\(i)") }
-        try await Task.sleep(for: .milliseconds(300))   // add writes on the main queue
+        // add writes on the main queue, one file write per line: wait until the last one landed (slow simulators).
+        for _ in 0..<50 where !EventLog.text.hasSuffix("e\(EventLog.maxLines + 4)") {
+            try await Task.sleep(for: .milliseconds(100))
+        }
         let lines = EventLog.text.components(separatedBy: "\n")
         #expect(lines.count == EventLog.maxLines)
         #expect(lines.last?.hasSuffix("e\(EventLog.maxLines + 4)") == true)

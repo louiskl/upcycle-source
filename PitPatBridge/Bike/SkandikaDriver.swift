@@ -9,7 +9,7 @@ import Foundation
 /// Spec: docs/protocols/skandika.md.
 final class SkandikaDriver: SerialBikeDriver, BikeDriver {
     static let displayName = "Skandika"
-    static let isBeta = true
+    static let isBeta = false
     override class var gatt: GATT {
         GATT(service: CBUUID(string: "FFF0"), write: [CBUUID(string: "FFF2")], notify: [CBUUID(string: "FFF1")])
     }

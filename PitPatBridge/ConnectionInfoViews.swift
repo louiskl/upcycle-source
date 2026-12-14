@@ -11,6 +11,7 @@ struct PulseView: View {
 
     private var watchStatus: LocalizedStringKey {
         if watch.bpm > 0 { return "Misst gerade" }
+        if watch.watchLacksApp { return "Upcycle fehlt auf der Watch" }
         if !watch.isPaired { return "Keine Apple Watch gekoppelt" }
         if watch.watchState == .ready || watch.watchState == .running { return "Watch-App ist bereit" }
         return "Watch-App ist zu"
@@ -24,6 +25,10 @@ struct PulseView: View {
                 if watch.isPaired, watch.watchState != .ready, watch.watchState != .running {
                     Button("Watch-App öffnen", systemImage: "arrow.up.forward.app") { watch.openWatchApp() }
                         .foregroundStyle(Theme.accent)
+                }
+                if watch.watchLacksApp {
+                    Text("Öffne auf dem iPhone die App „Watch“, tippe bei Upcycle auf „Installieren“ und öffne Upcycle danach einmal auf der Watch.")
+                        .font(.footnote).foregroundStyle(.secondary)
                 }
             } header: {
                 Text("Apple Watch")
@@ -102,6 +107,7 @@ struct BridgeInfoView: View {
     @ObservedObject var ftms: FTMSPeripheralManager
     @ObservedObject var store: ProStore
     var kind = Equipment.bike
+    @AppStorage("bridgeGarminMode") private var garminMode = false
 
     private var title: LocalizedStringKey { kind.appTitle }
 
@@ -185,6 +191,15 @@ struct BridgeInfoView: View {
                             .frame(width: 24, height: 24).background(Theme.accent, in: Circle())
                         Text(steps[i]).font(.subheadline)
                     }
+                }
+            }
+
+            if kind == .bike {
+                Section {
+                    Toggle("Garmin-Modus", isOn: $garminMode).tint(Theme.accent)
+                        .onChange(of: garminMode) { ftms.restart() }
+                } footer: {
+                    Text("Für Garmin-Uhren: Upcycle sendet dann nur Watt und Trittfrequenz, wie ein Leistungsmesser. Auf der Uhr als Leistungssensor hinzufügen. Für Zwift & Co. wieder ausschalten.")
                 }
             }
 

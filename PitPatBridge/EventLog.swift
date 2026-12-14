@@ -33,3 +33,37 @@ enum EventLog {
 
     static func clear() { try? FileManager.default.removeItem(at: url) }
 }
+
+#if os(iOS)
+import MetricKit
+
+/// Why iOS ended the app last time (crash, memory, watchdog …), from MetricKit, into the event log. MetricKit
+/// delivers on a later launch; the data stays on the device and only leaves with "Report a problem".
+/// Tester report 10.12.2026: the app was gone twice in the background mid-ride, with no way to tell why.
+final class ExitReasons: NSObject, MXMetricManagerSubscriber {
+    static let shared = ExitReasons()
+    func start() { MXMetricManager.shared.add(self) }
+
+    func didReceive(_ payloads: [MXDiagnosticPayload]) {
+        for crash in payloads.flatMap({ $0.crashDiagnostics ?? [] }) {
+            let m = crash.metaData
+            let parts = [crash.exceptionType.map { "exception \($0)" }, crash.exceptionCode.map { "code \($0)" },
+                         crash.signal.map { "signal \($0)" }, crash.terminationReason, "\(m.applicationBuildVersion)"]
+            EventLog.add("Absturz: " + parts.compactMap { $0 }.joined(separator: ", "))
+        }
+    }
+
+    func didReceive(_ payloads: [MXMetricPayload]) {
+        for p in payloads {
+            guard let bg = p.applicationExitMetrics?.backgroundExitData else { continue }
+            let counts = [("Speicher", bg.cumulativeMemoryResourceLimitExitCount), ("Speicherdruck", bg.cumulativeMemoryPressureExitCount),
+                          ("CPU", bg.cumulativeCPUResourceLimitExitCount), ("Watchdog", bg.cumulativeAppWatchdogExitCount),
+                          ("Absturz", bg.cumulativeAbnormalExitCount), ("Sperre", bg.cumulativeSuspendedWithLockedFileExitCount),
+                          ("Zeit", bg.cumulativeBackgroundTaskAssertionTimeoutExitCount)].filter { $0.1 > 0 }
+            guard !counts.isEmpty else { continue }
+            EventLog.add("Im Hintergrund beendet (\(p.metaData?.applicationBuildVersion ?? "?")): "
+                + counts.map { "\($0.0) \($0.1)" }.joined(separator: ", "))
+        }
+    }
+}
+#endif

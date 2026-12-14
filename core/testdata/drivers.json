@@ -1854,9 +1854,16 @@
  {
   "fn": "sportsplus.variant",
   "args": {
-   "name": "ABCDCARE123"
+   "name": "CARE9040177"
   },
   "out": "care"
+ },
+ {
+  "fn": "sportsplus.variant",
+  "args": {
+   "name": "Flower care"
+  },
+  "out": null
  },
  {
   "fn": "sportsplus.variant",
