@@ -12,6 +12,9 @@ struct WorkoutEditorView: View {
     @State private var name: String
     @State private var steps: [EditableStep]
     @State private var expanded: UUID?
+    /// Own state instead of `EditButton`: the stock button in a section header flickered in and out of
+    /// edit mode in a loop (Albert, 14.12.2026).
+    @State private var editMode: EditMode = .inactive
 
     init(original: TrainingProgram?, onSave: @escaping (TrainingProgram) -> Void) {
         self.original = original
@@ -64,7 +67,11 @@ struct WorkoutEditorView: View {
                     HStack {
                         Text("Abschnitte")
                         Spacer()
-                        EditButton().font(.caption.bold())
+                        Button(editMode.isEditing ? "Fertig" : "Bearbeiten") {
+                            expanded = nil
+                            withAnimation { editMode = editMode.isEditing ? .inactive : .active }
+                        }
+                        .font(.caption.bold())
                     }
                 }
 
@@ -80,6 +87,7 @@ struct WorkoutEditorView: View {
                     .listRowInsets(EdgeInsets())
                 }
             }
+            .environment(\.editMode, $editMode)
             .navigationTitle(original == nil ? Text("Neues Training") : Text("Training bearbeiten"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

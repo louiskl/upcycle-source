@@ -41,6 +41,14 @@ struct BikePickerView: View {
                     }
                 }
 
+                if bike.isConnected, bike.canBeIConsoleTreadmill {
+                    Section {
+                        Toggle("Das ist ein Laufband", isOn: $bike.iConsoleIsTreadmill).tint(Theme.accent)
+                    } footer: {
+                        Text("iConsole-Konsolen gibt es an Rädern und Laufbändern. Ist deins ein Laufband, schalte das ein.")
+                    }
+                }
+
                 Section("Ausprobieren") {
                     DemoRow(bike: bike)
                 }

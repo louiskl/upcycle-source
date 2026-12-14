@@ -199,7 +199,9 @@ struct ContentView: View {
                     if runner.isRunning {
                         Button("Abschnitt überspringen", systemImage: "forward.end.fill") { runner.skipStep() }
                     }
-                    Button(erg.isActive ? "Auto-Watt aus" : "Auto-Watt an", systemImage: "scope") { toggleErg() }
+                    if canHoldWatts {
+                        Button(erg.isActive ? "Auto-Watt aus" : "Auto-Watt an", systemImage: "scope") { toggleErg() }
+                    }
                     Button("Deine Leistung", systemImage: "bolt.fill") { showPower = true }
                     Button("Einstellungen", systemImage: "slider.horizontal.3") { showSettings = true }
                     Button("Diagnose", systemImage: "waveform.path.ecg") { showDiagnostics = true }
@@ -480,10 +482,13 @@ struct ContentView: View {
         if bike.equipment == .treadmill { pausePill } else { bikeControls }
     }
 
+    private var canHoldWatts: Bool { bike.capabilities.canSetResistance || bike.capabilities.canSetTargetPower }
+
     private var bikeControls: some View {
         HStack(spacing: 10) {
-            // A rower without a brake the app can set has nothing for Auto-Watt to hold.
-            if bike.equipment != .rower || bike.capabilities.canSetResistance {
+            // A machine whose brake the app can't set (lever-only GR7, Schwinn 170, rowers…) has nothing
+            // for Auto-Watt to hold (Dietmar, 14.12.2026).
+            if canHoldWatts {
             Button(action: toggleErg) {
                 VStack(spacing: 1) {
                     Text("Auto-Watt").font(.system(size: 13, weight: .bold))
@@ -554,11 +559,13 @@ struct ContentView: View {
     private func toggleErg() {
         if erg.isActive {
             erg.set(nil)
+            runner.riderSetErg(on: false)
         } else if !store.isPro {
             openPaywall(.erg)
         } else {
             let start = bike.watts > 50 ? bike.watts / 5 * 5 : UserDefaults.standard.ftp * 6 / 10
             erg.set(start)
+            runner.riderSetErg(on: true)
             // First time: say what just happened, in one line.
             if !UserDefaults.standard.bool(forKey: "ergExplained") {
                 UserDefaults.standard.set(true, forKey: "ergExplained")

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.4-beta-source.29 — 2026-12-14
+
+Source for TestFlight build 29 (1.0.4).
+
+- Garmin mode: power measurement readable, as Garmin watches read it while pairing.
+- Auto-Watt the rider switched off stays off through a program; workout editor edit mode without flicker.
+- FTMS: a silent bike-only console gets control + start once after 5 s (like QZ); iConsole+ treadmills.
+- Strava only in TestFlight builds until Strava raises its athlete limit; report lists all Bluetooth names.
+
 ## 1.0.4-beta-source.28 — 2026-12-14
 
 Source for TestFlight build 28 (1.0.4).

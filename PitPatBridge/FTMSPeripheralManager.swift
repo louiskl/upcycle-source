@@ -272,15 +272,17 @@ final class FTMSPeripheralManager: NSObject, ObservableObject {
 
     private func sendCyclingPowerMeasurement() {
         guard let characteristic = cyclingPowerMeasurementChar, subscriberCount > 0 else { return }
+        send(cyclingPowerPayload, on: characteristic)
+    }
 
+    private var cyclingPowerPayload: Data {
         // Flags (uint16), bit 5 = Crank Revolution Data present.
         var payload = Data()
         payload.append(uint16: 1 << 5)
         payload.append(int16: Int16(clamping: latestWatts))
         payload.append(uint16: cumulativeCrankRevs)
         payload.append(uint16: lastCrankEventTime)
-
-        send(payload, on: characteristic)
+        return payload
     }
 
     // MARK: - GATT setup
@@ -352,9 +354,10 @@ final class FTMSPeripheralManager: NSObject, ObservableObject {
             type: Self.cyclingPowerFeatureUUID,
             properties: [.read], value: cpFeature, permissions: [.readable])
 
+        // Readable as in QZ: Garmin watches read it while pairing a power meter and otherwise keep "connecting" (14.12.2026).
         let powerMeasurement = CBMutableCharacteristic(
             type: Self.cyclingPowerMeasurementUUID,
-            properties: [.notify], value: nil, permissions: [])
+            properties: [.notify, .read], value: nil, permissions: [.readable])
         cyclingPowerMeasurementChar = powerMeasurement
 
         // Sensor Location 13 = "Rear Hub", same value qdomyos-zwift reports.
@@ -546,6 +549,9 @@ extension FTMSPeripheralManager: CBPeripheralManagerDelegate {
             peripheral.respond(to: request, withResult: .success)
         case Self.inclinationRangeUUID:
             request.value = FtmsBridge.shared.inclinationRange(min: 0, max: inclineMax).data
+            peripheral.respond(to: request, withResult: .success)
+        case Self.cyclingPowerMeasurementUUID:
+            request.value = cyclingPowerPayload
             peripheral.respond(to: request, withResult: .success)
         case Self.trainingStatusUUID:
             request.value = Data([0x00, 0x01]) // flags 0, status "idle"

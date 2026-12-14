@@ -212,6 +212,7 @@ final class ProgramRunner: ObservableObject {
         guard let program else { return }
         self.program = program
         isFinished = false
+        ergDeclined = false
         enter(step: 0)
         timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.tick() }
     }
@@ -228,6 +229,16 @@ final class ProgramRunner: ObservableObject {
     /// Auto-Watt the program switched on itself. A rider's own Auto-Watt stays on through
     /// resistance steps (Peter, 13.12.2026: it switched off at every zone change).
     private var ergFromProgram = false
+
+    /// The rider switched Auto-Watt off during the program: watt steps stop turning it back on
+    /// until they switch it on again (Albert, 14.12.2026: it came back at every step).
+    private var ergDeclined = false
+
+    func riderSetErg(on: Bool) {
+        guard program != nil else { return }
+        ergDeclined = !on
+        if !on { ergFromProgram = false }
+    }
 
     private func releaseErg() {
         if ergFromProgram { onErgTarget?(nil) }
@@ -255,10 +266,10 @@ final class ProgramRunner: ObservableObject {
         stepIndex = index
         stepRemaining = program.steps[index].seconds
         let step = program.steps[index]
-        if let pct = step.ftpPercent {
+        if let pct = step.ftpPercent, !ergDeclined {
             onErgTarget?(Int((Double(UserDefaults.standard.ftp) * pct).rounded()))
             ergFromProgram = true
-        } else {
+        } else if step.ftpPercent == nil {
             releaseErg()
         }
         if let delta = step.resistanceDelta { applyResistance(delta: delta) }

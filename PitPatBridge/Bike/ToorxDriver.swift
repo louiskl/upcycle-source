@@ -29,8 +29,23 @@ final class ToorxDriver: SerialBikeDriver, BikeDriver {
         var lengths: Set<Int> = [21]
         /// Speed from cadence instead of the packet (Tunturi).
         var speedFromCadence = false
+        /// iConsole+ treadmill (QZ `trxappgateusbtreadmill`, I-RUNNING type): 19-byte answers with speed and hill.
+        var treadmill = false
         var initSequence: [[UInt8]]
     }
+
+    /// iConsole+ treadmill console, from QZ `trxappgateusbtreadmill` (default, not "Toorx 3.0"). Read-only: QZ
+    /// doesn't set speed on these either, and we never start the belt.
+    static let iConsoleTreadmill = Variant(name: "iConsole Laufband", id: [0x01, 0xD3], lengths: [19], treadmill: true,
+        initSequence: [
+            [0xF0, 0xA0, 0x01, 0x01, 0x92], [0xF0, 0xA5, 0x01, 0xD3, 0x04, 0x6D], [0xF0, 0xA0, 0x01, 0xD3, 0x64],
+            [0xF0, 0xA1, 0x01, 0xD3, 0x65], [0xF0, 0xA0, 0x01, 0xD3, 0x64], [0xF0, 0xA1, 0x01, 0xD3, 0x65],
+            [0xF0, 0xA0, 0x01, 0xD3, 0x64], [0xF0, 0xA0, 0x01, 0xD3, 0x64],
+            [0xF0, 0xA3, 0x01, 0xD3, 0x01, 0x15, 0x01, 0x02, 0x51, 0x01, 0x51, 0x23],
+            [0xF0, 0xA4, 0x01, 0xD3] + ones(11) + [0x73], [0xF0, 0xAF, 0x01, 0xD3, 0x02, 0x75]])
+
+    /// The rider said this iConsole+ is a treadmill (per device).
+    static func treadmillKey(_ id: UUID) -> String { "iConsoleIsTreadmill.\(id)" }
 
     static func variant(name: String) -> Variant? {
         let n = name.uppercased()
@@ -92,12 +107,17 @@ final class ToorxDriver: SerialBikeDriver, BikeDriver {
     }
     static func isIConsolePlus(_ name: String) -> Bool { name.hasAnyPrefix(["I-CONSOLE+", "ICONSOLE+"]) }
 
-    let capabilities = BikeCapabilities(measuresPower: true, canSetResistance: true, canSetTargetPower: false)
+    var capabilities: BikeCapabilities {
+        BikeCapabilities(measuresPower: !variant.treadmill, canSetResistance: !variant.treadmill, canSetTargetPower: false)
+    }
     private let variant: Variant
     private var sentLevel: UInt8?
 
     required init(peripheral: CBPeripheral, events: BikeDriverEvents) {
-        variant = Self.variant(name: peripheral.name ?? "") ?? Self.variant(name: "TC123")!
+        let name = peripheral.name ?? ""
+        variant = Self.isIConsolePlus(name) && UserDefaults.standard.bool(forKey: Self.treadmillKey(peripheral.identifier))
+            ? Self.iConsoleTreadmill
+            : Self.variant(name: name) ?? Self.variant(name: "TC123")!
         super.init(peripheral: peripheral, events: events)
     }
 
@@ -105,7 +125,7 @@ final class ToorxDriver: SerialBikeDriver, BikeDriver {
     override func poll() -> [UInt8]? { Self.pollCommand(variant) }
 
     override func tick(targetLevel: UInt8) {
-        if sentLevel != targetLevel { setLevel(targetLevel) }
+        if !variant.treadmill, sentLevel != targetLevel { setLevel(targetLevel) }
     }
 
     /// The console's scale is 1...32, like the app's.
@@ -142,8 +162,15 @@ final class ToorxDriver: SerialBikeDriver, BikeDriver {
 
     /// Answer to A2. Every value byte carries value + 1; two bytes are base-100 digits.
     static func parse(_ data: Data, variant v: Variant) -> BikeReading? {
-        guard v.lengths.contains(data.count) else { return nil }
         func d(_ i: Int) -> Int { max(data.byte(i) - 1, 0) }
+        // Treadmill answer: also taken from a console we took for a bike (iConsole+ names are both).
+        if data.count == 19, v.treadmill || v == variant(name: "ICONSOLE+") {
+            let speed = Double(d(12) * 100 + d(13)) / 10
+            return BikeReading(cadence: MachineMath.treadmillCadence(speedKmh: speed), watts: nil, speedKmh: speed,
+                               level: nil, distanceKm: Double(d(6) * 100 + d(7)) / 100, equipment: .treadmill,
+                               inclinePercent: Double(d(14)))
+        }
+        guard v.lengths.contains(data.count) else { return nil }
         let cadence = d(8) * 100 + d(9)
         return BikeReading(cadence: cadence,
                            watts: cadence == 0 ? 0 : Int((Double(d(16) * 100 + d(17)) / 10).rounded()),

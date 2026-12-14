@@ -6885,6 +6885,46 @@
         }
       }
     },
+    "Das ist ein Laufband" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is a treadmill"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es una cinta de correr"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C'est un tapis de course"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "È un tapis roulant"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit is een loopband"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To jest bieżnia"
+          }
+        }
+      }
+    },
     "Das war dein %lld. Training." : {
       "localizations" : {
         "de" : {
@@ -9271,6 +9311,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ty"
+          }
+        }
+      }
+    },
+    "Du gibst eine Wattzahl vor, z. B. 150 W. Upcycle stellt den Widerstand dann laufend so nach, dass du diese Leistung hältst: langsamer treten wird schwerer, schneller leichter. Die Zielwatt änderst du mit einem Wisch über den Ring. Geht nur bei Geräten, deren Widerstand die App steuern kann – bei Bikes mit reinem Hebel oder Drehknopf fehlt der Knopf." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You set a wattage, e.g. 150 W. Upcycle then keeps adjusting the resistance so you hold that power: pedal slower and it gets harder, faster and it gets easier. Change the target with a swipe across the ring. Only works on machines whose resistance the app can control – bikes with only a lever or knob don’t show the button."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliges unos vatios, p. ej. 150 W. Upcycle ajusta la resistencia continuamente para que mantengas esa potencia: si pedaleas más lento se endurece, más rápido se suaviza. Cambia el objetivo deslizando sobre el anillo. Solo funciona si la app puede controlar la resistencia: en bicis solo con palanca o rueda no aparece el botón."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu choisis une puissance, p. ex. 150 W. Upcycle ajuste ensuite la résistance en continu pour que tu la maintiennes : pédaler plus lentement rend plus dur, plus vite plus facile. Change la cible en balayant l’anneau. Fonctionne seulement si l’app peut régler la résistance – sans le bouton sur les vélos à levier ou molette uniquement."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imposti una potenza, ad es. 150 W. Upcycle regola continuamente la resistenza perché tu la mantenga: pedalando più piano diventa più duro, più veloce più leggero. Cambi l’obiettivo scorrendo sull’anello. Funziona solo se l’app può controllare la resistenza: sulle bici solo a leva o manopola il pulsante non c’è."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je kiest een wattage, bijv. 150 W. Upcycle past de weerstand dan steeds aan zodat je dat vermogen houdt: langzamer trappen wordt zwaarder, sneller lichter. Het doel wijzig je met een veeg over de ring. Werkt alleen als de app de weerstand kan regelen – bij fietsen met alleen een hendel of knop ontbreekt de knop."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ustawiasz moc, np. 150 W. Upcycle na bieżąco dopasowuje opór, żebyś ją utrzymał: wolniej – ciężej, szybciej – lżej. Cel zmieniasz przesunięciem po pierścieniu. Działa tylko, gdy aplikacja steruje oporem – przy rowerach tylko z dźwignią lub pokrętłem przycisku nie ma."
           }
         }
       }
@@ -27221,42 +27301,42 @@
         }
       }
     },
-    "Upcycle speichert jedes Training in Apple Health. Verbinde in der Strava-App Apple Health, dann kommen deine Trainings automatisch an. Für andere Plattformen: im Verlauf ein Training lange drücken → FIT oder TCX teilen und dort importieren." : {
+    "Upcycle speichert jedes Training in Apple Health. Strava holt aus Health von selbst nur Trainings der Apple-Trainings-App – für Upcycle-Fahrten lädt eine App wie HealthFit sie automatisch hoch. Oder im Verlauf ein Training lange drücken → FIT oder TCX teilen und bei Strava, Garmin & Co. importieren." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Upcycle saves every workout to Apple Health. Connect Apple Health in the Strava app and your workouts arrive automatically. For other platforms: long-press a workout in History → share as FIT or TCX and import it there."
+            "value" : "Upcycle saves every workout to Apple Health. Strava only picks up workouts from Apple's Workout app on its own – for Upcycle rides, an app like HealthFit uploads them automatically. Or long-press a workout in History → share FIT or TCX and import it into Strava, Garmin & co."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Upcycle guarda cada entrenamiento en Apple Salud. Conecta Apple Salud en la app de Strava y tus entrenamientos llegarán automáticamente. Para otras plataformas: en el historial, mantén pulsado un entrenamiento → compártelo como FIT o TCX e impórtalo allí."
+            "value" : "Upcycle guarda cada entrenamiento en Salud. Strava solo recoge por sí mismo los entrenamientos de la app Entreno de Apple; para las salidas de Upcycle, una app como HealthFit las sube automáticamente. O mantén pulsado un entrenamiento en el historial → compartir FIT o TCX e importarlo en Strava, Garmin y demás."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Upcycle enregistre chaque entraînement dans Apple Santé. Connecte Apple Santé dans l’app Strava et tes entraînements arrivent automatiquement. Pour d’autres plateformes : dans l’historique, appuie longuement sur un entraînement → partage en FIT ou TCX et importe-le."
+            "value" : "Upcycle enregistre chaque entraînement dans Santé. Strava ne récupère tout seul que les entraînements de l'app Exercice d'Apple – pour les sorties Upcycle, une app comme HealthFit les envoie automatiquement. Ou appuie longuement sur un entraînement dans l'historique → partager en FIT ou TCX et l'importer dans Strava, Garmin & co."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Upcycle salva ogni allenamento in Apple Salute. Collega Apple Salute nell’app Strava e i tuoi allenamenti arrivano automaticamente. Per altre piattaforme: nella cronologia tieni premuto un allenamento → condividilo come FIT o TCX e importalo lì."
+            "value" : "Upcycle salva ogni allenamento in Salute. Strava prende da solo solo gli allenamenti dell'app Allenamento di Apple: per le uscite di Upcycle, un'app come HealthFit le carica automaticamente. Oppure tieni premuto un allenamento nella cronologia → condividi FIT o TCX e importalo in Strava, Garmin e simili."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Upcycle bewaart elke training in Apple Gezondheid. Koppel Apple Gezondheid in de Strava-app, dan komen je trainingen er automatisch in. Voor andere platforms: houd in de geschiedenis een training ingedrukt → deel als FIT of TCX en importeer hem daar."
+            "value" : "Upcycle bewaart elke training in Gezondheid. Strava haalt zelf alleen trainingen van Apples Training-app op – voor Upcycle-ritten uploadt een app als HealthFit ze automatisch. Of houd een training in de geschiedenis ingedrukt → FIT of TCX delen en importeren in Strava, Garmin enz."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Upcycle zapisuje każdy trening w Apple Zdrowie. Połącz Apple Zdrowie w aplikacji Strava, a treningi będą trafiać tam automatycznie. Inne platformy: w historii przytrzymaj trening → udostępnij jako FIT lub TCX i zaimportuj."
+            "value" : "Upcycle zapisuje każdy trening w Zdrowiu. Strava sama pobiera tylko treningi z aplikacji Trening Apple – przejazdy z Upcycle automatycznie wysyła aplikacja taka jak HealthFit. Albo przytrzymaj trening w historii → udostępnij FIT lub TCX i zaimportuj do Strava, Garmin itp."
           }
         }
       }
@@ -28509,6 +28589,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Co nowego"
+          }
+        }
+      }
+    },
+    "Was macht Auto-Watt?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What does Auto-Watt do?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué hace Auto-Watt?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Que fait Auto-Watt ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cosa fa Auto-Watt?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wat doet Auto-Watt?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co robi Auto-Watt?"
           }
         }
       }
@@ -30883,6 +31003,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "osiągalny"
+          }
+        }
+      }
+    },
+    "iConsole-Konsolen gibt es an Rädern und Laufbändern. Ist deins ein Laufband, schalte das ein." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iConsole consoles come on bikes and treadmills. If yours is a treadmill, turn this on."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las consolas iConsole están en bicis y cintas de correr. Si la tuya es una cinta, actívalo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les consoles iConsole équipent des vélos et des tapis de course. Si le tien est un tapis, active ceci."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le console iConsole si trovano su bici e tapis roulant. Se il tuo è un tapis roulant, attivalo."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iConsole-consoles zitten op fietsen en loopbanden. Is de jouwe een loopband, zet dit dan aan."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konsole iConsole są w rowerach i bieżniach. Jeśli twoja to bieżnia, włącz to."
           }
         }
       }

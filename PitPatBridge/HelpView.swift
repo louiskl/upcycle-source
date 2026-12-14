@@ -18,6 +18,8 @@ struct HelpView: View {
          "Manche Adapter senden erst, wenn am Gerät ein Training läuft. Beim NPE CABLE z. B. am Gerät „Watt-Training“ oder „HF-Training“ starten (nicht Quick Start), dann in Upcycle verbinden."),
         ("Warum steht „≈ Watt“?",
          "Die meisten Heimtrainer messen keine Leistung. Upcycle schätzt sie aus Widerstand × Trittfrequenz. Unter ⋯ → Deine Leistung kannst du sie mit einem echten Messwert kalibrieren."),
+        ("Was macht Auto-Watt?",
+         "Du gibst eine Wattzahl vor, z. B. 150 W. Upcycle stellt den Widerstand dann laufend so nach, dass du diese Leistung hältst: langsamer treten wird schwerer, schneller leichter. Die Zielwatt änderst du mit einem Wisch über den Ring. Geht nur bei Geräten, deren Widerstand die App steuern kann – bei Bikes mit reinem Hebel oder Drehknopf fehlt der Knopf."),
         ("Mit Zwift, MyWhoosh oder Rouvy fahren",
          "Upcycle offen lassen. In der Rad-App nach einem Smart-Trainer suchen und das Upcycle-Gerät für Leistung, Trittfrequenz, Steuerung und Puls wählen."),
         ("Puls von der Apple Watch",
@@ -27,7 +29,7 @@ struct HelpView: View {
         ("Pro auf einem neuen Gerät",
          "Auf dem Startbildschirm auf PRO tippen → Käufe wiederherstellen. Der Kauf gilt für deine Apple-ID, Familienfreigabe inklusive."),
         ("Trainings auf Strava & Co.",
-         "Upcycle speichert jedes Training in Apple Health. Verbinde in der Strava-App Apple Health, dann kommen deine Trainings automatisch an. Für andere Plattformen: im Verlauf ein Training lange drücken → FIT oder TCX teilen und dort importieren."),
+         "Upcycle speichert jedes Training in Apple Health. Strava holt aus Health von selbst nur Trainings der Apple-Trainings-App – für Upcycle-Fahrten lädt eine App wie HealthFit sie automatisch hoch. Oder im Verlauf ein Training lange drücken → FIT oder TCX teilen und bei Strava, Garmin & Co. importieren."),
         ("Wo liegen meine Daten?",
          "Trainings bleiben auf deinem iPhone und, wenn du willst, in Apple Health. Nach Strava geht nur, was du selbst hochlädst. Kein Konto, kein Tracking."),
     ]

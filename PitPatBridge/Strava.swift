@@ -16,7 +16,18 @@ final class Strava {
     // ponytail: the secret ships in the app and can be extracted; a tiny token-exchange proxy
     // is the fix (docs/STRAVA.md).
     private static let clientSecret = Bundle.main.object(forInfoDictionaryKey: "StravaClientSecret") as? String ?? ""
-    static var isConfigured: Bool { !clientID.isEmpty && !clientSecret.isEmpty }
+    /// Strava allows 10 athletes until it reviews the app, and reviews only once those are taken: TestFlight
+    /// testers fill them, App Store users don't see Strava until then (14.12.2026). Debug builds always.
+    static var isConfigured: Bool { !clientID.isEmpty && !clientSecret.isEmpty && (isBeta || allowsEveryone) }
+    /// Flip to true once Strava raised the athlete capacity.
+    static let allowsEveryone = false
+    static var isBeta: Bool {
+        #if DEBUG
+        true
+        #else
+        Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt"
+        #endif
+    }
     static let callbackScheme = "upcycle"
     nonisolated static let autoUploadKey = "stravaAutoUpload"
 

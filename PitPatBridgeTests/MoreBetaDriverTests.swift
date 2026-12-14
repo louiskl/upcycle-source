@@ -149,6 +149,17 @@ struct ToorxTests {
         #expect(ToorxDriver.parse(bytes(19, [9: 61]), variant: ToorxDriver.variant(name: "PASYOU-1")!)?.cadence == 60)
     }
 
+    @Test func iConsoleTreadmillFrames() {
+        // QZ trxappgateusbtreadmill: speed (0·100+85)/10 = 8.5 km/h, hill 3 %, distance (1·100+20)/100 = 1.2 km
+        let p = bytes(19, [6: 2, 7: 21, 12: 1, 13: 86, 14: 4])
+        let r = ToorxDriver.parse(p, variant: ToorxDriver.iConsoleTreadmill)
+        #expect(r?.equipment == .treadmill && r?.speedKmh == 8.5 && r?.inclinePercent == 3 && r?.distanceKm == 1.2)
+        // An iConsole+ taken for a bike still reads a treadmill answer; Pasyou bikes keep their 19-byte frames.
+        #expect(ToorxDriver.parse(p, variant: ToorxDriver.variant(name: "ICONSOLE+ 1")!)?.equipment == .treadmill)
+        #expect(ToorxDriver.parse(p, variant: ToorxDriver.variant(name: "PASYOU-1")!)?.equipment == .bike)
+        #expect(ToorxDriver.pollCommand(ToorxDriver.iConsoleTreadmill) == [0xF0, 0xA2, 0x01, 0xD3, 0x66])
+    }
+
     @Test func treadmillNamesNeedAUserChoice() {
         #expect(!ToorxDriver.matches(name: "TOORX 1", advertisedServices: []))
         #expect(!ToorxDriver.matches(name: "VIFHTR2.1", advertisedServices: []))

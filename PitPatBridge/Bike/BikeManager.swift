@@ -61,6 +61,20 @@ final class BikeManager: NSObject, ObservableObject {
             if reportsAsCrossTrainer { equipment = crossTrainerIsBike ? .bike : .elliptical }
         }
     }
+    /// iConsole+ consoles run bikes and treadmills under the same name: the rider tells us (cardiostrong TX50, 14.12.2026).
+    var canBeIConsoleTreadmill: Bool { driver is ToorxDriver && ToorxDriver.isIConsolePlus(peripheral?.name ?? "") }
+    @Published var iConsoleIsTreadmill = false {
+        didSet {
+            guard oldValue != iConsoleIsTreadmill, let id = connectedID else { return }
+            UserDefaults.standard.set(iConsoleIsTreadmill, forKey: ToorxDriver.treadmillKey(id))
+            // Same connection, new frames: restart the driver with the other variant.
+            guard canBeIConsoleTreadmill, let peripheral else { return }
+            driver = ToorxDriver(peripheral: peripheral, events: makeEvents())
+            driver?.start()
+            capabilities = driver?.capabilities ?? capabilities
+            equipment = iConsoleIsTreadmill ? .treadmill : .bike
+        }
+    }
     /// Demo look (badge, sparkles); off for store screenshots (`-storeShots`).
     /// Store screenshots (`-storeShots`) and the App Store preview video (`-appPreview`) show the real look.
     var showsDemoLook: Bool { isDemo && !["-storeShots", "-appPreview"].contains(where: ProcessInfo.processInfo.arguments.contains) }
@@ -435,6 +449,7 @@ final class BikeManager: NSObject, ObservableObject {
         rememberedID = id
         connectedID = id
         crossTrainerIsBike = UserDefaults.standard.bool(forKey: "crossTrainerIsBike.\(id)")
+        iConsoleIsTreadmill = UserDefaults.standard.bool(forKey: ToorxDriver.treadmillKey(id))
         central.stopScan()
         self.peripheral = peripheral
         driver = driverType.init(peripheral: peripheral, events: makeEvents())

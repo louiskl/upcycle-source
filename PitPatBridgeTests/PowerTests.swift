@@ -49,6 +49,21 @@ struct PowerTests {
         #expect(calls.count == 2)
     }
 
+    @MainActor @Test func autoWattSwitchedOffStaysOffThroughTheProgram() {
+        let runner = ProgramRunner()
+        var calls: [Int?] = []
+        runner.onErgTarget = { calls.append($0) }
+        let erg = TrainingProgram.Step(name: "E", seconds: 60, resistanceDelta: nil, ftpPercent: 0.5)
+        runner.start(TrainingProgram(id: "t", name: "t", detail: "", steps: [erg, erg, erg]))
+        #expect(calls.count == 1)
+        runner.riderSetErg(on: false)            // Albert: switched off …
+        runner.skipStep()                        // … and the next watt step must not switch it back on
+        #expect(calls.count == 1)
+        runner.riderSetErg(on: true)
+        runner.skipStep()
+        #expect(calls.count == 2 && calls[1] != nil)
+    }
+
     @Test func startPowerFollowsLevelAndRetestAfterSixWeeks() {
         #expect(Power.startValue(level: "new") < Power.startValue(level: "regular"))
         #expect(Power.startValue(level: "regular") < Power.startValue(level: "sporty"))

@@ -61,6 +61,10 @@ final class FTMSDriver: NSObject, BikeDriver {
     private var lastSteps = 0.0
     private var lastCrossPower: Int?
     private var notified = false
+    private var notifiedAt = Date.distantFuture
+    /// The FTMS service offers bike data only (no treadmill/rower/cross trainer): safe to start before any data.
+    private var bikeOnly = false
+    private var blindStartSent = false
     private var loggedDenied = false
 
     init(peripheral: CBPeripheral, events: BikeDriverEvents) {
@@ -85,6 +89,15 @@ final class FTMSDriver: NSObject, BikeDriver {
         // A bike that only sends data once started: start it after 5 s of silence, unless it takes speed targets.
         if pendingStart, kind == nil, Date().timeIntervalSince(controlAt) > 5, !speedTarget {
             pendingStart = false
+            write(FTMSCommand.startOrResume)
+        }
+        // Some consoles never answer "request control" and send nothing until started (iConsole+0169, cardiostrong
+        // BX70i, Wilfried 14.12.2026). QZ sends control + start without waiting: do that once after 5 s of silence,
+        // only when the service shows it's a bike (never a treadmill belt).
+        if bikeOnly, kind == nil, !blindStartSent, !hasControl, Date().timeIntervalSince(notifiedAt) > 5 {
+            blindStartSent = true
+            events.log("FTMS: keine Antwort, sende Start")
+            write(FTMSCommand.requestControl)
             write(FTMSCommand.startOrResume)
         }
         if lastSentLevel != targetLevel || quirks.resendEveryTick { setLevel(targetLevel) }
@@ -158,6 +171,8 @@ final class FTMSDriver: NSObject, BikeDriver {
     }
 
     func peripheral(_ peripheral: CBPeripheral, didDiscoverCharacteristicsFor service: CBService, error: Error?) {
+        let uuids = Set((service.characteristics ?? []).map(\.uuid))
+        bikeOnly = uuids.contains(Self.indoorBikeData) && uuids.intersection(Self.machineData).count == 1
         for c in service.characteristics ?? [] {
             switch c.uuid {
             case Self.feature, Self.resistanceRange, Self.speedRange, Self.inclineRange:
@@ -179,7 +194,7 @@ final class FTMSDriver: NSObject, BikeDriver {
         switch characteristic.uuid {
         case Self.controlPoint: if !quirks.readOnly { requestControl() }
         case _ where Self.machineData.contains(characteristic.uuid):
-            if !notified { notified = true; events.ready() }
+            if !notified { notified = true; notifiedAt = Date(); events.ready() }
         default: break
         }
     }
