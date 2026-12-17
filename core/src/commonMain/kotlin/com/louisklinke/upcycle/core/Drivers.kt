@@ -546,7 +546,20 @@ object Toorx {
         val lengths: Set<Int> = setOf(21),
         val speedFromCadence: Boolean = false,
         val initSequence: List<ByteArray>,
+        /** iConsole+ treadmill (QZ `trxappgateusbtreadmill`, I-RUNNING type): 19-byte answers with speed and hill. */
+        val treadmill: Boolean = false,
     )
+
+    /** iConsole+ treadmill console, from QZ `trxappgateusbtreadmill`. Read-only: QZ doesn't set speed on these either,
+     *  and we never start the belt (iOS `ToorxDriver.iConsoleTreadmill`). */
+    val iConsoleTreadmill = Variant("iConsole Laufband", bytesOf(0x01, 0xD3), lengths = setOf(19), treadmill = true, initSequence = listOf(
+        bytesOf(0xF0, 0xA0, 0x01, 0x01, 0x92), bytesOf(0xF0, 0xA5, 0x01, 0xD3, 0x04, 0x6D), bytesOf(0xF0, 0xA0, 0x01, 0xD3, 0x64),
+        bytesOf(0xF0, 0xA1, 0x01, 0xD3, 0x65), bytesOf(0xF0, 0xA0, 0x01, 0xD3, 0x64), bytesOf(0xF0, 0xA1, 0x01, 0xD3, 0x65),
+        bytesOf(0xF0, 0xA0, 0x01, 0xD3, 0x64), bytesOf(0xF0, 0xA0, 0x01, 0xD3, 0x64),
+        bytesOf(0xF0, 0xA3, 0x01, 0xD3, 0x01, 0x15, 0x01, 0x02, 0x51, 0x01, 0x51, 0x23),
+        bytesOf(0xF0, 0xA4, 0x01, 0xD3) + ones(11) + bytesOf(0x73), bytesOf(0xF0, 0xAF, 0x01, 0xD3, 0x02, 0x75)))
+
+    fun isIConsolePlus(name: String) = name.uppercase().let { it.startsWith("I-CONSOLE+") || it.startsWith("ICONSOLE+") }
 
     fun variant(name: String): Variant? {
         val n = name.uppercase()
@@ -606,8 +619,14 @@ object Toorx {
 
     /** Answer to A2. Every value byte carries value + 1; two bytes are base-100 digits. */
     fun parse(d: ByteArray, v: Variant): BikeReading? {
-        if (d.size !in v.lengths) return null
         fun x(i: Int) = max(d.u(i) - 1, 0)
+        // Treadmill answer: also taken from a console we took for a bike (iConsole+ names are both).
+        if (d.size == 19 && (v.treadmill || (v.name == "iConsole" && v.lengths == setOf(21)))) {
+            val speed = (x(12) * 100 + x(13)) / 10.0
+            return BikeReading(TreadmillModel.cadence(speed), null, speed, null, (x(6) * 100 + x(7)) / 100.0, Equipment.treadmill,
+                inclinePercent = x(14).toDouble())
+        }
+        if (d.size !in v.lengths) return null
         val cadence = x(8) * 100 + x(9)
         return BikeReading(cadence,
             if (cadence == 0) 0 else ((x(16) * 100 + x(17)) / 10.0).roundedInt(),

@@ -24,6 +24,23 @@ final class HeartRateManager: NSObject, ObservableObject {
     /// Fires whenever a new reading arrives, so the FTMS side can pass it on.
     var onHeartRateUpdate: ((Int) -> Void)?
 
+    struct Strap: Identifiable, Hashable { let id: UUID; let name: String }
+    /// Straps seen since launch, for the picker.
+    @Published var nearby: [Strap] = UserDefaults.standard.string(forKey: "hrStrapChoice").flatMap(UUID.init)
+        .map { [Strap(id: $0, name: UserDefaults.standard.string(forKey: "hrStrapName") ?? "Gurt")] } ?? []
+    static let noStrap = "none"
+    /// nil = the first strap found (as before), `noStrap` = none, else that strap's id. A colleague's strap in the
+    /// same room got connected instead of the rider's (Hannes, 15.12.2026).
+    @Published var choice: String? = UserDefaults.standard.string(forKey: "hrStrapChoice") {
+        didSet {
+            UserDefaults.standard.set(choice, forKey: "hrStrapChoice")
+            UserDefaults.standard.set(nearby.first { $0.id.uuidString == choice }?.name, forKey: "hrStrapName")
+            if let strap, !wants(strap.identifier) { central.cancelPeripheralConnection(strap) }
+            if strap == nil { startScan() }
+        }
+    }
+    private var browsing = false
+
     private var central: CBCentralManager!
     private var strap: CBPeripheral?
 
@@ -32,9 +49,29 @@ final class HeartRateManager: NSObject, ObservableObject {
         central = CBCentralManager(delegate: self, queue: nil)
     }
 
+    private func wants(_ id: UUID) -> Bool { choice == nil || choice == id.uuidString }
+
+    /// Picker open: list nearby straps even while one is connected or none is wanted.
+    func browse(_ on: Bool) {
+        browsing = on
+        if on { startScan() } else if strap != nil || choice == Self.noStrap { central.stopScan() }
+    }
+
     private func startScan() {
         guard central.state == .poweredOn else { return }
-        statusText = String(localized: "Suche Herzfrequenzgurt…")
+        guard choice != Self.noStrap || browsing else {
+            central.stopScan()
+            statusText = String(localized: "Kein Gurt verbunden")
+            return
+        }
+        if strap != nil { return central.scanForPeripherals(withServices: [Self.heartRateServiceUUID], options: nil) }
+        // The chosen strap: connect directly, iOS completes it once the strap is in reach.
+        if let id = choice.flatMap(UUID.init), let p = central.retrievePeripherals(withIdentifiers: [id]).first {
+            connect(p, name: nearby.first { $0.id == id }?.name ?? p.name ?? "Gurt")
+            if browsing { central.scanForPeripherals(withServices: [Self.heartRateServiceUUID], options: nil) }
+            return
+        }
+        statusText = choice == Self.noStrap ? String(localized: "Kein Gurt verbunden") : String(localized: "Suche Herzfrequenzgurt…")
         // Filtering by the standard HR service is safe here (unlike the bike, which advertises
         // a different UUID than it serves): every compliant strap advertises 0x180D.
         central.scanForPeripherals(withServices: [Self.heartRateServiceUUID], options: nil)
@@ -59,8 +96,16 @@ extension HeartRateManager: CBCentralManagerDelegate {
     func centralManager(_ central: CBCentralManager, didDiscover peripheral: CBPeripheral,
                         advertisementData: [String: Any], rssi RSSI: NSNumber) {
         let name = peripheral.name ?? (advertisementData[CBAdvertisementDataLocalNameKey] as? String) ?? "Gurt"
+        if !nearby.contains(where: { $0.id == peripheral.identifier }) {
+            nearby.append(Strap(id: peripheral.identifier, name: name))
+        }
+        guard strap == nil, wants(peripheral.identifier) else { return }
         log("found \(name)")
-        central.stopScan()
+        if !browsing { central.stopScan() }
+        connect(peripheral, name: name)
+    }
+
+    private func connect(_ peripheral: CBPeripheral, name: String) {
         strap = peripheral
         peripheral.delegate = self
         DispatchQueue.main.async {
@@ -77,6 +122,7 @@ extension HeartRateManager: CBCentralManagerDelegate {
 
     func centralManager(_ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral, error: Error?) {
         log("disconnected: \(String(describing: error))")
+        strap = nil
         DispatchQueue.main.async {
             self.isConnected = false
             self.bpm = 0
@@ -87,6 +133,7 @@ extension HeartRateManager: CBCentralManagerDelegate {
 
     func centralManager(_ central: CBCentralManager, didFailToConnect peripheral: CBPeripheral, error: Error?) {
         log("failed to connect: \(String(describing: error))")
+        strap = nil
         startScan()
     }
 }

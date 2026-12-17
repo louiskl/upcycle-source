@@ -81,7 +81,7 @@ data class TrainingProgram(val id: String, val name: String, val detail: String,
         fun presets(kind: Equipment) = if (kind == Equipment.treadmill) treadmillPresets else presets
 
         val presets: List<TrainingProgram> = listOf(
-            TrainingProgram("first-ride", "Erste Fahrt", "20 min locker mit sanften Wellen – zum Reinkommen",
+            TrainingProgram("first-ride", "Erstes Training", "20 min locker mit sanften Wellen – zum Reinkommen",
                 listOf(warmUp) + repeated(2, listOf(Step("Locker", 180, 0), Step("Etwas zügiger", 120, 2))) + coolDown),
             TrainingProgram("intervals", "Intervalle 6×1", "6 × 1 min hart, 2 min locker",
                 listOf(warmUp) + repeated(6, listOf(Step("Hart", 60, 8), Step("Locker", 120, -2))) + coolDown),

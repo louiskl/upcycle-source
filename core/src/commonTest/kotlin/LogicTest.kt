@@ -146,4 +146,25 @@ class LogicTest {
         assertEquals(20.9, s.speedKmh, 1e-9)
         assertEquals(115, s.watts)
     }
+
+    @Test fun extraSensorsReplaceOnlyTheirOwnFields() {
+        val bike = BikeReading(cadence = 70, speedKmh = 25.0, level = 8, distanceKm = 1.2)
+        assertEquals(bike, bike.withSensors(null, null))
+        val r = bike.withSensors(82, 190)
+        assertEquals(82, r.cadence); assertEquals(190, r.watts)
+        assertEquals(bike.copy(cadence = 82, watts = 190), r)
+    }
+
+    @Test fun iConsoleTreadmillAnswer() {
+        // 19 bytes, every value + 1: distance 1.23 km (6,7), speed 8.5 km/h (12,13), hill 4 % (14). Same bytes as iOS.
+        val d = ByteArray(19) { 1 }
+        d[6] = 2; d[7] = 24; d[12] = 1; d[13] = 86; d[14] = 5
+        val r = Toorx.parse(d, Toorx.iConsoleTreadmill)!!
+        assertEquals(Equipment.treadmill, r.equipment)
+        assertEquals(8.5, r.speedKmh); assertEquals(1.23, r.distanceKm); assertEquals(4.0, r.inclinePercent)
+        assertEquals(TreadmillModel.cadence(8.5), r.cadence)
+        // A console taken for a bike also gives treadmill frames; a 19-byte PASYOU bike frame doesn't.
+        assertEquals(Equipment.treadmill, Toorx.parse(d, Toorx.variant("ICONSOLE+1")!!)!!.equipment)
+        assertEquals(Equipment.bike, Toorx.parse(d, Toorx.variant("PASYOU-1")!!)!!.equipment)
+    }
 }

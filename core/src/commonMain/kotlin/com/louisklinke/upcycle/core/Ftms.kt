@@ -40,6 +40,10 @@ data class BikeReading(
     val strokes: Int? = null,
 )
 
+/** Cadence sensor / power meter next to the bike (iOS `ExtraSensors.merge`): their values replace only their own fields. */
+fun BikeReading.withSensors(cadence: Int?, watts: Int?): BikeReading =
+    copy(cadence = cadence ?: this.cadence, watts = watts ?: this.watts)
+
 data class BikeCapabilities(
     val measuresPower: Boolean = false,
     val canSetResistance: Boolean = true,

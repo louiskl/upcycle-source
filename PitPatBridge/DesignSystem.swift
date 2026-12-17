@@ -245,6 +245,8 @@ struct ConnectionOrb: View {
     let state: State
     /// Shown instead of the icon when set, e.g. the live heart rate.
     var value: String? = nil
+    /// No pulsing ring: optional things the rider never used (Rad-App, Albert 15.12.2026).
+    var calm = false
 
     @SwiftUI.State private var pulse = false
 
@@ -259,7 +261,7 @@ struct ConnectionOrb: View {
     var body: some View {
         VStack(spacing: 8) {
             ZStack {
-                if state != .good {
+                if state != .good, !calm {
                     Circle().stroke(color.opacity(0.5), lineWidth: 2)
                         .scaleEffect(pulse ? 1.35 : 1)
                         .opacity(pulse ? 0 : 1)

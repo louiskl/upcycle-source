@@ -62,6 +62,14 @@ final class BikeManager: NSObject, ObservableObject {
             bikeHasSpeed = false   // speed and distance switch source with it (see `handle`)
         }
     }
+    /// Rider sets resistance on the console only; Upcycle just reads (FTMS bikes).
+    var canBeReadOnly: Bool { driver is FTMSDriver }
+    @Published var readOnlyResistance = false {
+        didSet {
+            guard let id = connectedID else { return }
+            UserDefaults.standard.set(readOnlyResistance, forKey: "readOnlyResistance.\(id)")
+        }
+    }
     /// iConsole+ consoles run bikes and treadmills under the same name: the rider tells us (cardiostrong TX50, 14.12.2026).
     var canBeIConsoleTreadmill: Bool { driver is ToorxDriver && ToorxDriver.isIConsolePlus(peripheral?.name ?? "") }
     @Published var iConsoleIsTreadmill = false {
@@ -113,6 +121,7 @@ final class BikeManager: NSObject, ObservableObject {
     override init() {
         super.init()
         central = CBCentralManager(delegate: self, queue: nil)
+        ExtraSensors.shared.start()
     }
 
     // MARK: - Ride / resistance API
@@ -226,32 +235,28 @@ final class BikeManager: NSObject, ObservableObject {
         if cadence > 0 { elapsedSeconds += 1 }
         switchDriverIfSilent()
         driver?.tick(targetLevel: targetResistance)
-        capabilities = driver?.capabilities ?? capabilities
+        var caps = driver?.capabilities ?? capabilities
+        if ExtraSensors.shared.hasFreshPower { caps.measuresPower = true }   // power meter next to the bike
+        capabilities = caps
     }
 
-    /// Toorx-type consoles speak FTMS, their own protocol, or both, and don't always advertise FTMS (11.12.2026:
-    /// Hammer Ergo Motion sends FTMS; cardiostrong BX70i stays silent on FTMS; Finnlo "TC174" advertised FTMS only
-    /// sometimes and sent nothing on the Toorx channel). 8 s without a packet after "ready": switch to the other
-    /// driver on the same connection, once per connection.
-    /// iConsole+ consoles (by peripheral id) that sent nothing on FTMS: next connection starts with the iConsole protocol.
-    static var iConsoleOwnProtocol: Set<String> {
-        Set(UserDefaults.standard.stringArray(forKey: "iConsoleOwnProtocol") ?? [])
-    }
-
+    /// Toorx-type consoles that didn't advertise FTMS but have it (Finnlo "TC174" advertised FTMS only sometimes and
+    /// sent nothing on the Toorx channel, 11.12.2026): 8 s without a packet after "ready" → FTMS on the same
+    /// connection, once. Never the other way: an iConsole+ with FTMS that gets iConsole commands turns its display
+    /// off, stops sending and hangs until unplugged (Wilfried iConsole+0169, Hero iConsole+0406, 15.12.2026).
     private func switchDriverIfSilent() {
         guard !switchedDriver, let peripheral, let readyAt, Date().timeIntervalSince(readyAt) > 8,
               packetsReceived == packetsAtReady else { return }
-        let next: BikeDriver.Type
         if driver is FTMSDriver, ToorxDriver.isIConsolePlus(peripheral.name ?? "") {
-            next = ToorxDriver.self
-        } else if driver is ToorxDriver, peripheral.services?.contains(where: { $0.uuid == FTMSDriver.service }) == true {
-            next = FTMSDriver.self
-        } else { return }
+            switchedDriver = true
+            EventLog.add("Keine Daten von FTMS: Konsole hängt? Kurz vom Strom trennen")
+            return
+        }
+        guard driver is ToorxDriver, peripheral.services?.contains(where: { $0.uuid == FTMSDriver.service }) == true
+        else { return }
         switchedDriver = true
         self.readyAt = nil
-        var own = Self.iConsoleOwnProtocol
-        if next == ToorxDriver.self { own.insert(peripheral.identifier.uuidString) } else { own.remove(peripheral.identifier.uuidString) }
-        UserDefaults.standard.set(Array(own), forKey: "iConsoleOwnProtocol")
+        let next = FTMSDriver.self
         EventLog.add("Keine Daten von \(driverName), wechsle auf \(next.displayName)")
         driver = next.init(peripheral: peripheral, events: makeEvents())
         driverName = next.displayName
@@ -268,7 +273,8 @@ final class BikeManager: NSObject, ObservableObject {
     }
 
     private func handle(_ reading: BikeReading) {
-        var r = reading
+        // Cadence sensor / power meter the rider picked next to the bike (QZ-style); unchanged without one.
+        var r = isDemo ? reading : ExtraSensors.shared.merged(reading)
         if r.equipment == .elliptical {
             if !reportsAsCrossTrainer { reportsAsCrossTrainer = true }
             if crossTrainerIsBike {
@@ -464,6 +470,7 @@ final class BikeManager: NSObject, ObservableObject {
         rememberedID = id
         connectedID = id
         crossTrainerIsBike = UserDefaults.standard.bool(forKey: "crossTrainerIsBike.\(id)")
+        readOnlyResistance = UserDefaults.standard.bool(forKey: "readOnlyResistance.\(id)")
         iConsoleIsTreadmill = UserDefaults.standard.bool(forKey: ToorxDriver.treadmillKey(id))
         central.stopScan()
         self.peripheral = peripheral
@@ -484,6 +491,23 @@ final class BikeManager: NSObject, ObservableObject {
     /// connection competes for the radio and can make the bike link time out.
     func stopRefreshing() {
         if peripheral != nil { central.stopScan() }
+    }
+
+    /// In the background with no ride and no ride app: let the bike go so the iPhone can sleep.
+    /// A connected bike sends several packets a second and kept the app running for hours after
+    /// a ride - battery drain, then iOS closed the app (tester report 17.12., Schwinn).
+    private(set) var isIdle = false
+    func idle(_ on: Bool) {
+        guard on != isIdle, !isDemo else { return }
+        isIdle = on
+        EventLog.add(on ? "Hintergrund ohne Fahrt: Bike getrennt" : "Bike wieder verbinden")
+        if on {
+            central.stopScan()
+            if let peripheral { central.cancelPeripheralConnection(peripheral) }
+            reset()
+        } else if central.state == .poweredOn, peripheral == nil {
+            startScan()
+        }
     }
 
     /// No remembered bike in reach: connect on our own only when it's unambiguous - exactly
@@ -544,7 +568,7 @@ extension BikeManager: CBCentralManagerDelegate {
             return
         }
         statusText = String(localized: "Suche nach Gerät…")
-        startScan()
+        if !isIdle { startScan() }
     }
 
     func centralManager(_ central: CBCentralManager, didDiscover peripheral: CBPeripheral,
@@ -554,12 +578,7 @@ extension BikeManager: CBCentralManagerDelegate {
         let shown = name.isEmpty ? "(unbenannt)" : name
         if !discoveredDeviceNames.contains(shown) { discoveredDeviceNames.append(shown) }
 
-        var driverType = BikeDrivers.driver(name: name, advertisedServices: services)
-        // An iConsole+ that stayed silent on FTMS last time starts with its own protocol (Wilfried, iConsole+0169:
-        // data came while the iConsole protocol went first, nothing since FTMS goes first, 14.12.2026).
-        if driverType is FTMSDriver.Type, Self.iConsoleOwnProtocol.contains(peripheral.identifier.uuidString) {
-            driverType = ToorxDriver.self
-        }
+        let driverType = BikeDrivers.driver(name: name, advertisedServices: services)
         if driverType == nil, Self.looksLikeFitnessEquipment(name: name, services: services) {
             let entry = "\(shown) [\(services.map(\.uuidString).joined(separator: ", "))]"
             if !unknownFitnessDevices.contains(entry), unknownFitnessDevices.count < 20 { unknownFitnessDevices.append(entry) }
@@ -594,6 +613,7 @@ extension BikeManager: CBCentralManagerDelegate {
         print("[Bike] getrennt: \(peripheral.name ?? "?") \(error?.localizedDescription ?? "")")
         EventLog.add("Bike getrennt: \(error?.localizedDescription ?? "ohne Fehler")")
         reset()
+        guard !isIdle else { return }
         statusText = String(localized: "Verbindung verloren, suche erneut…")
         startScan()
     }

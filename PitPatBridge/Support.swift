@@ -53,6 +53,7 @@ struct DiagnosticsReport {
         lines += [
             "Letzte Bike-Pakete:\n  \(lastPacket)",
             "Brücke (Rad-App): \(bridge)" + (FTMSPeripheralManager.garminMode ? " · Garmin-Modus an" : ""),
+            "Zusatz-Sensoren: \(ExtraSensors.shared.reportLine)",
             "Apple Watch: \(watch)",
             "",
             "Ablauf:",

@@ -41,12 +41,24 @@ struct BikePickerView: View {
                     }
                 }
 
+                if bike.isConnected, bike.canBeReadOnly {
+                    Section {
+                        Toggle("Widerstand nur am Gerät", isOn: $bike.readOnlyResistance).tint(Theme.accent)
+                    } footer: {
+                        Text("Upcycle liest dann nur Watt und Trittfrequenz und verstellt den Widerstand nie – praktisch, wenn du ihn an der Konsole einstellst.")
+                    }
+                }
+
                 if bike.isConnected, bike.canBeIConsoleTreadmill {
                     Section {
                         Toggle("Das ist ein Laufband", isOn: $bike.iConsoleIsTreadmill).tint(Theme.accent)
                     } footer: {
                         Text("iConsole-Konsolen gibt es an Rädern und Laufbändern. Ist deins ein Laufband, schalte das ein.")
                     }
+                }
+
+                if bike.isConnected, !bike.isDemo {
+                    ExtraSensorsSection(bike: bike)
                 }
 
                 Section("Ausprobieren") {
@@ -197,5 +209,38 @@ private struct SignalBars: View {
             }
         }
         .accessibilityLabel("Signal \(bars) von 3")
+    }
+}
+
+/// Cadence sensor / power meter next to the bike (like QZ): the sensor's values replace the bike's.
+private struct ExtraSensorsSection: View {
+    @ObservedObject var bike: BikeManager
+    @ObservedObject private var extra = ExtraSensors.shared
+
+    var body: some View {
+        Section {
+            picker("Trittfrequenz-Sensor", .cadence)
+            picker("Leistungsmesser", .power)
+        } header: {
+            Text("Zusatz-Sensoren")
+        } footer: {
+            Text("Hast du zusätzlich einen Trittfrequenz-Sensor oder Leistungsmesser? Upcycle nimmt Trittfrequenz bzw. Watt dann von dort, alles andere weiter vom Gerät.")
+        }
+        .onAppear { extra.scan() }
+        .onDisappear { extra.stopScan() }
+    }
+
+    private func picker(_ title: LocalizedStringKey, _ kind: ExtraSensors.Kind) -> some View {
+        let options = extra.found.filter { $0.kinds.contains(kind) && $0.id != bike.connectedID }
+        let current = ExtraSensors.selected(kind)
+        return Picker(title, selection: Binding(
+            get: { current },
+            set: { id in extra.select(options.first { $0.id == id } ?? id.map { ExtraSensors.Found(id: $0, name: ExtraSensors.selectedName(kind) ?? "?", kinds: [kind]) }, as: kind) })) {
+            Text("Keiner").tag(UUID?.none)
+            ForEach(options) { Text(verbatim: $0.name).tag(UUID?.some($0.id)) }
+            if let current, !options.contains(where: { $0.id == current }) {
+                Text(verbatim: ExtraSensors.selectedName(kind) ?? "?").tag(UUID?.some(current))
+            }
+        }
     }
 }

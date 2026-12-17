@@ -40,6 +40,12 @@ struct PulseView: View {
                 SourceRow(icon: "heart.fill",
                           title: heart.deviceName.isEmpty ? "Brustgurt" : LocalizedStringKey(heart.deviceName),
                           status: LocalizedStringKey(heart.statusText), bpm: heart.bpm, active: heart.isConnected)
+                Picker("Gurt", selection: $heart.choice) {
+                    Text("Automatisch").tag(String?.none)
+                    Text("Keiner").tag(String?.some(HeartRateManager.noStrap))
+                    ForEach(heart.nearby) { Text(verbatim: $0.name).tag(String?.some($0.id.uuidString)) }
+                }
+                .tint(Theme.accent)
             } header: {
                 Text("Bluetooth-Pulsgurt")
             } footer: {
@@ -52,6 +58,8 @@ struct PulseView: View {
                     .font(.subheadline).foregroundStyle(Theme.dim)
             }
         }
+        .onAppear { heart.browse(true) }
+        .onDisappear { heart.browse(false) }
         .navigationTitle("Puls")
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -199,7 +207,7 @@ struct BridgeInfoView: View {
                     Toggle("Garmin-Modus", isOn: $garminMode).tint(Theme.accent)
                         .onChange(of: garminMode) { ftms.restart() }
                 } footer: {
-                    Text("Für Garmin-Uhren: Upcycle sendet dann nur Watt und Trittfrequenz, wie ein Leistungsmesser. Auf der Uhr als Leistungssensor hinzufügen. Für Zwift & Co. wieder ausschalten.")
+                    Text("Für Garmin-Uhren: Upcycle sendet dann nur Watt und Trittfrequenz, wie ein Leistungsmesser. Auf der Uhr als Leistungssensor hinzufügen. Für Zwift & Co. wieder ausschalten. Findet die Uhr Upcycle nicht: auf der Uhr Sensoren löschen, die früher von diesem iPhone kamen (z. B. aus einer anderen Trainings-App).")
                 }
             }
 

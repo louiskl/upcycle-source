@@ -19,6 +19,9 @@ struct ContentView: View {
     let onEnd: () -> Void
     var onDiscard: () -> Void = {}
     @State private var confirmDiscard = false
+    /// 0...1 while the pause pill is held to end the ride.
+    @State private var endHold: CGFloat = UserDefaults.standard.string(forKey: "shot") == "endhold" ? 0.6 : 0
+    @State private var endHoldShown = UserDefaults.standard.string(forKey: "shot") == "endhold"
 
     @State private var dragSteps = 0
     /// Treadmill: target speed shown while dragging the speed dial; sent to the belt on release.
@@ -383,7 +386,7 @@ struct ContentView: View {
             .accessibilityElement(children: .combine)
             .accessibilityLabel("\(bike.watts) Watt, Widerstand \(bike.targetResistance)")
             .accessibilityAdjustableAction { direction in
-                bike.adjustResistance(by: direction == .increment ? 1 : -1)
+                nudge(direction == .increment ? 1 : -1)
             }
             // − and + next to the ring: riders followed the circle with a finger instead of swiping up/down
             // (Albert, Sebastian, 14.12.2026). The swipe stays.
@@ -394,6 +397,8 @@ struct ContentView: View {
                         Spacer()
                         nudgeButton("+", 1).accessibilityLabel("Mehr")
                     }
+                    // Hug the ring: on iPad/landscape the ring's frame is much wider than the ring.
+                    .frame(maxWidth: min(ringSize.width, ringSize.height) + 60)
                 }
             }
     }
@@ -409,8 +414,11 @@ struct ContentView: View {
         }
     }
 
+    /// Also for bikes we only read without their own power (cadence sensors on a console bike, Kettler Skylon via
+    /// sensor, 15.12.2026): − / + tell the app the console's level, so the estimated watts follow it.
     private var canNudge: Bool {
-        bike.equipment == .treadmill ? bike.capabilities.canSetIncline : (erg.isActive || bike.capabilities.canSetResistance)
+        bike.equipment == .treadmill ? bike.capabilities.canSetIncline
+            : (erg.isActive || bike.capabilities.canSetResistance || !bike.capabilities.measuresPower)
     }
 
     private func nudgeButton(_ symbol: String, _ steps: Int) -> some View {
@@ -556,17 +564,42 @@ struct ContentView: View {
         }
     }
 
+    /// Tap = pause. Hold = a red line runs round the pill, full after 1.2 s ends the ride (Albert wanted an end
+    /// button, Louis: on the pause button, 16.12.2026).
     private var pausePill: some View {
-        Button(action: togglePause) {
-            Glyph("pause.fill", size: 30)
-                .foregroundStyle(Theme.accent)
-                .frame(maxWidth: .infinity)
-                .frame(height: 60)
-                .background(UC.surfaceRaised, in: Capsule())
-                .overlay(Capsule().strokeBorder(Theme.accent.opacity(0.35), lineWidth: 1.5))
+        let holding = endHoldShown
+        return HStack(spacing: 8) {
+            Glyph(holding ? "stop.fill" : "pause.fill", size: holding ? 22 : 30)
+            if holding { Text("Beenden").font(.system(size: 17, weight: .bold)) }
         }
-        .buttonStyle(PressScaleStyle())
+        .foregroundStyle(holding ? Color.red : Theme.accent)
+        .frame(maxWidth: .infinity)
+        .frame(height: 60)
+        .background(UC.surfaceRaised, in: Capsule())
+        .overlay(Capsule().strokeBorder(Theme.accent.opacity(holding ? 0 : 0.35), lineWidth: 1.5))
+        .overlay(Capsule().inset(by: 1.5).trim(from: 0, to: endHold).stroke(Color.red, style: StrokeStyle(lineWidth: 3, lineCap: .round)))
+        .scaleEffect(holding ? 0.97 : 1)
+        .contentShape(Capsule())
+        .onTapGesture(perform: togglePause)
+        .onLongPressGesture(minimumDuration: 1.2) {
+            endHold = 0
+            onEnd()
+        } onPressingChanged: { pressing in
+            withAnimation(pressing ? .linear(duration: 1.2) : .easeOut(duration: 0.2)) { endHold = pressing ? 1 : 0 }
+            // A normal tap must not flash "end": the label turns red only once it's clearly a hold.
+            endHoldShown = false
+            if pressing {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+                    if endHold > 0 { withAnimation(.snappy) { endHoldShown = true } }
+                }
+            }
+        }
+        .sensoryFeedback(.impact(weight: .light), trigger: endHoldShown) { _, shown in shown }
+        .accessibilityElement(children: .ignore)
         .accessibilityLabel("Pause")
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { togglePause() }
+        .accessibilityAction(named: "Beenden", onEnd)
     }
 
     /// Paused: the time stands still in the middle, resume is the big obvious pill, ending

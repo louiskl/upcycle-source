@@ -210,7 +210,8 @@ struct ConnectView: View {
                               subtitle: "",
                               // Optional: only lit once there's a bike whose data it could pass on,
                               // so a first-time user's eye goes to the bike circle first.
-                              state: ftms.subscriberCount > 0 ? .good : (bike.isConnected ? .ready : .waiting))
+                              state: ftms.subscriberCount > 0 ? .good : (bike.isConnected ? .ready : .waiting),
+                              calm: !UserDefaults.standard.bool(forKey: FTMSPeripheralManager.everUsedKey))
             }
             .buttonStyle(.plain)
             .accessibilityHint("Erklärung: Rad-Apps verbinden")

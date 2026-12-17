@@ -12217,42 +12217,42 @@
         }
       }
     },
-    "Für Garmin-Uhren: Upcycle sendet dann nur Watt und Trittfrequenz, wie ein Leistungsmesser. Auf der Uhr als Leistungssensor hinzufügen. Für Zwift & Co. wieder ausschalten." : {
+    "Für Garmin-Uhren: Upcycle sendet dann nur Watt und Trittfrequenz, wie ein Leistungsmesser. Auf der Uhr als Leistungssensor hinzufügen. Für Zwift & Co. wieder ausschalten. Findet die Uhr Upcycle nicht: auf der Uhr Sensoren löschen, die früher von diesem iPhone kamen (z. B. aus einer anderen Trainings-App)." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "For Garmin watches: Upcycle then sends only watts and cadence, like a power meter. Add it on the watch as a power sensor. Turn it off again for Zwift and similar apps."
+            "value" : "For Garmin watches: Upcycle then sends only watts and cadence, like a power meter. Add it on the watch as a power sensor. Turn it off again for Zwift and similar apps. Watch doesn't find Upcycle? Delete sensors on the watch that came from this iPhone before (e.g. from another training app)."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para relojes Garmin: Upcycle envía solo vatios y cadencia, como un medidor de potencia. Añádelo en el reloj como sensor de potencia. Desactívalo para Zwift y apps similares."
+            "value" : "Para relojes Garmin: Upcycle envía solo vatios y cadencia, como un medidor de potencia. Añádelo en el reloj como sensor de potencia. Desactívalo para Zwift y apps similares. ¿El reloj no encuentra Upcycle? Borra en el reloj los sensores que venían antes de este iPhone (p. ej. de otra app de entrenamiento)."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pour les montres Garmin : Upcycle envoie alors uniquement les watts et la cadence, comme un capteur de puissance. Ajoutez-le sur la montre comme capteur de puissance. Désactivez-le pour Zwift et apps similaires."
+            "value" : "Pour les montres Garmin : Upcycle envoie alors uniquement les watts et la cadence, comme un capteur de puissance. Ajoutez-le sur la montre comme capteur de puissance. Désactivez-le pour Zwift et apps similaires. La montre ne trouve pas Upcycle ? Supprime sur la montre les capteurs qui venaient déjà de cet iPhone (p. ex. d'une autre app d'entraînement)."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Per orologi Garmin: Upcycle invia solo watt e cadenza, come un misuratore di potenza. Aggiungilo sull'orologio come sensore di potenza. Disattivalo per Zwift e app simili."
+            "value" : "Per orologi Garmin: Upcycle invia solo watt e cadenza, come un misuratore di potenza. Aggiungilo sull'orologio come sensore di potenza. Disattivalo per Zwift e app simili. L'orologio non trova Upcycle? Elimina sull'orologio i sensori che arrivavano già da questo iPhone (ad es. da un'altra app di allenamento)."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voor Garmin-horloges: Upcycle stuurt dan alleen watt en cadans, zoals een vermogensmeter. Voeg het op het horloge toe als vermogenssensor. Zet het weer uit voor Zwift en vergelijkbare apps."
+            "value" : "Voor Garmin-horloges: Upcycle stuurt dan alleen watt en cadans, zoals een vermogensmeter. Voeg het op het horloge toe als vermogenssensor. Zet het weer uit voor Zwift en vergelijkbare apps. Vindt het horloge Upcycle niet? Verwijder op het horloge sensoren die eerder van deze iPhone kwamen (bijv. van een andere trainingsapp)."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dla zegarków Garmin: Upcycle wysyła wtedy tylko waty i kadencję, jak miernik mocy. Dodaj go w zegarku jako czujnik mocy. Wyłącz dla Zwift i podobnych aplikacji."
+            "value" : "Dla zegarków Garmin: Upcycle wysyła wtedy tylko waty i kadencję, jak miernik mocy. Dodaj go w zegarku jako czujnik mocy. Wyłącz dla Zwift i podobnych aplikacji. Zegarek nie widzi Upcycle? Usuń na zegarku czujniki, które wcześniej pochodziły z tego iPhone'a (np. z innej aplikacji treningowej)."
           }
         }
       }
@@ -14007,6 +14007,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mocno"
+          }
+        }
+      }
+    },
+    "Hast du zusätzlich einen Trittfrequenz-Sensor oder Leistungsmesser? Upcycle nimmt Trittfrequenz bzw. Watt dann von dort, alles andere weiter vom Gerät." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Have an extra cadence sensor or power meter? Upcycle then takes cadence or watts from it, everything else still from your machine."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Tienes además un sensor de cadencia o un potenciómetro? Upcycle toma entonces de ahí la cadencia o los vatios, y todo lo demás sigue viniendo del aparato."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu as en plus un capteur de cadence ou de puissance ? Upcycle prend alors la cadence ou les watts de là, tout le reste vient toujours de l'appareil."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai anche un sensore di cadenza o un misuratore di potenza? Upcycle prende da lì cadenza o watt, tutto il resto sempre dall'attrezzo."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heb je ook een cadanssensor of vermogensmeter? Upcycle neemt cadans of watt dan daarvan, al het andere nog steeds van je toestel."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masz dodatkowo czujnik kadencji lub pomiar mocy? Upcycle bierze wtedy z niego kadencję lub waty, a resztę nadal z urządzenia."
           }
         }
       }
@@ -17205,6 +17245,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Współczynnik mocy"
+          }
+        }
+      }
+    },
+    "Leistungsmesser" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Power meter"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potenciómetro"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capteur de puissance"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Misuratore di potenza"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vermogensmeter"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pomiar mocy"
           }
         }
       }
@@ -26565,6 +26645,46 @@
         }
       }
     },
+    "Trittfrequenz-Sensor" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cadence sensor"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sensor de cadencia"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capteur de cadence"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sensore di cadenza"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cadanssensor"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czujnik kadencji"
+          }
+        }
+      }
+    },
     "Trittfrequenz-Sensor (CSC)" : {
       "localizations" : {
         "en" : {
@@ -26891,6 +27011,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Upcycle nie jest jeszcze na zegarku"
+          }
+        }
+      }
+    },
+    "Upcycle liest dann nur Watt und Trittfrequenz und verstellt den Widerstand nie – praktisch, wenn du ihn an der Konsole einstellst." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle then only reads power and cadence and never changes the resistance – handy if you set it on the console."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle solo lee potencia y cadencia y nunca cambia la resistencia: práctico si la ajustas en la consola."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle lit alors seulement la puissance et la cadence sans jamais modifier la résistance – pratique si tu la règles sur la console."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle legge solo potenza e cadenza e non cambia mai la resistenza: comodo se la imposti sulla console."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle leest dan alleen vermogen en cadans en verandert de weerstand nooit – handig als je die op de console instelt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle odczytuje wtedy tylko moc i kadencję i nigdy nie zmienia oporu – wygodne, gdy ustawiasz go na konsoli."
           }
         }
       }
@@ -29375,6 +29535,46 @@
         }
       }
     },
+    "Widerstand nur am Gerät" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resistance on the console only"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resistencia solo en la consola"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Résistance sur la console uniquement"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resistenza solo sulla console"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weerstand alleen op de console"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opór tylko na konsoli"
+          }
+        }
+      }
+    },
     "Widerstand selbst wählen" : {
       "localizations" : {
         "en" : {
@@ -30653,6 +30853,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Resetuj"
+          }
+        }
+      }
+    },
+    "Zusatz-Sensoren" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extra sensors"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sensores adicionales"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capteurs supplémentaires"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sensori aggiuntivi"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extra sensoren"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodatkowe czujniki"
           }
         }
       }

@@ -74,10 +74,9 @@ extension Color {
 }
 
 extension Font {
-    static func isAvailable(_ postScriptName: String) -> Bool {
-        let names = CTFontManagerCopyAvailablePostScriptNames() as? [String] ?? []
-        return names.contains(postScriptName)
-    }
+    /// Copying every installed font name per call cost real CPU on the ride screen (each number redraw).
+    private static let available = Set(CTFontManagerCopyAvailablePostScriptNames() as? [String] ?? [])
+    static func isAvailable(_ postScriptName: String) -> Bool { available.contains(postScriptName) }
 }
 
 extension View {

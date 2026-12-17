@@ -45,7 +45,7 @@ def value(loc):
 PLATFORM = {
     "de": [("Apple Health", "Health Connect"), ("Apple Watch", "Smartwatch"), ("iPhones", "Handys"), ("iPhone", "Handy"),
            ("iPads", "Tablets"), ("iPad", "Tablet"), ("App Store", "Play Store")],
-    "en": [("Apple Health", "Health Connect"), ("Apple Watch", "Smartwatch"), ("iPhone", "phone"), ("iPad", "tablet"), ("App Store", "Play Store")],
+    "en": [("Apple Health", "Health Connect"), ("Apple Watch", "smartwatch"), ("iPhone", "phone"), ("iPad", "tablet"), ("App Store", "Play Store")],
     "fr": [("Apple Santé", "Health Connect"), ("Apple Health", "Health Connect"), ("Apple Watch", "montre"), ("iPhone", "téléphone"),
            ("iPad", "tablette"), ("App Store", "Play Store")],
     "es": [("Apple Salud", "Health Connect"), ("Apple Health", "Health Connect"), ("Apple Watch", "reloj"), ("iPhone", "móvil"),

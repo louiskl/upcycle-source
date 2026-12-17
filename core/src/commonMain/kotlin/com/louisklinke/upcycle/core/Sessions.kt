@@ -44,6 +44,9 @@ abstract class DriverSession(protected val name: String, protected val link: Ses
     var writeCharacteristic: String? = null
     /** Set by the link: the last command written (question/answer protocols). */
     var lastCommand: ByteArray? = null
+    /** Rider's "resistance only on the console" switch (FTMS only, as iOS 14.12.2026): read, never set. */
+    var riderReadOnly = false
+    open val canBeReadOnly: Boolean get() = false
 
     /** Notifications are on: the default sends the init sequence. */
     open fun start() = initSequence.forEach { link.send(it, initRetries) }
@@ -84,6 +87,7 @@ abstract class DriverSession(protected val name: String, protected val link: Ses
             "KeepDriver" -> KeepSession(name, link)
             "SoleDriver" -> SoleSession(name, link)
             "ToorxDriver" -> ToorxSession(name, link)
+            "ToorxTreadmillDriver" -> ToorxSession(name, link, treadmill = true)
             "SportsplusDriver" -> SportsplusSession(name, link)
             "SkandikaDriver" -> SkandikaSession(name, link)
             "UltrasportDriver" -> SimpleSession(name, link, GattSpec("FFF0", listOf("FFF6"), listOf("FFF6")), Ultrasport.initSequence,
@@ -341,17 +345,19 @@ private class SoleSession(name: String, link: SessionLink) : DriverSession(name,
     }
 }
 
-private class ToorxSession(name: String, link: SessionLink) : DriverSession(name, link) {
-    private val variant = Toorx.variant(name) ?: Toorx.variant("TC123")!!
+private class ToorxSession(name: String, link: SessionLink, treadmill: Boolean = false) : DriverSession(name, link) {
+    /** `treadmill`: the rider said this iConsole+ is a treadmill (iOS `ToorxDriver.treadmillKey`). */
+    private val variant = if (treadmill && Toorx.isIConsolePlus(name)) Toorx.iConsoleTreadmill else Toorx.variant(name) ?: Toorx.variant("TC123")!!
     // + FTMS bike data: an iConsole+ took commands on FFF2 but never answered on FFF1 (cardiostrong BX70i, 11.12.2026).
     override val gatt = GattSpec(null, listOf(ISSC_WRITE, "FFF2"),
         listOf(ISSC_NOTIFY, "FFF1", "49535343-4C8A-39B3-2F49-511CFF073B7E", FtmsUuid.INDOOR_BIKE_DATA))
-    override val capabilities = BikeCapabilities(true, true)
+    override val capabilities = BikeCapabilities(!variant.treadmill, !variant.treadmill)
+    override val equipment get() = if (variant.treadmill) Equipment.treadmill else Equipment.bike
     override val pollInterval = 0.2
     override val initSequence get() = variant.initSequence
     private var sentLevel: Int? = null
     override fun poll() = Toorx.pollCommand(variant)
-    override fun tick(targetLevel: Int) { if (sentLevel != targetLevel) setLevel(targetLevel) }
+    override fun tick(targetLevel: Int) { if (!variant.treadmill && sentLevel != targetLevel) setLevel(targetLevel) }
     override fun setLevel(level: Int) { sentLevel = level; link.send(Toorx.resistanceCommand(level, variant)) }
     private var lastFtms: IndoorBikeData? = null
     override fun received(data: ByteArray, from: String) {
@@ -631,6 +637,8 @@ private class NpeSession(name: String, link: SessionLink) : SensorSession(name, 
 /** Standard FTMS bike. Capabilities come from the bike's Feature characteristic; quirks by name. */
 private class FtmsSession(name: String, link: SessionLink) : DriverSession(name, link) {
     private val quirks = FtmsQuirks.forName(name)
+    private val readOnly get() = quirks.readOnly || riderReadOnly
+    override val canBeReadOnly get() = true
     override val gatt = GattSpec(FtmsUuid.SERVICE, listOf(FtmsUuid.CONTROL_POINT),
         listOf(FtmsUuid.INDOOR_BIKE_DATA, FtmsUuid.TREADMILL_DATA, FtmsUuid.ROWER_DATA, FtmsUuid.CROSS_TRAINER_DATA, FtmsUuid.CONTROL_POINT),
         read = listOf(FtmsUuid.FEATURE, FtmsUuid.RESISTANCE_RANGE, FtmsUuid.SPEED_RANGE, FtmsUuid.INCLINE_RANGE))
@@ -648,7 +656,7 @@ private class FtmsSession(name: String, link: SessionLink) : DriverSession(name,
     override val equipment get() = kind ?: Equipment.bike
 
     override val capabilities: BikeCapabilities get() {
-        val writable = !quirks.readOnly
+        val writable = !readOnly
         return BikeCapabilities(features.powerMeasurement,
             writable && (features.resistanceTarget || features.simulation || quirks.forceResistanceLevel) && equipment != Equipment.treadmill,
             writable && (features.powerTarget || quirks.forcePowerTarget),
@@ -665,10 +673,10 @@ private class FtmsSession(name: String, link: SessionLink) : DriverSession(name,
         controlBackoffUntil = link.now() + 3   // time to answer before the next tick asks again
     }
 
-    override fun start() { if (!quirks.readOnly) requestControl() }
+    override fun start() { if (!readOnly) requestControl() }
 
     override fun tick(targetLevel: Int) {
-        if (quirks.readOnly) return
+        if (readOnly) return
         if (!hasControl && writeCharacteristic != null && link.now() >= controlBackoffUntil) requestControl()
         // A bike that only sends data once started: start it after 5 s of silence, unless it takes speed targets (treadmill).
         if (pendingStart && kind == null && link.now() - controlAt > 5 && !features.speedTarget) {
@@ -678,7 +686,7 @@ private class FtmsSession(name: String, link: SessionLink) : DriverSession(name,
     }
 
     override fun setLevel(level: Int) {
-        if (!hasControl || quirks.readOnly) return
+        if (!hasControl || readOnly) return
         if (link.now() - lastResistanceWrite < quirks.minResistanceInterval) return
         if (equipment == Equipment.treadmill) {
             // A treadmill has no resistance: a program's level becomes a hill (same grade mapping as the bridge).
@@ -698,19 +706,19 @@ private class FtmsSession(name: String, link: SessionLink) : DriverSession(name,
     }
 
     override fun setTargetPower(watts: Int): Boolean {
-        if (!hasControl || quirks.readOnly || !(features.powerTarget || quirks.forcePowerTarget)) return false
+        if (!hasControl || readOnly || !(features.powerTarget || quirks.forcePowerTarget)) return false
         write(FtmsCommand.setTargetPower(watts))
         return true
     }
 
     override fun setSpeed(kmh: Double): Boolean {
-        if (!hasControl || quirks.readOnly || !features.speedTarget) return false
+        if (!hasControl || readOnly || !features.speedTarget) return false
         write(FtmsCommand.setTargetSpeed(kmh.coerceIn(speedRange.min, speedRange.max)))
         return true
     }
 
     override fun setIncline(percent: Double): Boolean {
-        if (!hasControl || quirks.readOnly || !features.inclineTarget) return false
+        if (!hasControl || readOnly || !features.inclineTarget) return false
         val step = inclineRange.step.takeIf { it > 0 } ?: 0.5
         write(FtmsCommand.setTargetIncline((swiftRound(percent / step) * step).coerceIn(inclineRange.min, inclineRange.max)))
         lastResistanceWrite = link.now()

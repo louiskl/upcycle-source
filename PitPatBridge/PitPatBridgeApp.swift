@@ -130,7 +130,16 @@ struct PitPatBridgeApp: App {
                     watch.wantsWarmup = false
                 default: break
                 }
+                if phase == .active { bike.idle(false) }
             }
+            // No ride and no ride app for 3 min in the background: free the bike, let the iPhone sleep.
+            .task(id: scenePhase) {
+                guard scenePhase == .background else { return }
+                try? await Task.sleep(for: .seconds(180))
+                guard !Task.isCancelled, !session.isActive, ftms.subscriberCount == 0 else { return }
+                bike.idle(true)
+            }
+            .onChange(of: ftms.subscriberCount) { _, n in if n > 0 { bike.idle(false) } }
             // Store screenshots: no half-finished number transitions in the shot.
             .transaction { if CommandLine.arguments.contains("-storeShots") { $0.disablesAnimations = true } }
         }
@@ -138,6 +147,7 @@ struct PitPatBridgeApp: App {
 
     private func startTraining() {
         guard !session.isActive else { return }
+        bike.idle(false)
         bike.startSession()
         runner.start(program)
         let ghost = store.isPro && GhostRace.enabled

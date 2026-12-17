@@ -82,7 +82,12 @@ final class FTMSDriver: NSObject, BikeDriver {
         peripheral.discoverServices([Self.service])
     }
 
+    /// Rider's "resistance only on the console" switch (Hannes, Bodytone SMB1 + Garmin, 14.12.2026): read only, never set.
+    private var appliedReadOnly = false
+    private var riderReadOnly: Bool { UserDefaults.standard.bool(forKey: "readOnlyResistance.\(peripheral.identifier)") }
+
     func tick(targetLevel: UInt8) {
+        if riderReadOnly != appliedReadOnly { appliedReadOnly = riderReadOnly; updateCapabilities() }
         guard !quirks.readOnly else { return }
         // Lost control (other app took it, bike rebooted the session) → ask again.
         if !hasControl, controlPointChar != nil, Date() >= controlBackoffUntil { requestControl() }
@@ -104,7 +109,7 @@ final class FTMSDriver: NSObject, BikeDriver {
     }
 
     func setLevel(_ level: UInt8) {
-        guard hasControl, !quirks.readOnly else { return }
+        guard hasControl, !quirks.readOnly, !riderReadOnly else { return }
         // Rate-limited bikes: skip; the next tick sends it (lastSentLevel stays behind).
         guard Date().timeIntervalSince(lastResistanceWrite) >= quirks.minResistanceInterval else { return }
         if equipment == .treadmill {
@@ -128,7 +133,7 @@ final class FTMSDriver: NSObject, BikeDriver {
     }
 
     func setTargetPower(_ watts: Int) -> Bool {
-        guard hasControl, !quirks.readOnly, features.powerTarget || quirks.forcePowerTarget else { return false }
+        guard hasControl, !quirks.readOnly, !riderReadOnly, features.powerTarget || quirks.forcePowerTarget else { return false }
         write(FTMSCommand.setTargetPower(watts))
         return true
     }
@@ -270,7 +275,7 @@ final class FTMSDriver: NSObject, BikeDriver {
     }
 
     private func updateCapabilities() {
-        let writable = !quirks.readOnly
+        let writable = !quirks.readOnly && !riderReadOnly
         capabilities = BikeCapabilities(
             measuresPower: features.powerMeasurement,
             canSetResistance: writable && (features.resistanceTarget || features.simulation || quirks.forceResistanceLevel),

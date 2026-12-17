@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.0.4-beta-source.35 — 2026-12-17
+
+Source for TestFlight builds 31–35 (1.0.4).
+
+- Battery: the font lookup is cached (it ran on every number redraw); after 3 min in the background without a ride or a
+  ride app, the bike connection is released and comes back when the app is opened, a ride app subscribes or a ride starts.
+- iConsole+ consoles that also speak FTMS never get iConsole commands (they turned the console dark); silent
+  iConsole consoles without FTMS get their init again.
+- Heart-rate strap choice: automatic, none, or one remembered strap.
+- Hold the pause button to end a ride; the ride-app orb stays calm until a ride app was ever connected.
+- Extra sensors next to the bike: a cadence sensor and/or power meter replace the bike's cadence/watts while they send.
+- "Resistance on the console only" switch per device; − / + next to the ring on iPad and in landscape, VoiceOver adjusts.
+
 ## 1.0.4-beta-source.30 — 2026-12-14
 
 Source for TestFlight build 30 (1.0.4).

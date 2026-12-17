@@ -124,7 +124,19 @@ final class ToorxDriver: SerialBikeDriver, BikeDriver {
     override var initSequence: [[UInt8]] { variant.initSequence }
     override func poll() -> [UInt8]? { Self.pollCommand(variant) }
 
+    /// Last packet from the console. Silent for 5 s: say hello again (up to 3×). A console that missed the first
+    /// hello shows "manual", takes no commands and the app still says connected (Albert, iConsole+0198, 15.12.2026).
+    private var lastAnswerAt = Date()
+    private var reinits = 0
+
     override func tick(targetLevel: UInt8) {
+        if Date().timeIntervalSince(lastAnswerAt) > 5, reinits < 3 {
+            reinits += 1
+            lastAnswerAt = Date()
+            EventLog.add("iConsole: keine Antwort, sende Init erneut (\(reinits))")
+            initSequence.forEach { send($0) }
+            sentLevel = nil
+        }
         if !variant.treadmill, sentLevel != targetLevel { setLevel(targetLevel) }
     }
 
@@ -137,6 +149,7 @@ final class ToorxDriver: SerialBikeDriver, BikeDriver {
     private var lastFtms: FTMSIndoorBikeData?
 
     override func received(_ data: Data, from characteristic: CBUUID) {
+        lastAnswerAt = Date()
         guard characteristic == FTMSDriver.indoorBikeData else { return received(data) }
         // Level stays the app's own: the console's FTMS resistance scale is unknown.
         guard let d = FTMSParser.indoorBikeData(data)?.held(from: lastFtms) else { return }

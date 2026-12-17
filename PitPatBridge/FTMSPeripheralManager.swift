@@ -67,6 +67,8 @@ final class FTMSPeripheralManager: NSObject, ObservableObject {
 
     @Published var isAdvertising = false
     @Published var subscriberCount = 0
+    /// A ride app subscribed at least once on this device: only then the home orb pulses for it.
+    static let everUsedKey = "bridgeEverUsed"
     @Published var notificationsSent = 0
     @Published var notificationsDropped = 0
     @Published var heartRateSent = 0
@@ -592,6 +594,7 @@ extension FTMSPeripheralManager: CBPeripheralManagerDelegate {
         let name = Self.channelName(for: characteristic.uuid)
         DispatchQueue.main.async {
             self.subscriberCount += 1
+            UserDefaults.standard.set(true, forKey: Self.everUsedKey)
             if !self.subscribedChannels.contains(name) {
                 self.subscribedChannels.append(name)
             }
