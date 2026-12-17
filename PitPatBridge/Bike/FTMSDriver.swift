@@ -66,6 +66,9 @@ final class FTMSDriver: NSObject, BikeDriver {
     private var bikeOnly = false
     private var blindStartSent = false
     private var loggedDenied = false
+    /// Control requests the bike never answered (no indication at all).
+    private var unansweredControl = 0
+    private var controlAnswered = false
 
     init(peripheral: CBPeripheral, events: BikeDriverEvents) {
         self.peripheral = peripheral
@@ -90,7 +93,17 @@ final class FTMSDriver: NSObject, BikeDriver {
         if riderReadOnly != appliedReadOnly { appliedReadOnly = riderReadOnly; updateCapabilities() }
         guard !quirks.readOnly else { return }
         // Lost control (other app took it, bike rebooted the session) → ask again.
-        if !hasControl, controlPointChar != nil, Date() >= controlBackoffUntil { requestControl() }
+        if !hasControl, controlPointChar != nil, Date() >= controlBackoffUntil {
+            // Some consoles take commands but never answer "request control" (Finnlo TC174, Michael 17.12.2026: no
+            // answer in the log, resistance never sent). Like QZ, write anyway after two unanswered requests.
+            // Bikes that answer (yes or no) are unchanged.
+            if unansweredControl >= 2, !controlAnswered, !riderReadOnly {
+                EventLog.add("FTMS: keine Antwort auf Steuerung, sende trotzdem")
+                gotControl()
+            } else {
+                requestControl()
+            }
+        }
         // A bike that only sends data once started: start it after 5 s of silence, unless it takes speed targets.
         if pendingStart, kind == nil, Date().timeIntervalSince(controlAt) > 5, !speedTarget {
             pendingStart = false
@@ -156,6 +169,7 @@ final class FTMSDriver: NSObject, BikeDriver {
     func startStop(_ start: Bool) { if hasControl { write(start ? FTMSCommand.startOrResume : FTMSCommand.stop) } }
 
     private func requestControl() {
+        if !controlAnswered { unansweredControl += 1 }
         write(FTMSCommand.requestControl)
         // Give the bike time to answer before the next tick asks again.
         controlBackoffUntil = Date().addingTimeInterval(3)
@@ -262,6 +276,8 @@ final class FTMSDriver: NSObject, BikeDriver {
             updateCapabilities()
         case Self.feature:
             features = FTMSParser.features(data) ?? features
+            // "Report a problem" shows what the bike says it can (Michael, TC174: resistance never changed).
+            EventLog.add("FTMS kann: Widerstand \(features.resistanceTarget ? "ja" : "nein"), Watt-Ziel \(features.powerTarget ? "ja" : "nein"), Steigung \(features.simulation ? "ja" : "nein"), misst Watt \(features.powerMeasurement ? "ja" : "nein")")
             if let f = FtmsParser.shared.features(data: data.kotlin) { speedTarget = f.speedTarget; inclineTarget = f.inclineTarget }
             updateCapabilities()
         case Self.resistanceRange:
@@ -308,21 +324,14 @@ final class FTMSDriver: NSObject, BikeDriver {
     }
 
     private func handle(_ r: FTMSControlPointResponse) {
+        controlAnswered = true
         switch (r.opcode, r.result) {
         case (FTMSCommand.requestControl[0], .success):
             guard !hasControl else { return }   // duplicate answer: don't start twice
-            hasControl = true
-            controlAt = Date()
-            events.log("FTMS: Steuerung erlaubt")
-            if quirks.stopBeforeStart { write(FTMSCommand.stop) }
-            // A treadmill's belt starts only when the rider asks for it: no start before the first data packet
-            // says what the machine is, and never one for a treadmill.
-            if kind == nil { pendingStart = true } else if kind != .treadmill { write(FTMSCommand.startOrResume) }
-            // Renpho only wakes up after a simulation command (2.43 %).
-            if quirks.wakeWithSimulation { write(FTMSCommand.simulation(gradePercent: 2.43)) }
-            lastSentLevel = nil   // send the current level on the next tick
+            EventLog.add("FTMS: Steuerung erlaubt")
+            gotControl()
         case (_, .controlNotPermitted):
-            if !loggedDenied { loggedDenied = true; events.log("FTMS op \(String(format: "%02x", r.opcode)) → Steuerung abgelehnt") }
+            if !loggedDenied { loggedDenied = true; EventLog.add("FTMS: Steuerung abgelehnt (op \(String(format: "%02x", r.opcode)))") }
             hasControl = false
             controlBackoffUntil = Date().addingTimeInterval(quirks.controlRetryDelay)
         case (_, .success):
@@ -330,6 +339,18 @@ final class FTMSDriver: NSObject, BikeDriver {
         default:
             events.log("FTMS op \(String(format: "%02x", r.opcode)) → \(r.result)")
         }
+    }
+
+    private func gotControl() {
+        hasControl = true
+        controlAt = Date()
+        if quirks.stopBeforeStart { write(FTMSCommand.stop) }
+        // A treadmill's belt starts only when the rider asks for it: no start before the first data packet
+        // says what the machine is, and never one for a treadmill.
+        if kind == nil { pendingStart = true } else if kind != .treadmill { write(FTMSCommand.startOrResume) }
+        // Renpho only wakes up after a simulation command (2.43 %).
+        if quirks.wakeWithSimulation { write(FTMSCommand.simulation(gradePercent: 2.43)) }
+        lastSentLevel = nil   // send the current level on the next tick
     }
 }
 

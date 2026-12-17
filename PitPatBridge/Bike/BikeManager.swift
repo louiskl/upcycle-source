@@ -244,9 +244,12 @@ final class BikeManager: NSObject, ObservableObject {
     /// sent nothing on the Toorx channel, 11.12.2026): 8 s without a packet after "ready" → FTMS on the same
     /// connection, once. Never the other way: an iConsole+ with FTMS that gets iConsole commands turns its display
     /// off, stops sending and hangs until unplugged (Wilfried iConsole+0169, Hero iConsole+0406, 15.12.2026).
+    /// An iConsole+ picked as Toorx because it didn't advertise FTMS this time, but has it: FTMS right away, it never
+    /// got an iConsole command (Wilfried iConsole+0169, 17.12.2026).
     private func switchDriverIfSilent() {
-        guard !switchedDriver, let peripheral, let readyAt, Date().timeIntervalSince(readyAt) > 8,
-              packetsReceived == packetsAtReady else { return }
+        let iConsoleWithFTMS = (driver as? ToorxDriver)?.isIConsoleWithFTMS == true
+        guard !switchedDriver, let peripheral, let readyAt,
+              iConsoleWithFTMS || (Date().timeIntervalSince(readyAt) > 8 && packetsReceived == packetsAtReady) else { return }
         if driver is FTMSDriver, ToorxDriver.isIConsolePlus(peripheral.name ?? "") {
             switchedDriver = true
             EventLog.add("Keine Daten von FTMS: Konsole hängt? Kurz vom Strom trennen")
@@ -257,7 +260,7 @@ final class BikeManager: NSObject, ObservableObject {
         switchedDriver = true
         self.readyAt = nil
         let next = FTMSDriver.self
-        EventLog.add("Keine Daten von \(driverName), wechsle auf \(next.displayName)")
+        EventLog.add(iConsoleWithFTMS ? "iConsole+ mit FTMS: nutze FTMS" : "Keine Daten von \(driverName), wechsle auf \(next.displayName)")
         driver = next.init(peripheral: peripheral, events: makeEvents())
         driverName = next.displayName
         isBetaDriver = next.isBeta

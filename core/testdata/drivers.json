@@ -1947,15 +1947,15 @@
    },
    {
     "cadence": 0,
-    "changed": false,
+    "changed": true,
     "speedKmh": 0,
-    "watts": 150
+    "watts": 0
    },
    {
     "cadence": 0,
     "changed": false,
     "speedKmh": 0,
-    "watts": 150
+    "watts": 0
    }
   ]
  },

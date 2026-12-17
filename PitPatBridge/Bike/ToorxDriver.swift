@@ -121,8 +121,13 @@ final class ToorxDriver: SerialBikeDriver, BikeDriver {
         super.init(peripheral: peripheral, events: events)
     }
 
-    override var initSequence: [[UInt8]] { variant.initSequence }
-    override func poll() -> [UInt8]? { Self.pollCommand(variant) }
+    /// iConsole+ with FTMS never gets iConsole commands: they turn its display off and it hangs until unplugged.
+    /// It lands here when it didn't advertise FTMS this time; BikeManager moves it to FTMS on the next tick.
+    var isIConsoleWithFTMS: Bool {
+        Self.isIConsolePlus(peripheral.name ?? "") && peripheral.services?.contains { $0.uuid == FTMSDriver.service } == true
+    }
+    override var initSequence: [[UInt8]] { isIConsoleWithFTMS ? [] : variant.initSequence }
+    override func poll() -> [UInt8]? { isIConsoleWithFTMS ? nil : Self.pollCommand(variant) }
 
     /// Last packet from the console. Silent for 5 s: say hello again (up to 3×). A console that missed the first
     /// hello shows "manual", takes no commands and the app still says connected (Albert, iConsole+0198, 15.12.2026).
@@ -130,6 +135,7 @@ final class ToorxDriver: SerialBikeDriver, BikeDriver {
     private var reinits = 0
 
     override func tick(targetLevel: UInt8) {
+        guard !isIConsoleWithFTMS else { return }
         if Date().timeIntervalSince(lastAnswerAt) > 5, reinits < 3 {
             reinits += 1
             lastAnswerAt = Date()
@@ -142,6 +148,7 @@ final class ToorxDriver: SerialBikeDriver, BikeDriver {
 
     /// The console's scale is 1...32, like the app's.
     override func setLevel(_ level: UInt8) {
+        guard !isIConsoleWithFTMS else { return }
         sentLevel = level
         send(Self.resistanceCommand(Int(level), variant: variant))
     }

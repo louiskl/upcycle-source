@@ -228,6 +228,12 @@ struct SlideToConfirm: View {
                             withAnimation(.spring) { offset = 0 }
                         })
             }
+            .contentShape(Capsule())
+            // A tap does nothing on a slider: nudge the knob so it shows how (iPad tester tapped "Beenden", 17.12.2026).
+            .onTapGesture {
+                withAnimation(.spring(response: 0.25, dampingFraction: 0.5)) { offset = maxOffset * 0.3 }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { withAnimation(.spring) { offset = 0 } }
+            }
         }
         .frame(height: 62)
         .sensoryFeedback(.success, trigger: fired)

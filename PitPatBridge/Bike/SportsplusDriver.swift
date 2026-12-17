@@ -80,10 +80,11 @@ final class SportsplusDriver: SerialBikeDriver, BikeDriver {
             s.cadence = s.speedKmh == 0 ? 0 : Int((s.speedKmh * 10 + 12).rounded())
         case (.cardiofit, 0x30):
             s.watts = data.u16be(2)
-        case (.ht, 0x00):
+        // "Cardiofit BLE" sending the HT layout (00/10), not QZ's 20/30 (Stefan, 17.12.2026): read it as HT.
+        case (.ht, 0x00), (.cardiofit, 0x00):
             s.speedKmh = Double(data.bcd(2) * 100 + data.bcd(3)) / 10
             s.cadence = data.u16be(2) == 0 ? 0 : data.u16be(2) / 10 + 12
-        case (.ht, 0x10):
+        case (.ht, 0x10), (.cardiofit, 0x10):
             s.watts = data.bcd(9) * 100 + data.bcd(10)
         case (.care, 0x30):
             s.cadence = data.bcd(3)

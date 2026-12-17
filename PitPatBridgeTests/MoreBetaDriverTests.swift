@@ -188,6 +188,12 @@ struct SportsplusSkandikaTests {
         #expect(SportsplusDriver.apply(bytes(12, [1: 0x30, 3: 0x72]), variant: .care, to: &s))
         #expect(s.cadence == 72)
         #expect(!SportsplusDriver.apply(bytes(11, [:]), variant: .care, to: &s))
+        // "Cardiofit BLE" with the HT layout (Stefan, 17.12.2026)
+        var c = SportsplusDriver.State()
+        #expect(SportsplusDriver.apply(bytes(12, [0: 0x20, 1: 0x00, 2: 0x02, 3: 0x50]), variant: .cardiofit, to: &c))
+        #expect(c.speedKmh == 25 && c.cadence == 71)
+        #expect(SportsplusDriver.apply(bytes(12, [0: 0x20, 1: 0x10, 9: 0x01, 10: 0x20]), variant: .cardiofit, to: &c))
+        #expect(c.watts == 120)
     }
 
     @Test func skandikaBCD() {

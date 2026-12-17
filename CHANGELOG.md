@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.5-beta-source.36 — 2026-12-18
+
+Source for TestFlight build 36 (1.0.5).
+
+- Cardiofit Bluetooth consoles send the HT packet layout; it is now read for them too.
+- An iConsole+ console that offers FTMS never gets iConsole commands, even when it was first picked as Toorx; the app
+  switches to FTMS right away.
+- FTMS: after two unanswered control requests the app writes resistance anyway; the report logs whether the bike allowed
+  control and which features it announces.
+- Tapping the slide-to-end control nudges the knob to show it has to be slid.
+
 ## 1.0.4-beta-source.35 — 2026-12-17
 
 Source for TestFlight builds 31–35 (1.0.4).

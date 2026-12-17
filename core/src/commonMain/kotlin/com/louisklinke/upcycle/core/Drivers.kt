@@ -673,11 +673,12 @@ object Sportsplus {
                 s.cadence = if (s.speedKmh == 0.0) 0 else (s.speedKmh * 10 + 12).roundedInt()
             }
             v == Variant.cardiofit && d.u(1) == 0x30 -> s.watts = d.u16be(2)
-            v == Variant.ht && d.u(1) == 0x00 -> {
+            // "Cardiofit BLE" sending the HT layout (00/10), not QZ's 20/30 (17.12.2026): read it as HT.
+            v != Variant.care && d.u(1) == 0x00 -> {
                 s.speedKmh = (d.bcd(2) * 100 + d.bcd(3)) / 10.0
                 s.cadence = if (d.u16be(2) == 0) 0 else d.u16be(2) / 10 + 12
             }
-            v == Variant.ht && d.u(1) == 0x10 -> s.watts = d.bcd(9) * 100 + d.bcd(10)
+            v != Variant.care && d.u(1) == 0x10 -> s.watts = d.bcd(9) * 100 + d.bcd(10)
             v == Variant.care && d.u(1) == 0x30 -> {
                 s.cadence = d.bcd(3)
                 s.speedKmh = BikeLevels.speed(s.cadence)
