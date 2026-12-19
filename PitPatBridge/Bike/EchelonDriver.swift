@@ -33,6 +33,8 @@ final class EchelonDriver: SerialBikeDriver, BikeDriver {
     private var counter: UInt8 = 0
     private var reportedLevel: UInt8?
     private var sentLevel: UInt8?
+    /// The bike's own level range from its answer to A3 (official Echelon library); nil = 1...32 as before.
+    private var range: (min: Int, max: Int)?
 
     /// Shared with the Echelon rower (same frames).
     static let initCommands: [[UInt8]] = Array(repeating: [0xF0, 0xA1, 0x00, 0x91], count: 4)
@@ -49,15 +51,29 @@ final class EchelonDriver: SerialBikeDriver, BikeDriver {
         if sentLevel != targetLevel { setLevel(targetLevel) }
     }
 
-    /// The bike's scale is 1...32, the same as the app's.
+    /// The bike's scale is 1...32, the same as the app's – unless it reported another range.
     override func setLevel(_ level: UInt8) {
         sentLevel = level
-        send(Self.resistanceCommand(level))
+        guard let range else { return send(Self.resistanceCommand(level)) }
+        send(Self.resistanceCommand(device: BikeLevels.device(level, lo: range.min, hi: range.max)))
+    }
+
+    /// App level of a level the bike reported.
+    private func appLevel(_ device: UInt8) -> UInt8 {
+        guard let range else { return device }
+        return BikeLevels.app(Int(device), lo: range.min, hi: range.max)
     }
 
     override func received(_ data: Data) {
         switch Self.parse(data) {
-        case .level(let l): reportedLevel = l
+        case .level(let l): reportedLevel = appLevel(l)
+        case .range(let lo, let hi):
+            // Only a range other than 1...32 changes anything (all known Echelon bikes report 32).
+            if (lo, hi) != (1, 32), range == nil {
+                range = (lo, hi)
+                events.log("Echelon: Stufenbereich \(lo)–\(hi)")
+                sentLevel = nil
+            }
         case .metrics(let cadence, let km):
             _ = km   // QZ integrates speed instead of using this field
             events.reading(BikeReading(cadence: cadence,
@@ -74,6 +90,8 @@ final class EchelonDriver: SerialBikeDriver, BikeDriver {
 
     enum Packet: Equatable {
         case level(UInt8)
+        /// Answer to A3: `F0 A3 <len> <max> <min> <sum>` (Echelon's own library reads byte 3 = max, 4 = min).
+        case range(min: Int, max: Int)
         case metrics(cadence: Int, distanceKm: Double)
         case locked, unlocked
     }
@@ -84,12 +102,17 @@ final class EchelonDriver: SerialBikeDriver, BikeDriver {
         [0xF0, 0xB1, 0x01, min(max(level, 1), 32)].withSum8
     }
 
+    /// A level already on the bike's own scale.
+    static func resistanceCommand(device: Int) -> [UInt8] { [0xF0, 0xB1, 0x01, UInt8(min(max(device, 0), 255))].withSum8 }
+
     static func parse(_ data: Data) -> Packet? {
         let b = [UInt8](data)
         if b == [0xF0, 0xA5, 0x01, 0x0E, 0xA4] { return .unlocked }
         guard b.count >= 2, b[0] == 0xF0 else { return nil }
         switch (b[1], b.count) {
         case (0xD2, 5): return .level(b[3])
+        case (0xA3, 6) where b[3] >= 1 && b[4] <= b[3] && b.prefix(5).reduce(0, { $0 &+ $1 }) == b[5]:
+            return .range(min: Int(max(b[4], 1)), max: Int(b[3]))
         case (0xD1, 13): return .metrics(cadence: Int(b[10]), distanceKm: Double(data.u16be(7)) / 100)
         case (0xE0, 8): return .locked
         default: return nil

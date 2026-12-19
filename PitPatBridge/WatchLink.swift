@@ -310,12 +310,27 @@ extension WatchLink: WCSessionDelegate {
     func sessionDidDeactivate(_ session: WCSession) { session.activate() }
 
     func session(_ session: WCSession, didReceiveApplicationContext context: [String: Any]) {
-        DispatchQueue.main.async { self.handleWatchState(context, canAct: true) }
+        DispatchQueue.main.async {
+            self.handleWatchState(context, canAct: true)
+            // Heart rate the watch couldn't send as a message (iPhone briefly unreachable); only if still fresh.
+            if let at = context["hrAt"] as? TimeInterval, Date().timeIntervalSince1970 - at < 10,
+               let value = context["hr"] as? Int { self.receivedHeartRate(value) }
+        }
     }
 
     /// Watch settings changed on the watch (see `WatchSettings`).
     func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any]) {
         DispatchQueue.main.async { WatchSettings.adopt(userInfo) }
+    }
+
+    private func receivedHeartRate(_ value: Int) {
+        guard value > 0 else { return }
+        lastReading = Date()
+        isReceiving = true
+        bpm = value
+        onHeartRateUpdate?(value)
+        // HR flowing means the watch app is up, even if its state report got lost.
+        if watchState == nil || watchState == .ended { watchState = .ready }
     }
 
     func session(_ session: WCSession, didReceiveMessage message: [String: Any]) {
@@ -324,14 +339,7 @@ extension WatchLink: WCSessionDelegate {
             if let delta = message["resistanceDelta"] as? Int {
                 self.onResistanceDelta?(delta)
             }
-            if let value = message["hr"] as? Int, value > 0 {
-                self.lastReading = Date()
-                self.isReceiving = true
-                self.bpm = value
-                self.onHeartRateUpdate?(value)
-                // HR flowing means the watch app is up, even if its state report got lost.
-                if self.watchState == nil || self.watchState == .ended { self.watchState = .ready }
-            }
+            if let value = message["hr"] as? Int { self.receivedHeartRate(value) }
             if let diag = message["diag"] as? String {
                 if diag != self.diagnostics { print("[Watch] \(diag)") }
                 self.diagnostics = diag

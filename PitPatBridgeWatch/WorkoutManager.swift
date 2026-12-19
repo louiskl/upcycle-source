@@ -396,8 +396,22 @@ final class WorkoutManager: NSObject, ObservableObject {
     // MARK: - Sending
 
     private func send(_ message: [String: Any]) {
-        guard WCSession.default.activationState == .activated, WCSession.default.isReachable else { return }
-        WCSession.default.sendMessage(message, replyHandler: nil, errorHandler: nil)
+        guard WCSession.default.activationState == .activated else { return }
+        // Heart rate must not get lost while the iPhone is briefly unreachable (it then came only ~1×/min, Albert
+        // 19.12.2026): fall back to the application context, latest value wins, delivered as soon as possible.
+        guard WCSession.default.isReachable else { return contextFallback(message) }
+        WCSession.default.sendMessage(message, replyHandler: nil) { [weak self] _ in
+            DispatchQueue.main.async { self?.contextFallback(message) }
+        }
+    }
+
+    /// The context is replaced as a whole: keep the last state report in it next to the heart rate.
+    private var lastContext: [String: Any] = [:]
+    private func contextFallback(_ message: [String: Any]) {
+        guard let hr = message["hr"] as? Int, WCSession.default.activationState == .activated else { return }
+        lastContext["hr"] = hr
+        lastContext["hrAt"] = Date().timeIntervalSince1970
+        try? WCSession.default.updateApplicationContext(lastContext)
     }
 
     /// warm-up → "ready", ride → "running"/"paused", ride over → "ended". By message (fast)
@@ -412,8 +426,9 @@ final class WorkoutManager: NSObject, ObservableObject {
         default: return
         }
         let payload: [String: Any] = ["state": name, "at": Date().timeIntervalSince1970]
+        lastContext.merge(payload) { $1 }
         if WCSession.default.activationState == .activated {
-            try? WCSession.default.updateApplicationContext(payload)
+            try? WCSession.default.updateApplicationContext(lastContext)
         }
         send(payload)
     }

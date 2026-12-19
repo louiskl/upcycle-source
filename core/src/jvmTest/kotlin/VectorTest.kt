@@ -169,6 +169,7 @@ private object Eval {
         "domyos.reassemble" -> Buffer().let { p -> a.strings("chunks").map { Domyos.reassemble(p, it.hexToBytes()) } }
         "echelon.parse" -> when (val p = Echelon.parse(a.hex("hex"))) {
             is Echelon.Packet.Level -> mapOf("type" to "level", "level" to p.level)
+            is Echelon.Packet.Range -> mapOf("type" to "range", "min" to p.min, "max" to p.max)
             is Echelon.Packet.Metrics -> mapOf("type" to "metrics", "cadence" to p.cadence, "distanceKm" to p.distanceKm)
             Echelon.Packet.Locked -> mapOf("type" to "locked")
             Echelon.Packet.Unlocked -> mapOf("type" to "unlocked")

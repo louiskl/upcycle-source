@@ -108,16 +108,19 @@ final class ToorxDriver: SerialBikeDriver, BikeDriver {
     static func isIConsolePlus(_ name: String) -> Bool { name.hasAnyPrefix(["I-CONSOLE+", "ICONSOLE+"]) }
 
     var capabilities: BikeCapabilities {
-        BikeCapabilities(measuresPower: !variant.treadmill, canSetResistance: !variant.treadmill, canSetTargetPower: false)
+        BikeCapabilities(measuresPower: !variant.treadmill, canSetResistance: !variant.treadmill,
+                         canSetTargetPower: useOriginalFlow && !variant.treadmill)
     }
     private let variant: Variant
     private var sentLevel: UInt8?
 
     /// iConsole+ consoles whose FTMS stayed silent (BikeManager) get the official app's own-protocol flow
-    /// (iC+Training): hello, then every command carries the IDs the console answered with. See `originalSetup`.
+    /// (iC+Training): hello, wait for the console's answer, then setup one at a time. See `originalSetup`.
     static var originalFlow: Set<UUID> = []
     private let useOriginalFlow: Bool
-    /// Client and meter ID from the console's answer to the hello (original flow only).
+    /// Command IDs once the console answered the hello (original flow only). The official app keeps its client and
+    /// meter ID at 0 for bikes and sends every byte after the command as value + 1 (`CYCommand payload:`), so `01 01`;
+    /// only the hello goes out raw.
     private var consoleIDs: [UInt8]?
     private var lastPollAt = Date.distantPast
 
@@ -137,7 +140,7 @@ final class ToorxDriver: SerialBikeDriver, BikeDriver {
     }
     private var blocked: Bool { isIConsoleWithFTMS && !useOriginalFlow }
     override var initSequence: [[UInt8]] {
-        if useOriginalFlow { return [Self.helloCommand([0x01, 0x01])] }
+        if useOriginalFlow { return [Self.helloCommand([0x00, 0x00])] }
         return blocked ? [] : variant.initSequence
     }
     override func poll() -> [UInt8]? {
@@ -156,11 +159,11 @@ final class ToorxDriver: SerialBikeDriver, BikeDriver {
     override func tick(targetLevel: UInt8) {
         guard !blocked else { return }
         if useOriginalFlow, consoleIDs == nil {
-            // No answer to the hello yet: alternate the IDs QZ uses (01 01) with the app's start value (00 00).
+            // No answer to the hello yet: alternate QZ's 01 01 with the app's raw 00 00.
             if Date().timeIntervalSince(lastAnswerAt) > 2, reinits < 6 {
                 reinits += 1
                 lastAnswerAt = Date()
-                send(Self.helloCommand(reinits % 2 == 1 ? [0x00, 0x00] : [0x01, 0x01]))
+                send(Self.helloCommand(reinits % 2 == 1 ? [0x01, 0x01] : [0x00, 0x00]))
                 if reinits == 6 { EventLog.add("iConsole+ Original-Ablauf: keine Antwort auf Hallo") }
             }
             return
@@ -176,6 +179,13 @@ final class ToorxDriver: SerialBikeDriver, BikeDriver {
     }
 
     /// The console's scale is 1...32, like the app's.
+    /// ERG on the console itself, original flow only (consoles that work today keep the app's own ERG).
+    override func setTargetPower(_ watts: Int) -> Bool {
+        guard useOriginalFlow, let ids = consoleIDs else { return false }
+        send(Self.originalWattCommand(watts, ids: ids))
+        return true
+    }
+
     override func setLevel(_ level: UInt8) {
         guard !blocked else { return }
         if useOriginalFlow {
@@ -202,11 +212,11 @@ final class ToorxDriver: SerialBikeDriver, BikeDriver {
     }
 
     override func received(_ data: Data) {
-        if useOriginalFlow, consoleIDs == nil, let ids = Self.helloAnswerIDs(data) {
-            consoleIDs = ids
+        if useOriginalFlow, consoleIDs == nil, let answer = Self.helloAnswerIDs(data) {
+            consoleIDs = Self.commandIDs
             reinits = 0
-            EventLog.add(String(format: "iConsole+ Original-Ablauf: Konsole meldet ID %02X %02X", ids[0], ids[1]))
-            Self.originalSetup(ids).forEach { send($0, retries: 2) }
+            EventLog.add(String(format: "iConsole+ Original-Ablauf: Konsole antwortet (%02X %02X)", answer[0], answer[1]))
+            Self.originalSetup(Self.commandIDs).forEach { send($0, retries: 2) }
             return
         }
         if let r = Self.parse(data, variant: variant) { events.reading(r) }
@@ -214,11 +224,14 @@ final class ToorxDriver: SerialBikeDriver, BikeDriver {
 
     // MARK: - Protocol (pure)
 
-    /// Hello (official app: "ConnectCheck"): `F0 A0 <client> <meter> <sum>`.
+    /// Client and meter ID 0 as the official app sends them in every command after the hello (value + 1).
+    static let commandIDs: [UInt8] = [0x01, 0x01]
+
+    /// Hello (official app: "ConnectCheck"): `F0 A0 <client> <meter> <sum>`, the only command with raw IDs.
     static func helloCommand(_ ids: [UInt8]) -> [UInt8] { ([0xF0, 0xA0] + ids).withSum8 }
 
     /// The console's answer to the hello: `F0 B0 <client> <meter> <sum>` (or `F0 B7 …` with one more byte).
-    /// The official app takes both IDs from here for every later command.
+    /// Logged; for bikes the official app keeps its IDs at 0 regardless.
     static func helloAnswerIDs(_ data: Data) -> [UInt8]? {
         guard data.count >= 5, data.byte(0) == 0xF0, data.byte(1) == 0xB0 || data.byte(1) == 0xB7 else { return nil }
         let n = data.byte(1) == 0xB0 ? 4 : 5
@@ -235,6 +248,13 @@ final class ToorxDriver: SerialBikeDriver, BikeDriver {
     /// `F0 A6 <client> <meter> <level+1> <sum>`, level 1...32.
     static func originalLevelCommand(_ level: Int, ids: [UInt8]) -> [UInt8] {
         ([0xF0, 0xA6] + ids + [UInt8(min(max(level, 1), 32) + 1)]).withSum8
+    }
+
+    /// Target watts, the console sets its level itself (official app "SetResistanceLevelFromWatt"):
+    /// `F0 A8 <client> <meter> <hi+1> <lo+1> <sum>` with watts × 10 split into base-100 digits.
+    static func originalWattCommand(_ watts: Int, ids: [UInt8]) -> [UInt8] {
+        let tenths = min(max(watts, 0), 999) * 10
+        return ([0xF0, 0xA8] + ids + [UInt8(tenths / 100 + 1), UInt8(tenths % 100 + 1)]).withSum8
     }
 
     static func pollCommand(_ v: Variant) -> [UInt8] { ([0xF0, 0xA2] + v.id).withSum8 }

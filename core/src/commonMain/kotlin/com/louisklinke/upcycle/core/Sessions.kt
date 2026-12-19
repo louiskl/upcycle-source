@@ -88,6 +88,7 @@ abstract class DriverSession(protected val name: String, protected val link: Ses
             "SoleDriver" -> SoleSession(name, link)
             "ToorxDriver" -> ToorxSession(name, link)
             "ToorxTreadmillDriver" -> ToorxSession(name, link, treadmill = true)
+            "ToorxOriginalDriver" -> ToorxSession(name, link, original = true)
             "SportsplusDriver" -> SportsplusSession(name, link)
             "SkandikaDriver" -> SkandikaSession(name, link)
             "UltrasportDriver" -> SimpleSession(name, link, GattSpec("FFF0", listOf("FFF6"), listOf("FFF6")), Ultrasport.initSequence,
@@ -187,10 +188,19 @@ private class EchelonSession(name: String, link: SessionLink) : DriverSession(na
     private var sentLevel: Int? = null
     override fun poll(): ByteArray { counter = if (counter == 255) 1 else counter + 1; return Echelon.pollCommand(counter) }
     override fun tick(targetLevel: Int) { if (sentLevel != targetLevel) setLevel(targetLevel) }
-    override fun setLevel(level: Int) { sentLevel = level; link.send(Echelon.resistanceCommand(level)) }
+    /** The bike's own range from its A3 answer; null = 1...32 as before (iOS `EchelonDriver`). */
+    private var range: Pair<Int, Int>? = null
+    override fun setLevel(level: Int) {
+        sentLevel = level
+        val r = range ?: return link.send(Echelon.resistanceCommand(level))
+        link.send(Echelon.resistanceCommandDevice(BikeLevels.device(level, r.first, r.second)))
+    }
     override fun received(data: ByteArray, from: String) {
         when (val p = Echelon.parse(data)) {
-            is Echelon.Packet.Level -> reportedLevel = p.level
+            is Echelon.Packet.Level -> reportedLevel = range?.let { BikeLevels.app(p.level, it.first, it.second) } ?: p.level
+            is Echelon.Packet.Range -> if ((p.min to p.max) != (1 to 32) && range == null) {
+                range = p.min to p.max; sentLevel = null; link.log("Echelon: Stufenbereich ${p.min}–${p.max}")
+            }
             is Echelon.Packet.Metrics -> link.reading(BikeReading(p.cadence, Echelon.watts(reportedLevel ?: sentLevel ?: 1, p.cadence),
                 BikeLevels.speed(p.cadence), reportedLevel))
             Echelon.Packet.Locked -> link.log("Echelon locked: unlock once with the Echelon app")
@@ -345,22 +355,60 @@ private class SoleSession(name: String, link: SessionLink) : DriverSession(name,
     }
 }
 
-private class ToorxSession(name: String, link: SessionLink, treadmill: Boolean = false) : DriverSession(name, link) {
+/** `original`: an iConsole+ whose FTMS stayed silent gets the official app's flow (iOS `ToorxDriver.originalFlow`). */
+private class ToorxSession(name: String, link: SessionLink, treadmill: Boolean = false, private val original: Boolean = false) : DriverSession(name, link) {
     /** `treadmill`: the rider said this iConsole+ is a treadmill (iOS `ToorxDriver.treadmillKey`). */
     private val variant = if (treadmill && Toorx.isIConsolePlus(name)) Toorx.iConsoleTreadmill else Toorx.variant(name) ?: Toorx.variant("TC123")!!
     // + FTMS bike data: an iConsole+ took commands on FFF2 but never answered on FFF1 (cardiostrong BX70i, 11.12.2026).
     override val gatt = GattSpec(null, listOf(ISSC_WRITE, "FFF2"),
         listOf(ISSC_NOTIFY, "FFF1", "49535343-4C8A-39B3-2F49-511CFF073B7E", FtmsUuid.INDOOR_BIKE_DATA))
-    override val capabilities = BikeCapabilities(!variant.treadmill, !variant.treadmill)
+    override val capabilities = BikeCapabilities(!variant.treadmill, !variant.treadmill, original && !variant.treadmill)
     override val equipment get() = if (variant.treadmill) Equipment.treadmill else Equipment.bike
     override val pollInterval = 0.2
-    override val initSequence get() = variant.initSequence
+    override val initSequence get() = if (original) listOf(Toorx.helloCommand(bytesOf(0x00, 0x00))) else variant.initSequence
     private var sentLevel: Int? = null
-    override fun poll() = Toorx.pollCommand(variant)
-    override fun tick(targetLevel: Int) { if (!variant.treadmill && sentLevel != targetLevel) setLevel(targetLevel) }
-    override fun setLevel(level: Int) { sentLevel = level; link.send(Toorx.resistanceCommand(level, variant)) }
+    private var ids: ByteArray? = null
+    private var lastPoll = Double.NEGATIVE_INFINITY
+    private var helloAt = 0.0
+    private var hellos = 0
+    override fun poll(): ByteArray? {
+        if (!original) return Toorx.pollCommand(variant)
+        val i = ids ?: return null
+        if (link.now() - lastPoll < 0.5) return null   // the official app asks every 0.5 s
+        lastPoll = link.now()
+        return (bytesOf(0xF0, 0xA2) + i).withSum8()
+    }
+    override fun tick(targetLevel: Int) {
+        if (original && ids == null) {
+            // No answer yet: alternate QZ's 01 01 and the app's raw 00 00, then give up.
+            if (helloAt == 0.0) helloAt = link.now()
+            if (link.now() - helloAt > 2 && hellos < 6) {
+                hellos++; helloAt = link.now()
+                link.send(Toorx.helloCommand(if (hellos % 2 == 1) bytesOf(0x01, 0x01) else bytesOf(0x00, 0x00)))
+                if (hellos == 6) link.log("iConsole+ Original-Ablauf: keine Antwort auf Hallo")
+            }
+            return
+        }
+        if (!variant.treadmill && sentLevel != targetLevel) setLevel(targetLevel)
+    }
+    /** ERG on the console itself, original flow only. */
+    override fun setTargetPower(watts: Int): Boolean {
+        val i = ids ?: return false
+        if (!original) return false
+        link.send(Toorx.originalWattCommand(watts, i)); return true
+    }
+    override fun setLevel(level: Int) {
+        if (original) { val i = ids ?: return; sentLevel = level; return link.send(Toorx.originalLevelCommand(level, i)) }
+        sentLevel = level; link.send(Toorx.resistanceCommand(level, variant))
+    }
     private var lastFtms: IndoorBikeData? = null
     override fun received(data: ByteArray, from: String) {
+        if (original && ids == null) Toorx.helloAnswerIds(data)?.let { answer ->
+            ids = Toorx.commandIds
+            link.log("iConsole+ Original-Ablauf: Konsole antwortet (${answer.toHex()})")
+            Toorx.originalSetup(Toorx.commandIds).forEach { link.send(it, retries = 2) }
+            return
+        }
         if (from != FtmsUuid.INDOOR_BIKE_DATA) return Toorx.parse(data, variant)?.let(link::reading) ?: Unit
         val d = FtmsParser.indoorBikeData(data)?.heldFrom(lastFtms) ?: return
         lastFtms = d

@@ -242,6 +242,7 @@ private enum VectorEval {
         case "echelon.parse":
             switch EchelonDriver.parse(a.data("hex")) {
             case .level(let l): return ["type": "level", "level": Int(l)]
+            case .range(let lo, let hi): return ["type": "range", "min": lo, "max": hi]
             case .metrics(let c, let km): return ["type": "metrics", "cadence": c, "distanceKm": km]
             case .locked: return ["type": "locked"]
             case .unlocked: return ["type": "unlocked"]

@@ -317,3 +317,30 @@ struct SecondBatchRegistryTests {
         #expect(ToorxDriver.variant(name: "iConsole+0198")?.initSequence.first == [0xF0, 0xA0, 0x01, 0x01, 0x92])
     }
 }
+
+/// Echelon level range from the A3 answer (official Echelon library: byte 3 = max, byte 4 = min).
+@Suite struct EchelonRangeTests {
+    @Test func parsesTheRangeAnswer() {
+        // F0 A3 02 20 01 → sum 0xB6: range 1...32 (what the known bikes report).
+        #expect(EchelonDriver.parse(Data([0xF0, 0xA3, 0x02, 0x20, 0x01, 0xB6])) == .range(min: 1, max: 32))
+        #expect(EchelonDriver.parse(Data([0xF0, 0xA3, 0x02, 0x64, 0x01, 0xFA])) == .range(min: 1, max: 100))
+        #expect(EchelonDriver.parse(Data([0xF0, 0xA3, 0x02, 0x64, 0x01, 0x00])) == nil)   // bad sum
+        // Unchanged: the 1...32 command, and a device-scale command for other ranges.
+        #expect(EchelonDriver.resistanceCommand(UInt8(12)) == [0xF0, 0xB1, 0x01, 0x0C, 0xAE])
+        #expect(EchelonDriver.resistanceCommand(device: 50) == [0xF0, 0xB1, 0x01, 0x32, 0xD4])
+    }
+}
+
+/// iConsole+ console ERG (official app "SetResistanceLevelFromWatt"): watts × 10 as base-100 digits, each + 1.
+@Suite struct IConsoleWattCommandTests {
+    @Test func wattCommand() {
+        #expect(ToorxDriver.commandIDs == [0x01, 0x01])
+        // 150 W → 1500 → 15|00 → 10 01; sum F0+A8+01+01+10+01 = 0x1AB.
+        #expect(ToorxDriver.originalWattCommand(150, ids: ToorxDriver.commandIDs) == [0xF0, 0xA8, 0x01, 0x01, 0x10, 0x01, 0xAB])
+        // 87 W → 870 → 08|70 → 09 47.
+        #expect(ToorxDriver.originalWattCommand(87, ids: ToorxDriver.commandIDs) == [0xF0, 0xA8, 0x01, 0x01, 0x09, 0x47, 0xEA])
+        // The setup the official app sends after the answer, with IDs 0 → 01 01 (same bytes QZ uses).
+        #expect(ToorxDriver.originalSetup(ToorxDriver.commandIDs)
+                == [[0xF0, 0xA1, 0x01, 0x01, 0x93], [0xF0, 0xA3, 0x01, 0x01, 0x01, 0x96], [0xF0, 0xA5, 0x01, 0x01, 0x02, 0x99]])
+    }
+}

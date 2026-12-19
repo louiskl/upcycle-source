@@ -87,6 +87,8 @@ object Domyos {
 object Echelon {
     sealed class Packet {
         data class Level(val level: Int) : Packet()
+        /** Answer to A3 `F0 A3 <len> <max> <min> <sum>` (Echelon's own library: byte 3 max, byte 4 min). */
+        data class Range(val min: Int, val max: Int) : Packet()
         data class Metrics(val cadence: Int, val distanceKm: Double) : Packet()
         data object Locked : Packet()
         data object Unlocked : Packet()
@@ -97,12 +99,16 @@ object Echelon {
 
     fun pollCommand(counter: Int): ByteArray = bytesOf(0xF0, 0xA0, 0x01, max(counter, 1)).withSum8()
     fun resistanceCommand(level: Int): ByteArray = bytesOf(0xF0, 0xB1, 0x01, level.coerceIn(1, 32)).withSum8()
+    /** A level already on the bike's own scale. */
+    fun resistanceCommandDevice(device: Int): ByteArray = bytesOf(0xF0, 0xB1, 0x01, device.coerceIn(0, 255)).withSum8()
 
     fun parse(d: ByteArray): Packet? {
         if (d.contentEquals(bytesOf(0xF0, 0xA5, 0x01, 0x0E, 0xA4))) return Packet.Unlocked
         if (d.size < 2 || d.u(0) != 0xF0) return null
         return when {
             d.u(1) == 0xD2 && d.size == 5 -> Packet.Level(d.u(3))
+            d.u(1) == 0xA3 && d.size == 6 && d.u(3) >= 1 && d.u(4) <= d.u(3) && (0 until 5).sumOf { d.u(it) } and 0xFF == d.u(5) ->
+                Packet.Range(max(d.u(4), 1), d.u(3))
             d.u(1) == 0xD1 && d.size == 13 -> Packet.Metrics(d.u(10), d.u16be(7) / 100.0)
             d.u(1) == 0xE0 && d.size == 8 -> Packet.Locked
             else -> null
@@ -613,6 +619,28 @@ object Toorx {
     }
 
     fun pollCommand(v: Variant): ByteArray = (bytesOf(0xF0, 0xA2) + v.id).withSum8()
+
+    // Official iConsole+ app flow (iOS `ToorxDriver` original flow): hello, then the console's own IDs on every command.
+    /** Hello: `F0 A0 <client> <meter> <sum>`. */
+    fun helloCommand(ids: ByteArray): ByteArray = (bytesOf(0xF0, 0xA0) + ids).withSum8()
+    /** The console's answer `F0 B0 <client> <meter> <sum>` (or `F0 B7 …` with one more byte) → its IDs. */
+    fun helloAnswerIds(d: ByteArray): ByteArray? {
+        if (d.size < 5 || d.u(0) != 0xF0 || (d.u(1) != 0xB0 && d.u(1) != 0xB7)) return null
+        val n = if (d.u(1) == 0xB0) 4 else 5
+        if (d.size <= n || (0 until n).sumOf { d.u(it) } and 0xFF != d.u(n)) return null
+        return bytesOf(d.u(2), d.u(3))
+    }
+    /** Max level, mode, start – one at a time, no level. */
+    fun originalSetup(ids: ByteArray): List<ByteArray> = listOf((bytesOf(0xF0, 0xA1) + ids).withSum8(),
+        (bytesOf(0xF0, 0xA3) + ids + bytesOf(0x01)).withSum8(), (bytesOf(0xF0, 0xA5) + ids + bytesOf(0x02)).withSum8())
+    fun originalLevelCommand(level: Int, ids: ByteArray): ByteArray = (bytesOf(0xF0, 0xA6) + ids + bytesOf(level.coerceIn(1, 32) + 1)).withSum8()
+    /** The official app keeps client/meter ID 0 for bikes and sends every byte after the command as value + 1. */
+    val commandIds: ByteArray get() = bytesOf(0x01, 0x01)
+    /** Target watts, the console sets its level itself: watts × 10 as base-100 digits, each + 1. */
+    fun originalWattCommand(watts: Int, ids: ByteArray): ByteArray {
+        val tenths = watts.coerceIn(0, 999) * 10
+        return (bytesOf(0xF0, 0xA8) + ids + bytesOf(tenths / 100 + 1, tenths % 100 + 1)).withSum8()
+    }
 
     /** `F0 A6 <id1> 01 <level+1> <sum>`, level 1...32. */
     fun resistanceCommand(level: Int, v: Variant): ByteArray = bytesOf(0xF0, 0xA6, v.resistanceID, 0x01, level.coerceIn(1, 32) + 1).withSum8()

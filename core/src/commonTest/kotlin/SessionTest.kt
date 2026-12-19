@@ -61,6 +61,31 @@ class SessionTest {
         assertEquals("0420", link.sent.last())             // third time: writes the level without an answer
     }
 
+    @Test fun iConsoleOriginalFlowUsesTheConsoleIds() {
+        // iConsole+ whose FTMS stayed silent: hello, IDs from the answer, setup without level, 0.5 s polling.
+        val link = FakeLink()
+        val s = DriverSession.create("ToorxOriginalDriver", "iConsole+0169", link)
+        assertEquals(listOf("f0a0000090"), s.initSequence.map { it.toHex() })   // hello with raw IDs 0
+        assertEquals(null, s.poll())                                  // nothing before the console answered
+        s.received("f0b023d396".hexToBytes(), "FFF1")                 // whatever the answer says: IDs 0 → 01 01
+        assertEquals(listOf("f0a1010193", "f0a301010196", "f0a501010299"), link.sent)
+        link.t = 1.0; assertEquals("f0a2010194", s.poll()?.toHex())
+        link.t = 1.2; assertEquals(null, s.poll())                    // not again within 0.5 s
+        s.setLevel(5); assertEquals("f0a60101069e", link.sent.last())
+        assertEquals(true, s.setTargetPower(150)); assertEquals("f0a8010110" + "01ab", link.sent.last())
+        // The usual path keeps its fixed sequence.
+        assertEquals("f0a0010192", DriverSession.create("ToorxDriver", "iConsole+0198", FakeLink()).initSequence.first().toHex())
+    }
+
+    @Test fun echelonUsesTheReportedRangeOnlyWhenItIsNot1To32() {
+        val link = FakeLink()
+        val s = DriverSession.create("EchelonDriver", "ECH-SPORT-1", link)
+        s.received("f0a3022001b6".hexToBytes(), "0BF669F4-45F2-11E7-9598-0800200C9A66")   // 1...32: nothing changes
+        s.setLevel(12); assertEquals(Echelon.resistanceCommand(12).toHex(), link.sent.last())
+        s.received("f0a3026401fa".hexToBytes(), "0BF669F4-45F2-11E7-9598-0800200C9A66")   // 1...100
+        s.setLevel(32); assertEquals(Echelon.resistanceCommandDevice(100).toHex(), link.sent.last())
+    }
+
     @Test fun iConsoleAlsoReadsFtmsBikeData() {
         // cardiostrong BX70i "iConsole+0169" (11.12.2026): commands on FFF2 work, FFF1 stays silent.
         val link = FakeLink()

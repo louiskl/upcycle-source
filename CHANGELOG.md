@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.5-beta-source.38 — 2026-12-20
+
+Source for TestFlight build 38 (1.0.5).
+
+- iConsole+ own-protocol flow corrected: like the console maker's app, every command after the hello carries client and
+  meter ID 0 sent as value + 1 (`01 01`); only the hello goes out raw. Target watts on the console itself (A8: watts × 10
+  as base-100 digits, each + 1), in that flow only.
+- Apple Watch heart rate falls back to the application context while the iPhone is briefly unreachable, instead of being lost.
+- Echelon: the bike's level range is read from its A3 answer; levels are mapped only when it is not 1…32.
+
 ## 1.0.5-beta-source.37 — 2026-12-19
 
 Source for TestFlight build 37 (1.0.5).
