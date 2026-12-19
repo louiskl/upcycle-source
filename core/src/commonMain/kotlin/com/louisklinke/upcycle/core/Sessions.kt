@@ -650,6 +650,9 @@ private class FtmsSession(name: String, link: SessionLink) : DriverSession(name,
     private var lastSentLevel: Int? = null
     private var lastResistanceWrite = Double.NEGATIVE_INFINITY
     private var controlBackoffUntil = Double.NEGATIVE_INFINITY
+    // Some consoles never answer "request control" but take commands (iOS FTMSDriver, Michael TC174, 17.12.2026).
+    private var unansweredControl = 0
+    private var controlAnswered = false
     /** Grade mapping for bikes that only do simulation (same meaning as the bridge); treadmills: level → incline. */
     var settings = RideSettings()
     private var kind: Equipment? = null
@@ -669,6 +672,7 @@ private class FtmsSession(name: String, link: SessionLink) : DriverSession(name,
     }
 
     private fun requestControl() {
+        if (!controlAnswered) unansweredControl++
         write(FtmsCommand.requestControl)
         controlBackoffUntil = link.now() + 3   // time to answer before the next tick asks again
     }
@@ -677,7 +681,10 @@ private class FtmsSession(name: String, link: SessionLink) : DriverSession(name,
 
     override fun tick(targetLevel: Int) {
         if (readOnly) return
-        if (!hasControl && writeCharacteristic != null && link.now() >= controlBackoffUntil) requestControl()
+        if (!hasControl && writeCharacteristic != null && link.now() >= controlBackoffUntil) {
+            if (unansweredControl >= 2 && !controlAnswered) { link.log("FTMS: keine Antwort auf Steuerung, sende trotzdem"); gotControl() }
+            else requestControl()
+        }
         // A bike that only sends data once started: start it after 5 s of silence, unless it takes speed targets (treadmill).
         if (pendingStart && kind == null && link.now() - controlAt > 5 && !features.speedTarget) {
             pendingStart = false; write(FtmsCommand.startOrResume)
@@ -765,7 +772,12 @@ private class FtmsSession(name: String, link: SessionLink) : DriverSession(name,
                     d.resistance?.let { range.appLevel(it / 10.0 / quirks.levelScale, MAX_RESISTANCE) },
                     d.distanceMeters?.let { it / 1000.0 }, Equipment.elliptical, d.inclinePercent))
             }
-            FtmsUuid.FEATURE -> features = FtmsParser.features(data) ?: features
+            FtmsUuid.FEATURE -> {
+                features = FtmsParser.features(data) ?: features
+                // "Report a problem" shows what the bike says it can (iOS FTMSDriver, Michael TC174).
+                fun yn(b: Boolean) = if (b) "ja" else "nein"
+                link.log("FTMS kann: Widerstand ${yn(features.resistanceTarget)}, Watt-Ziel ${yn(features.powerTarget)}, Steigung ${yn(features.simulation)}, misst Watt ${yn(features.powerMeasurement)}")
+            }
             FtmsUuid.RESISTANCE_RANGE -> if (quirks.deviceRange == null) range = FtmsParser.resistanceRange(data) ?: range
             FtmsUuid.SPEED_RANGE -> speedRange = FtmsParser.range(data, false, 0.01) ?: speedRange
             FtmsUuid.INCLINE_RANGE -> inclineRange = FtmsParser.range(data, true, 0.1) ?: inclineRange
@@ -784,26 +796,35 @@ private class FtmsSession(name: String, link: SessionLink) : DriverSession(name,
         if (first && pendingStart) { pendingStart = false; if (k != Equipment.treadmill) write(FtmsCommand.startOrResume) }
     }
 
+    private var loggedDenied = false
+
     private fun handle(r: ControlPointResponse) {
+        controlAnswered = true
         when {
             r.opcode == 0x00 && r.result == ControlPointResponse.SUCCESS -> {
                 if (hasControl) return   // duplicate answer
-                hasControl = true
-                controlAt = link.now()
-                if (quirks.stopBeforeStart) write(FtmsCommand.stop)
-                // A treadmill's belt starts only when the rider asks for it (safety): no automatic start, and none
-                // before the first data packet says what the machine is.
-                if (kind == null) pendingStart = true else if (kind != Equipment.treadmill) write(FtmsCommand.startOrResume)
-                // Renpho only wakes up after a simulation command (2.43 %).
-                if (quirks.wakeWithSimulation) write(FtmsCommand.simulation(2.43))
-                lastSentLevel = null
+                link.log("FTMS: Steuerung erlaubt")
+                gotControl()
             }
             r.result == ControlPointResponse.CONTROL_NOT_PERMITTED -> {
+                if (!loggedDenied) { loggedDenied = true; link.log("FTMS: Steuerung abgelehnt (op ${r.opcode.toString(16).padStart(2, '0')})") }
                 hasControl = false
                 controlBackoffUntil = link.now() + quirks.controlRetryDelay
             }
             r.result == ControlPointResponse.SUCCESS -> {}
             else -> link.log("FTMS op ${r.opcode} → ${r.result}")
         }
+    }
+
+    private fun gotControl() {
+        hasControl = true
+        controlAt = link.now()
+        if (quirks.stopBeforeStart) write(FtmsCommand.stop)
+        // A treadmill's belt starts only when the rider asks for it (safety): no automatic start, and none
+        // before the first data packet says what the machine is.
+        if (kind == null) pendingStart = true else if (kind != Equipment.treadmill) write(FtmsCommand.startOrResume)
+        // Renpho only wakes up after a simulation command (2.43 %).
+        if (quirks.wakeWithSimulation) write(FtmsCommand.simulation(2.43))
+        lastSentLevel = null
     }
 }

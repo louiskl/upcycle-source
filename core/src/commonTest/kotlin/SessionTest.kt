@@ -49,6 +49,18 @@ class SessionTest {
         assertTrue(f.capabilities.canSetResistance)
     }
 
+    @Test fun ftmsWritesAfterTwoUnansweredControlRequests() {
+        // Finnlo TC174 (Michael, 17.12.2026): never answers "request control", takes resistance anyway.
+        val link = FakeLink()
+        val f = DriverSession.create("FTMSDriver", "Generic", link).also { it.writeCharacteristic = "2AD9" }
+        f.received(bytesOf(0, 0, 0, 0, 0x04, 0, 0, 0), FtmsUuid.FEATURE)
+        f.start()
+        link.t = 3.0; f.tick(32)
+        assertEquals(listOf("00", "00"), link.sent)        // asked twice, no answer, nothing else yet
+        link.t = 6.0; f.tick(32)
+        assertEquals("0420", link.sent.last())             // third time: writes the level without an answer
+    }
+
     @Test fun iConsoleAlsoReadsFtmsBikeData() {
         // cardiostrong BX70i "iConsole+0169" (11.12.2026): commands on FFF2 work, FFF1 stays silent.
         val link = FakeLink()

@@ -293,3 +293,27 @@ struct SecondBatchRegistryTests {
         }
     }
 }
+
+/// iConsole+ original flow (official iC+Training app): hello, IDs from the console's answer, then setup and level with them.
+@Suite struct IConsoleOriginalFlowTests {
+    @Test func helloAndAnswer() {
+        #expect(ToorxDriver.helloCommand([0x01, 0x01]) == [0xF0, 0xA0, 0x01, 0x01, 0x92])
+        #expect(ToorxDriver.helloCommand([0x00, 0x00]) == [0xF0, 0xA0, 0x00, 0x00, 0x90])
+        // B0 answer with the console's own IDs (here 23 D3): sum F0+B0+23+D3 = 0x296 → 96.
+        #expect(ToorxDriver.helloAnswerIDs(Data([0xF0, 0xB0, 0x23, 0xD3, 0x96])) == [0x23, 0xD3])
+        #expect(ToorxDriver.helloAnswerIDs(Data([0xF0, 0xB0, 0x23, 0xD3, 0x00])) == nil)          // bad sum
+        #expect(ToorxDriver.helloAnswerIDs(Data([0xF0, 0xB2, 0x01, 0x01, 0xA4])) == nil)          // a value answer
+        // B7: one more byte before the sum.
+        #expect(ToorxDriver.helloAnswerIDs(Data([0xF0, 0xB7, 0x01, 0x02, 0x05, 0xAF])) == [0x01, 0x02])
+    }
+
+    @Test func setupAndLevelCarryTheConsoleIDs() {
+        #expect(ToorxDriver.originalSetup([0x23, 0xD3]) == [
+            [0xF0, 0xA1, 0x23, 0xD3, 0x87], [0xF0, 0xA3, 0x23, 0xD3, 0x01, 0x8A], [0xF0, 0xA5, 0x23, 0xD3, 0x02, 0x8D]])
+        // No level in the setup burst; level 5 → byte 06, clamped to 1...32.
+        #expect(ToorxDriver.originalLevelCommand(5, ids: [0x23, 0xD3]) == [0xF0, 0xA6, 0x23, 0xD3, 0x06, 0x92])
+        #expect(ToorxDriver.originalLevelCommand(40, ids: [0x01, 0x01]).dropLast().last == 33)
+        // The usual iConsole path (consoles that never advertised FTMS) is unchanged.
+        #expect(ToorxDriver.variant(name: "iConsole+0198")?.initSequence.first == [0xF0, 0xA0, 0x01, 0x01, 0x92])
+    }
+}

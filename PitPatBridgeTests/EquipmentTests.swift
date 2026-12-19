@@ -57,6 +57,18 @@ struct EquipmentTests {
         #expect(!FTMSDriver.takes(.bike, after: .rower))
     }
 
+    @Test func levelCommandWhenFeaturesNeverArrive() {
+        // Finnlo "TC174" (Michael, 19.12.2026): 1826 offers 2ACE, 2AD9, 2AD6, 2ACC, 2AD2; the 2ACC read never answers.
+        #expect(FTMSDriver.usesLevelCommand(features: FTMSFeatures(), featuresRead: false, hasRangeChar: true, forced: false))
+        // Features read: they decide, as before (Schwinn IC3.5, Dennis: "Widerstand ja").
+        #expect(FTMSDriver.usesLevelCommand(features: FTMSFeatures(resistanceTarget: true), featuresRead: true, hasRangeChar: true, forced: false))
+        #expect(!FTMSDriver.usesLevelCommand(features: FTMSFeatures(simulation: true), featuresRead: true, hasRangeChar: true, forced: false))
+        #expect(!FTMSDriver.usesLevelCommand(features: FTMSFeatures(), featuresRead: true, hasRangeChar: true, forced: false))
+        // No 2AD6 and no features: nothing is sent, as before.
+        #expect(!FTMSDriver.usesLevelCommand(features: FTMSFeatures(), featuresRead: false, hasRangeChar: false, forced: false))
+        #expect(FTMSDriver.usesLevelCommand(features: FTMSFeatures(), featuresRead: true, hasRangeChar: false, forced: true))
+    }
+
     @Test func oldRidesAreBikeRides() throws {
         var ride = Ride(date: Date(), name: "x", distanceKm: 1, samples: [])
         #expect(ride.kind == .bike)

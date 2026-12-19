@@ -251,8 +251,16 @@ final class BikeManager: NSObject, ObservableObject {
         guard !switchedDriver, let peripheral, let readyAt,
               iConsoleWithFTMS || (Date().timeIntervalSince(readyAt) > 8 && packetsReceived == packetsAtReady) else { return }
         if driver is FTMSDriver, ToorxDriver.isIConsolePlus(peripheral.name ?? "") {
+            // The official iConsole+ app never uses FTMS: it talks its own protocol with the IDs the console gives
+            // (docs/protocols/KINOMAP-AUDIT.md). Only here, where FTMS gave nothing, so a working console never changes.
             switchedDriver = true
-            EventLog.add("Keine Daten von FTMS: Konsole hängt? Kurz vom Strom trennen")
+            self.readyAt = nil
+            EventLog.add("Keine Daten von FTMS: iConsole+ Original-Ablauf")
+            ToorxDriver.originalFlow.insert(peripheral.identifier)
+            driver = ToorxDriver(peripheral: peripheral, events: makeEvents())
+            driverName = ToorxDriver.displayName
+            isBetaDriver = true
+            driver?.start()
             return
         }
         guard driver is ToorxDriver, peripheral.services?.contains(where: { $0.uuid == FTMSDriver.service }) == true

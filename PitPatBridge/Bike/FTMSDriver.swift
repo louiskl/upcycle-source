@@ -36,6 +36,11 @@ final class FTMSDriver: NSObject, BikeDriver {
     private let quirks: FTMSQuirks
     private var controlPointChar: CBCharacteristic?
     private var features = FTMSFeatures()
+    /// Feature (0x2ACC) answered; the bike offers 0x2AD6 (spec: only with resistance target).
+    private var featuresRead = false
+    private var hasRangeChar = false
+    private var loggedSends = 0
+    private var loggedResponses = Set<String>()
     /// The bike's resistance range in its own units; default until 0x2AD6 is read.
     private var range: FTMSResistanceRange
     private var hasControl = false
@@ -129,11 +134,17 @@ final class FTMSDriver: NSObject, BikeDriver {
             // A treadmill has no resistance: a program's level becomes a hill (same grade mapping as the bridge).
             guard inclineTarget else { return }
             _ = setIncline((Double(level) - Double(UserDefaults.standard.flatResistance)) / UserDefaults.standard.gradeSlope)
-        } else if features.resistanceTarget || quirks.forceResistanceLevel {
+        } else if levelCommand {
             let device = range.deviceValue(forAppLevel: level, appMax: BikeManager.maxResistance)
-            write(quirks.twoByteResistance
-                  ? FTMSCommand.setResistance16(device)
-                  : FTMSCommand.setResistance(device * (quirks.sendLevelTimes10 ? 10 : quirks.levelScale)))
+            let bytes = quirks.twoByteResistance
+                ? FTMSCommand.setResistance16(device)
+                : FTMSCommand.setResistance(device * (quirks.sendLevelTimes10 ? 10 : quirks.levelScale))
+            write(bytes)
+            // Report shows what was sent (Dennis, Schwinn IC3.5: "locker" program went to the bike's maximum).
+            if loggedSends < 6 {
+                loggedSends += 1
+                EventLog.add("FTMS Widerstand senden: Stufe \(level) → \(bytes.map { String(format: "%02x", $0) }.joined(separator: " "))")
+            }
             lastResistanceWrite = Date()
         } else if features.simulation {
             // Same meaning as our bridge: level above the flat-ground level = uphill.
@@ -143,6 +154,17 @@ final class FTMSDriver: NSObject, BikeDriver {
             return
         }
         lastSentLevel = level
+    }
+
+    private var levelCommand: Bool {
+        Self.usesLevelCommand(features: features, featuresRead: featuresRead, hasRangeChar: hasRangeChar,
+                              forced: quirks.forceResistanceLevel)
+    }
+
+    /// Finnlo "TC174" (Michael, 19.12.2026): its Feature read never answers, so the app never sent resistance.
+    /// A bike offering 0x2AD6 supports resistance target (FTMS spec), so use op 04 until the features say otherwise.
+    static func usesLevelCommand(features: FTMSFeatures, featuresRead: Bool, hasRangeChar: Bool, forced: Bool) -> Bool {
+        features.resistanceTarget || forced || (!featuresRead && hasRangeChar)
     }
 
     func setTargetPower(_ watts: Int) -> Bool {
@@ -192,6 +214,8 @@ final class FTMSDriver: NSObject, BikeDriver {
     func peripheral(_ peripheral: CBPeripheral, didDiscoverCharacteristicsFor service: CBService, error: Error?) {
         let uuids = Set((service.characteristics ?? []).map(\.uuid))
         bikeOnly = uuids.contains(Self.indoorBikeData) && uuids.intersection(Self.machineData).count == 1
+        hasRangeChar = uuids.contains(Self.resistanceRange)
+        updateCapabilities()
         for c in service.characteristics ?? [] {
             switch c.uuid {
             case Self.feature, Self.resistanceRange, Self.speedRange, Self.inclineRange:
@@ -219,6 +243,9 @@ final class FTMSDriver: NSObject, BikeDriver {
     }
 
     func peripheral(_ peripheral: CBPeripheral, didUpdateValueFor characteristic: CBCharacteristic, error: Error?) {
+        if let error, [Self.feature, Self.resistanceRange].contains(characteristic.uuid) {
+            EventLog.add("FTMS \(characteristic.uuid.uuidString) nicht lesbar: \(error.localizedDescription)")
+        }
         guard let data = characteristic.value else { return }
         switch characteristic.uuid {
         case Self.indoorBikeData:
@@ -276,12 +303,15 @@ final class FTMSDriver: NSObject, BikeDriver {
             updateCapabilities()
         case Self.feature:
             features = FTMSParser.features(data) ?? features
+            featuresRead = true
             // "Report a problem" shows what the bike says it can (Michael, TC174: resistance never changed).
             EventLog.add("FTMS kann: Widerstand \(features.resistanceTarget ? "ja" : "nein"), Watt-Ziel \(features.powerTarget ? "ja" : "nein"), Steigung \(features.simulation ? "ja" : "nein"), misst Watt \(features.powerMeasurement ? "ja" : "nein")")
             if let f = FtmsParser.shared.features(data: data.kotlin) { speedTarget = f.speedTarget; inclineTarget = f.inclineTarget }
             updateCapabilities()
         case Self.resistanceRange:
             if quirks.deviceRange == nil { range = FTMSParser.resistanceRange(data) ?? range }
+            // Report shows the bike's own scale (Dennis, Schwinn IC3.5: a "locker" program went to level 32).
+            EventLog.add("FTMS Widerstand: \(data.map { String(format: "%02x", $0) }.joined(separator: " ")) → \(range.min)–\(range.max)")
         case Self.controlPoint:
             guard let response = FTMSParser.controlPointResponse(data) else { return }
             handle(response)
@@ -294,7 +324,7 @@ final class FTMSDriver: NSObject, BikeDriver {
         let writable = !quirks.readOnly && !riderReadOnly
         capabilities = BikeCapabilities(
             measuresPower: features.powerMeasurement,
-            canSetResistance: writable && (features.resistanceTarget || features.simulation || quirks.forceResistanceLevel),
+            canSetResistance: writable && (levelCommand || features.simulation),
             canSetTargetPower: writable && (features.powerTarget || quirks.forcePowerTarget),
             canSetSpeed: writable && speedTarget, canSetIncline: writable && inclineTarget,
             speedRange: speedRange, inclineRange: inclineRange)
@@ -338,6 +368,9 @@ final class FTMSDriver: NSObject, BikeDriver {
             break
         default:
             events.log("FTMS op \(String(format: "%02x", r.opcode)) → \(r.result)")
+            // Rejected commands go into the report once each (Dennis IC3.5, Michael TC174).
+            let line = "FTMS op \(String(format: "%02x", r.opcode)) abgelehnt: \(r.result)"
+            if loggedResponses.insert(line).inserted { EventLog.add(line) }
         }
     }
 

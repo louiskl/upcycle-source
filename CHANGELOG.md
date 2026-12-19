@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.5-beta-source.37 — 2026-12-19
+
+Source for TestFlight build 37 (1.0.5).
+
+- iConsole+ consoles whose FTMS stays silent are driven with their own protocol the way the console maker's app does it:
+  hello, then every command carries the client and meter ID the console answered with; setup one command at a time
+  without a resistance level; values every 0.5 s.
+- History: "this week", "total", the totals line and "Ø level" are translated in every language.
+- FTMS: the resistance range characteristic is logged in the report.
+
 ## 1.0.5-beta-source.36 — 2026-12-18
 
 Source for TestFlight build 36 (1.0.5).

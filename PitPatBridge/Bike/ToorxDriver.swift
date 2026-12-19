@@ -113,21 +113,40 @@ final class ToorxDriver: SerialBikeDriver, BikeDriver {
     private let variant: Variant
     private var sentLevel: UInt8?
 
+    /// iConsole+ consoles whose FTMS stayed silent (BikeManager) get the official app's own-protocol flow
+    /// (iC+Training): hello, then every command carries the IDs the console answered with. See `originalSetup`.
+    static var originalFlow: Set<UUID> = []
+    private let useOriginalFlow: Bool
+    /// Client and meter ID from the console's answer to the hello (original flow only).
+    private var consoleIDs: [UInt8]?
+    private var lastPollAt = Date.distantPast
+
     required init(peripheral: CBPeripheral, events: BikeDriverEvents) {
         let name = peripheral.name ?? ""
         variant = Self.isIConsolePlus(name) && UserDefaults.standard.bool(forKey: Self.treadmillKey(peripheral.identifier))
             ? Self.iConsoleTreadmill
             : Self.variant(name: name) ?? Self.variant(name: "TC123")!
+        useOriginalFlow = Self.originalFlow.contains(peripheral.identifier) && !variant.treadmill
         super.init(peripheral: peripheral, events: events)
     }
 
-    /// iConsole+ with FTMS never gets iConsole commands: they turn its display off and it hangs until unplugged.
-    /// It lands here when it didn't advertise FTMS this time; BikeManager moves it to FTMS on the next tick.
+    /// iConsole+ with FTMS never gets our usual iConsole commands: they turn its display off and it hangs until
+    /// unplugged. It lands here when it didn't advertise FTMS this time; BikeManager moves it to FTMS on the next tick.
     var isIConsoleWithFTMS: Bool {
         Self.isIConsolePlus(peripheral.name ?? "") && peripheral.services?.contains { $0.uuid == FTMSDriver.service } == true
     }
-    override var initSequence: [[UInt8]] { isIConsoleWithFTMS ? [] : variant.initSequence }
-    override func poll() -> [UInt8]? { isIConsoleWithFTMS ? nil : Self.pollCommand(variant) }
+    private var blocked: Bool { isIConsoleWithFTMS && !useOriginalFlow }
+    override var initSequence: [[UInt8]] {
+        if useOriginalFlow { return [Self.helloCommand([0x01, 0x01])] }
+        return blocked ? [] : variant.initSequence
+    }
+    override func poll() -> [UInt8]? {
+        guard useOriginalFlow else { return blocked ? nil : Self.pollCommand(variant) }
+        // The official app asks every 0.5 s, only when no other answer is pending (the base class guarantees that).
+        guard let ids = consoleIDs, Date().timeIntervalSince(lastPollAt) >= 0.5 else { return nil }
+        lastPollAt = Date()
+        return ([0xF0, 0xA2] + ids).withSum8
+    }
 
     /// Last packet from the console. Silent for 5 s: say hello again (up to 3×). A console that missed the first
     /// hello shows "manual", takes no commands and the app still says connected (Albert, iConsole+0198, 15.12.2026).
@@ -135,7 +154,17 @@ final class ToorxDriver: SerialBikeDriver, BikeDriver {
     private var reinits = 0
 
     override func tick(targetLevel: UInt8) {
-        guard !isIConsoleWithFTMS else { return }
+        guard !blocked else { return }
+        if useOriginalFlow, consoleIDs == nil {
+            // No answer to the hello yet: alternate the IDs QZ uses (01 01) with the app's start value (00 00).
+            if Date().timeIntervalSince(lastAnswerAt) > 2, reinits < 6 {
+                reinits += 1
+                lastAnswerAt = Date()
+                send(Self.helloCommand(reinits % 2 == 1 ? [0x00, 0x00] : [0x01, 0x01]))
+                if reinits == 6 { EventLog.add("iConsole+ Original-Ablauf: keine Antwort auf Hallo") }
+            }
+            return
+        }
         if Date().timeIntervalSince(lastAnswerAt) > 5, reinits < 3 {
             reinits += 1
             lastAnswerAt = Date()
@@ -148,7 +177,12 @@ final class ToorxDriver: SerialBikeDriver, BikeDriver {
 
     /// The console's scale is 1...32, like the app's.
     override func setLevel(_ level: UInt8) {
-        guard !isIConsoleWithFTMS else { return }
+        guard !blocked else { return }
+        if useOriginalFlow {
+            guard let ids = consoleIDs else { return }
+            sentLevel = level
+            return send(Self.originalLevelCommand(Int(level), ids: ids))
+        }
         sentLevel = level
         send(Self.resistanceCommand(Int(level), variant: variant))
     }
@@ -168,10 +202,40 @@ final class ToorxDriver: SerialBikeDriver, BikeDriver {
     }
 
     override func received(_ data: Data) {
+        if useOriginalFlow, consoleIDs == nil, let ids = Self.helloAnswerIDs(data) {
+            consoleIDs = ids
+            reinits = 0
+            EventLog.add(String(format: "iConsole+ Original-Ablauf: Konsole meldet ID %02X %02X", ids[0], ids[1]))
+            Self.originalSetup(ids).forEach { send($0, retries: 2) }
+            return
+        }
         if let r = Self.parse(data, variant: variant) { events.reading(r) }
     }
 
     // MARK: - Protocol (pure)
+
+    /// Hello (official app: "ConnectCheck"): `F0 A0 <client> <meter> <sum>`.
+    static func helloCommand(_ ids: [UInt8]) -> [UInt8] { ([0xF0, 0xA0] + ids).withSum8 }
+
+    /// The console's answer to the hello: `F0 B0 <client> <meter> <sum>` (or `F0 B7 …` with one more byte).
+    /// The official app takes both IDs from here for every later command.
+    static func helloAnswerIDs(_ data: Data) -> [UInt8]? {
+        guard data.count >= 5, data.byte(0) == 0xF0, data.byte(1) == 0xB0 || data.byte(1) == 0xB7 else { return nil }
+        let n = data.byte(1) == 0xB0 ? 4 : 5
+        guard data.count > n, (0..<n).reduce(0, { $0 + data.byte($1) }) & 0xFF == data.byte(n) else { return nil }
+        return [UInt8(data.byte(2)), UInt8(data.byte(3))]
+    }
+
+    /// After the hello, one at a time: max level (A1), mode (A3 01) and start (A5 02) with the console's IDs.
+    /// No level here: the official app sends it only when the rider changes it.
+    static func originalSetup(_ ids: [UInt8]) -> [[UInt8]] {
+        [([0xF0, 0xA1] + ids).withSum8, ([0xF0, 0xA3] + ids + [0x01]).withSum8, ([0xF0, 0xA5] + ids + [0x02]).withSum8]
+    }
+
+    /// `F0 A6 <client> <meter> <level+1> <sum>`, level 1...32.
+    static func originalLevelCommand(_ level: Int, ids: [UInt8]) -> [UInt8] {
+        ([0xF0, 0xA6] + ids + [UInt8(min(max(level, 1), 32) + 1)]).withSum8
+    }
 
     static func pollCommand(_ v: Variant) -> [UInt8] { ([0xF0, 0xA2] + v.id).withSum8 }
 

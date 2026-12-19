@@ -1,3 +1,9 @@
+# Update validation — 19 December 2026 (source for TestFlight build 37, 1.0.5)
+
+- `xcodebuild test` on an iOS Simulator in the development repository at this source state: **183 Swift Testing
+  tests passed**. This export was not rebuilt separately.
+- Changed files checked for credentials; none found. Not a full security audit.
+
 # Update validation — 18 December 2026 (source for TestFlight build 36, 1.0.5)
 
 - `xcodebuild test` on an iOS Simulator in the development repository at this source state: **180 Swift Testing
