@@ -120,3 +120,16 @@ struct PowerEstimateTests {
         #expect(BikeManager.estimatedWatts(level: 32, cadence: 0, factor: 0.16) == 0)
     }
 }
+
+/// iConsole+ consoles hang on the bridge's heart rate (Hero iConsole+0406, Wilfried iConsole+0169): once that was
+/// seen, the bridge advertises without heart rate. Everyone else keeps exactly the old advertisement.
+struct BridgeHeartRateTests {
+    @Test func advertisementWithoutHeartRateOnlyWhenFlagged() {
+        let ids = { (g: Bool, n: Bool, t: Bool) in
+            FTMSPeripheralManager.advertisedServices(garmin: g, noHeartRate: n, treadmill: t).map(\.uuidString) }
+        #expect(ids(false, false, false) == ["1826", "1818", "180D"])
+        #expect(ids(false, false, true) == ["1826", "1818", "180D", "1814"])
+        #expect(ids(false, true, false) == ["1826", "1818"])
+        #expect(ids(true, false, false) == ["1818"])
+    }
+}

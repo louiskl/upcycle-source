@@ -95,6 +95,8 @@ final class BikeManager: NSObject, ObservableObject {
 
     /// Fresh telemetry, so the FTMS side can notify MyWhoosh and the watch can update.
     var onTelemetryUpdate: ((_ cadence: Int, _ watts: Int, _ speedKmh: Double, _ resistance: UInt8, _ distanceKm: Double) -> Void)?
+    /// Something holds the bridge's heart rate: drop it there (true) or leave it (false). Set by the app.
+    var releaseBridgeHeartRate: (() -> Bool)?
 
     // MARK: - Private
 
@@ -251,6 +253,18 @@ final class BikeManager: NSObject, ObservableObject {
         guard !switchedDriver, let peripheral, let readyAt,
               iConsoleWithFTMS || (Date().timeIntervalSince(readyAt) > 8 && packetsReceived == packetsAtReady) else { return }
         if driver is FTMSDriver, ToorxDriver.isIConsolePlus(peripheral.name ?? "") {
+            // First: an iConsole+ that took the bridge's heart rate sends no FTMS data on that connection
+            // (`FTMSPeripheralManager.noHeartRate`). Bridge without heart rate, then a fresh connection, once.
+            if releaseBridgeHeartRate?() == true {
+                switchedDriver = true
+                self.readyAt = nil
+                EventLog.add("Keine Daten von FTMS: Konsole hängt am Puls der Brücke, Brücke ohne Puls, verbinde neu")
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+                    guard let self, self.peripheral === peripheral else { return }
+                    self.central.cancelPeripheralConnection(peripheral)
+                }
+                return
+            }
             // The official iConsole+ app never uses FTMS: it talks its own protocol with the IDs the console gives
             // (docs/protocols/KINOMAP-AUDIT.md). Only here, where FTMS gave nothing, so a working console never changes.
             switchedDriver = true

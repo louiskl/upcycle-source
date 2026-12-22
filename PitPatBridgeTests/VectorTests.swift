@@ -212,7 +212,7 @@ private enum VectorEval {
                     "forcePowerTarget": q.forcePowerTarget, "minResistanceInterval": q.minResistanceInterval,
                     "controlRetryDelay": q.controlRetryDelay, "resendEveryTick": q.resendEveryTick,
                     "wakeWithSimulation": q.wakeWithSimulation, "stopBeforeStart": q.stopBeforeStart,
-                    "sendLevelTimes10": q.sendLevelTimes10]
+                    "sendLevelTimes10": q.sendLevelTimes10, "ignoresReportedLevel": q.ignoresReportedLevel]
         case "cps.power":
             return opt(CyclingParser.power(a.data("hex")).map { ["power": $0.power, "wheel": rev($0.wheel), "crank": rev($0.crank)] })
         case "csc.measure":

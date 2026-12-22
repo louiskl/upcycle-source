@@ -75,6 +75,9 @@ struct DomyosTests {
         #expect(DomyosDriver.matches(name: "Domyos-Bike-1234", advertisedServices: []))
         #expect(!DomyosDriver.matches(name: "Domyos-Bike-1234", advertisedServices: [FTMSDriver.service]))
         #expect(!DomyosDriver.matches(name: "DomyosBridge", advertisedServices: []))
+        // Michael G's report 21.12.: same bike, shortened name, with and without the advertised service.
+        #expect(DomyosDriver.matches(name: "Domyos-Bik", advertisedServices: []))
+        #expect(DomyosDriver.matches(name: "Domyos-Bik", advertisedServices: [CBUUID(string: "49530001-FE7D-4AE5-8FA9-9FAFD205E455")]))
         #expect(!DomyosDriver.matches(name: "Domyos-TC", advertisedServices: []))
     }
 }
@@ -342,6 +345,35 @@ struct KeepTests {
 }
 
 struct FTMSQuirkTests {
+    /// Dennis, Schwinn IC3.5 (20.12.2026, Build 38): every packet says level 100 on a 0–100 range, whatever the
+    /// console shows. Adopting it as "rider turned the knob" sent `04 64` (max) 3 s after each change.
+    @Test func schwinnIC35LevelFieldIsIgnored() {
+        let packet = Data([0x74, 0x0b, 0x00, 0x00, 0x00, 0x00, 0xc2, 0x01, 0x00, 0x64, 0x00, 0x00, 0x00, 0x07, 0x00,
+                           0xa5, 0x00, 0x00, 0x00, 0x4a, 0x00])
+        #expect(FTMSParser.indoorBikeData(packet)?.resistance == 100)
+        let range = FTMSParser.resistanceRange(Data([0x00, 0x00, 0xe8, 0x03, 0x0a, 0x00]))
+        #expect(range?.appLevel(forDeviceValue: 100, appMax: BikeManager.maxResistance) == 32)
+        #expect(FTMSQuirks(name: "IC3.5_21_B650").ignoresReportedLevel)
+        #expect(!FTMSQuirks(name: "IC Bike").ignoresReportedLevel)
+        #expect(!FTMSQuirks(name: "iConsole+0406").ignoresReportedLevel)
+        #expect(!FTMSQuirks(name: "").ignoresReportedLevel)
+    }
+
+    /// Michael, Finnlo "TC174" (21.12.2026, Build 38): range `0a 00 a0 00 0a 00` = 1–16 in 0.1 units. Raw sends made app
+    /// level ≤ 18 (`04 09`, below its minimum 1.0) do nothing and ≥ 19 (`04 0a`… = 1.0–1.6) almost no resistance.
+    @Test func finnloTC174SendsLevelTimes10() throws {
+        let range = try #require(FTMSParser.resistanceRange(Data([0x0a, 0x00, 0xa0, 0x00, 0x0a, 0x00])))
+        #expect(range == FTMSResistanceRange(min: 1, max: 16, step: 1))
+        #expect(range.deviceValue(forAppLevel: 18, appMax: BikeManager.maxResistance) == 9)
+        #expect(range.deviceValue(forAppLevel: 19, appMax: BikeManager.maxResistance) == 10)
+        let q = FTMSQuirks(name: "TC174")
+        #expect(q.sendLevelTimes10 && q.forceResistanceLevel && q.deviceRange == nil)
+        #expect(FTMSCommand.setResistance(range.deviceValue(forAppLevel: 1, appMax: BikeManager.maxResistance) * 10) == [0x04, 0x0a])
+        #expect(FTMSCommand.setResistance(range.deviceValue(forAppLevel: 32, appMax: BikeManager.maxResistance) * 10) == [0x04, 0xa0])
+        #expect(!FTMSQuirks(name: "Generic").sendLevelTimes10)
+        #expect(!FTMSQuirks(name: "iConsole+0406").sendLevelTimes10)
+    }
+
     @Test func byName() {
         let domyos = FTMSQuirks(name: "DOMYOS-BIKING-1")
         #expect(domyos.forceResistanceLevel && domyos.minResistanceInterval == 1.5 && domyos.controlRetryDelay == 3)

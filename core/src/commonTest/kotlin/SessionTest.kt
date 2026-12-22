@@ -4,6 +4,7 @@
 import com.louisklinke.upcycle.core.*
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** Driver sessions against a fake link: what they send and emit. */
@@ -47,6 +48,78 @@ class SessionTest {
         f.tick(32)
         assertEquals("0420", link.sent.last())             // level 32 on the default 1...32 range
         assertTrue(f.capabilities.canSetResistance)
+    }
+
+    /** Hero, iConsole+0406, Build 38 (20.12.2026): data fine, level stays 1 whatever `04 <level>` says. */
+    private val heroLevel1 = "740bde087a00a7000001003c000100000000002e00"   // resistance = bytes 9-10
+    private fun heroAt(level: Int) = heroLevel1.substring(0, 18) + level.toString(16).padStart(2, '0') + heroLevel1.substring(20)
+
+    private fun iConsole(link: FakeLink): DriverSession =
+        DriverSession.create("FTMSDriver", "iConsole+0406", link).also {
+            it.writeCharacteristic = "2AD9"
+            it.received(bytesOf(0x86, 0x50, 0, 0, 0x0c, 0x20, 0, 0), FtmsUuid.FEATURE)
+            it.start()
+            it.received(bytesOf(0x80, 0x00, 0x01), FtmsUuid.CONTROL_POINT)
+            it.received(heroLevel1.hexToBytes(), FtmsUuid.INDOOR_BIKE_DATA)
+            it.tick(1)
+            assertEquals("0401", link.sent.last())          // level 1 = what it reports: nothing to probe
+        }
+
+    @Test fun iConsoleTriesTheNextLevelFormatWhenTheConsoleDoesNotFollow() {
+        val link = FakeLink()
+        val f = iConsole(link)
+        link.t = 10.0; f.tick(32)
+        assertEquals("0418", link.sent.last())              // raw first: level 24 of 1...24
+        link.t = 11.0; f.received(heroLevel1.hexToBytes(), FtmsUuid.INDOOR_BIKE_DATA)
+        assertNull(link.readings.last().level)              // old level 1 isn't "rider turned the knob" while waiting
+        link.t = 14.6; f.received(heroLevel1.hexToBytes(), FtmsUuid.INDOOR_BIKE_DATA)
+        assertNull(link.readings.last().level)              // switching: still hidden until the resend lands
+        f.tick(32)
+        assertEquals("04f0", link.sent.last())              // spec 0.1 units: 24.0 = 240
+        link.t = 15.5; f.received(heroAt(24).hexToBytes(), FtmsUuid.INDOOR_BIKE_DATA)
+        assertEquals(32, link.readings.last().level)        // followed: format stays
+        link.t = 20.0; f.tick(1)
+        assertEquals("040a", link.sent.last())
+        link.t = 21.0; f.received(heroLevel1.hexToBytes(), FtmsUuid.INDOOR_BIKE_DATA)
+        assertEquals(1, link.readings.last().level)
+    }
+
+    @Test fun iConsoleThatTakesTheRawLevelStaysRaw() {
+        val link = FakeLink()
+        val f = iConsole(link)
+        link.t = 10.0; f.tick(32)
+        link.t = 10.8; f.received(heroAt(24).hexToBytes(), FtmsUuid.INDOOR_BIKE_DATA)
+        assertEquals(32, link.readings.last().level)
+        link.t = 20.0; f.tick(1)
+        link.t = 30.0; f.received(heroLevel1.hexToBytes(), FtmsUuid.INDOOR_BIKE_DATA); f.tick(32)
+        assertEquals(listOf("0418", "0401", "0418"), link.sent.takeLast(3))
+    }
+
+    @Test fun iConsoleProbeGivesUpAfterTheLastFormat() {
+        val link = FakeLink()
+        val f = iConsole(link)
+        var t = 10.0
+        val tried = mutableListOf<String>()
+        repeat(4) {
+            link.t = t; f.tick(32); tried += link.sent.last()
+            link.t = t + 5; f.received(heroLevel1.hexToBytes(), FtmsUuid.INDOOR_BIKE_DATA)
+            t += 6
+        }
+        assertEquals(listOf("0418", "04f0", "04f000", "1100" + "00e8032833"), tried)
+        link.t = t; f.tick(32)
+        assertEquals("0418", link.sent.last())              // back to raw, no more probing
+        f.received(heroLevel1.hexToBytes(), FtmsUuid.INDOOR_BIKE_DATA)
+        assertEquals(1, link.readings.last().level)         // console level adopted again as before
+        assertNull(FtmsLevelProbe.forName("IC3.5_21_B650"))
+        // Spec console reading raw 20 as 2.0 moved only part of the way: not "followed".
+        val partial = FtmsLevelProbe().also { it.sent(20.0, 1.0, 0.0) }
+        assertEquals(FtmsLevelProbe.Outcome.NONE, partial.reported(2.0, 1.0))
+        assertEquals(FtmsLevelProbe.Outcome.SWITCHED, partial.reported(2.0, 4.6))
+        // Up and back before the console answered: nothing to judge, no switch.
+        val back = FtmsLevelProbe().also { it.sent(5.0, 1.0, 0.0); it.sent(1.0, 1.0, 0.5) }
+        assertEquals(false, back.waiting)
+        assertEquals(FtmsLevelProbe.Outcome.NONE, back.reported(1.0, 9.0))
+        assertNull(FtmsLevelProbe.forName("Generic"))
     }
 
     @Test fun ftmsWritesAfterTwoUnansweredControlRequests() {

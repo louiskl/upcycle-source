@@ -149,7 +149,7 @@ private object Eval {
                 "forcePowerTarget" to q.forcePowerTarget, "minResistanceInterval" to q.minResistanceInterval,
                 "controlRetryDelay" to q.controlRetryDelay, "resendEveryTick" to q.resendEveryTick,
                 "wakeWithSimulation" to q.wakeWithSimulation, "stopBeforeStart" to q.stopBeforeStart,
-                "sendLevelTimes10" to q.sendLevelTimes10)
+                "sendLevelTimes10" to q.sendLevelTimes10, "ignoresReportedLevel" to q.ignoresReportedLevel)
         }
         "cps.power" -> CyclingParser.power(a.hex("hex"))?.let { mapOf("power" to it.power, "wheel" to it.wheel, "crank" to it.crank) }
         "csc.measure" -> CyclingParser.speedCadence(a.hex("hex"))?.let { mapOf("wheel" to it.wheel, "crank" to it.crank) }

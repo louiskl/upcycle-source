@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.5-beta-source.39 — 2026-12-22
+
+Source for TestFlight build 39 (1.0.5).
+
+- iConsole+ over FTMS: a console that stays silent while it subscribes to the bridge's heart rate gets a bridge without
+  heart-rate service and a reconnect. When the console doesn't follow `04 <level>`, the level is tried × 10 in one byte,
+  as sint16 × 10, then as simulation grade; the first format it follows stays for the connection.
+- Finnlo TC174 (FTMS): op `04` is sent as level × 10 (the spec's 0.1 units).
+- Schwinn IC3.5: the bike's level field (always 100) is ignored instead of being taken as a console change.
+- Domyos: the shortened advertising name "Domyos-Bik" is matched.
+
 ## 1.0.5-beta-source.38 — 2026-12-20
 
 Source for TestFlight build 38 (1.0.5).

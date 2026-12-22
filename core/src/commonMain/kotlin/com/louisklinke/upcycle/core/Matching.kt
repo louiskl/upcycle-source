@@ -38,7 +38,9 @@ object BikeDrivers {
         DriverInfo("EslinkerDriver", "SuperFit (ESANGLINKER)", true, Equipment.treadmill) { n, _ -> Eslinker.matches(n) },
         DriverInfo("EchelonRowerDriver", "Echelon Rudergerät", true, Equipment.rower) { n, _ -> EchelonRower.matches(n) },
         DriverInfo("PitPatDriver", "PitPat / DeerRun", false) { n, s -> n.uppercase().contains("PITPAT") || s.has("FBA0") || s.has("FBB0") },
-        DriverInfo("DomyosDriver", "Domyos (älteres Modell)", true) { n, s -> n.uppercase().startsWith("DOMYOS-BIKE") && !s.has(FTMS) },
+        DriverInfo("DomyosDriver", "Domyos (älteres Modell)", true) { n, s ->
+            // "Domyos-Bik": shortened advertising name of the same bike (Michael G, 21.12.).
+            n.uppercase().let { it.startsWith("DOMYOS-BIKE") || it == "DOMYOS-BIK" } && !s.has(FTMS) },
         DriverInfo("EchelonDriver", "Echelon", true) { n, _ -> n.uppercase().let { u -> u.startsWith("ECH") && notEchelon.none { u.startsWith(it) } } },
         DriverInfo("SportstechDriver", "Sportstech", true) { n, _ -> n.uppercase().let { it.startsWith("EW-BK") || (it.length == 7 && it.startsWith("AF")) } },
         DriverInfo("YesoulDriver", "Yesoul (älteres Modell)", true) { n, s ->

@@ -45,6 +45,9 @@ final class FTMSDriver: NSObject, BikeDriver {
     private var range: FTMSResistanceRange
     private var hasControl = false
     private var lastSentLevel: UInt8?
+    /// iConsole+ only: tries the other `04` formats when the console doesn't follow (Hero, Wilfried; Kotlin core).
+    private let levelProbe: FtmsLevelProbe?
+    private var reportedDevice: Double?
     private var lastResistanceWrite = Date.distantPast
     private var controlBackoffUntil = Date.distantPast
     private var lastBikeData: FTMSIndoorBikeData?
@@ -79,6 +82,7 @@ final class FTMSDriver: NSObject, BikeDriver {
         self.peripheral = peripheral
         self.events = events
         quirks = FTMSQuirks(name: peripheral.name ?? "")
+        levelProbe = FtmsLevelProbe.companion.forName(name: peripheral.name ?? "")
         range = quirks.deviceRange ?? FTMSResistanceRange(min: 1, max: 32, step: 1)
         super.init()
         peripheral.delegate = self
@@ -136,10 +140,17 @@ final class FTMSDriver: NSObject, BikeDriver {
             _ = setIncline((Double(level) - Double(UserDefaults.standard.flatResistance)) / UserDefaults.standard.gradeSlope)
         } else if levelCommand {
             let device = range.deviceValue(forAppLevel: level, appMax: BikeManager.maxResistance)
-            let bytes = quirks.twoByteResistance
-                ? FTMSCommand.setResistance16(device)
-                : FTMSCommand.setResistance(device * (quirks.sendLevelTimes10 ? 10 : quirks.levelScale))
+            let bytes = if let levelProbe {
+                levelProbe.command(device: device, gradePercent: (Double(level) - Double(UserDefaults.standard.flatResistance))
+                                   / UserDefaults.standard.gradeSlope).bytes
+            } else if quirks.twoByteResistance {
+                FTMSCommand.setResistance16(device)
+            } else {
+                FTMSCommand.setResistance(device * (quirks.sendLevelTimes10 ? 10 : quirks.levelScale))
+            }
             write(bytes)
+            levelProbe?.sent(device: device, reported: reportedDevice.map { KotlinDouble(value: $0) },
+                             now: Date().timeIntervalSince1970)
             // Report shows what was sent (Dennis, Schwinn IC3.5: "locker" program went to the bike's maximum).
             if loggedSends < 6 {
                 loggedSends += 1
@@ -254,12 +265,24 @@ final class FTMSDriver: NSObject, BikeDriver {
             guard let d = FTMSParser.indoorBikeData(data)?.held(from: lastBikeData) else { return }
             lastBikeData = d
             learned(.bike)
+            if let levelProbe, let raw = d.resistance.map({ $0 / quirks.levelScale }) {
+                let device = raw > range.max * 1.5 ? raw / 10 : raw
+                reportedDevice = device
+                switch levelProbe.reported(device: device, now: Date().timeIntervalSince1970) {
+                case .switched:
+                    EventLog.add("FTMS Widerstand: Rad folgt nicht, versuche \(levelProbe.format.name)")
+                    lastSentLevel = nil
+                case .followed: EventLog.add("FTMS Widerstand: Rad folgt (\(levelProbe.format.name))")
+                default: break
+                }
+            }
             events.reading(BikeReading(
                 cadence: Int((d.cadence ?? 0).rounded()),
                 // Some budget bikes send the power field but always 0: estimate those instead.
                 watts: features.powerMeasurement || (d.power ?? 0) > 0 ? d.power : nil,
                 speedKmh: d.speedKmh,
-                level: d.resistance.map { range.appLevel(forDeviceValue: $0 / quirks.levelScale, appMax: BikeManager.maxResistance) },
+                level: quirks.ignoresReportedLevel || levelProbe?.waiting == true ? nil
+                    : d.resistance.map { range.appLevel(forDeviceValue: $0 / quirks.levelScale, appMax: BikeManager.maxResistance) },
                 distanceKm: d.distanceMeters.map { Double($0) / 1000 }))
         case Self.treadmillData:
             events.raw(data)
@@ -445,6 +468,9 @@ struct FTMSQuirks: Equatable {
     /// One-byte `04` with level × 10 (QZ: SL010, Merach S36C). Reads are fine as is. QZ also names
     /// 3G Cardio RB, but compares it after uppercasing against mixed case, so it never applies there.
     var sendLevelTimes10 = false
+    /// The level field never follows the console (Schwinn IC3.5, Dennis 20.12.2026: always 100 = level 32). Taking it
+    /// as "rider turned the knob" sent the maximum 3 s after every change; drop the field, commands work.
+    var ignoresReportedLevel = false
 
     init() {}
 
@@ -462,6 +488,9 @@ struct FTMSQuirks: Equatable {
         ("SPEEDRACEX", true, 32, false), ("USDC-D700-", true, nil, false), ("ICONSOLE+", true, 24, false),
         ("SUITO", false, 16, false), ("DU30-", false, 32, false),
         ("SCH_190U", false, 100, false), ("SCH_290R", false, 100, false), ("MOKFITNESS-", false, 32, false),
+        // Finnlo "TC174" (Michael, Build 38, 21.12.2026): range 0a 00 a0 00 0a 00 (1–16), raw `04 0b`… felt like level 1,
+        // `04 01`…`09` (below its minimum 1.0) changed nothing. Wants the spec's 0.1 units. Not in QZ.
+        ("TC174", true, nil, true),
     ]
 
     init(name: String) {
@@ -487,6 +516,7 @@ struct FTMSQuirks: Equatable {
         } else {
             twoByteResistance = Self.twoByteNames.contains(where: n.hasPrefix)
             stopBeforeStart = n.hasPrefix("D500V2") || n.hasPrefix("USDC-D700")
+            ignoresReportedLevel = n.hasPrefix("IC3.5")
             let exactMax: Double? = n == "S18" ? 24 : ((n.count == 4 && n.hasPrefix("ICSE")) ? 32 : nil)
             let ypbm = n.count == 10 && n.hasPrefix("YPBM")
             if let m = Self.levelModels.first(where: { n.hasPrefix($0.prefix) }) {

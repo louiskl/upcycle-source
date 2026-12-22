@@ -91,3 +91,23 @@ struct EquipmentTests {
         #expect(PitPatBridge.TrainingProgram.presets(for: .bike).first?.id == "first-ride")
     }
 }
+
+struct IConsoleLevelProbeTests {
+    /// Hero, iConsole+0406, Build 38 (20.12.2026): range in spec units, level field stays 1 whatever `04 <level>` said.
+    /// Raw first; when the console doesn't follow, the spec's 0.1 units (shared Kotlin probe, see SessionTest).
+    @Test func iConsolePlusTriesTheSpecLevelFormat() {
+        let packet = Data([0x74, 0x0b, 0xde, 0x08, 0x7a, 0x00, 0xa7, 0x00, 0x00, 0x01, 0x00, 0x3c, 0x00, 0x01, 0x00, 0x00,
+                           0x00, 0x00, 0x00, 0x2e, 0x00])
+        #expect(FTMSParser.indoorBikeData(packet)?.resistance == 1)
+        #expect(FTMSParser.resistanceRange(Data([0x0a, 0x00, 0x40, 0x01, 0x0a, 0x00])) == FTMSResistanceRange(min: 1, max: 32, step: 1))
+        let probe = FtmsLevelProbe.companion.forName(name: "iConsole+0406")!
+        #expect(probe.command(device: 24, gradePercent: 10).bytes == [0x04, 0x18])
+        probe.sent(device: 24, reported: KotlinDouble(value: 1), now: 0)
+        #expect(probe.waiting)
+        #expect(probe.reported(device: 1, now: 4) != .switched)
+        #expect(probe.reported(device: 1, now: 4.6) == .switched)
+        #expect(probe.waiting)
+        #expect(probe.command(device: 24, gradePercent: 10).bytes == [0x04, 0xf0])
+        #expect(FtmsLevelProbe.companion.forName(name: "IC3.5_21_B650") == nil)
+    }
+}

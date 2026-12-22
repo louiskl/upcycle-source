@@ -248,6 +248,11 @@ struct PitPatBridgeApp: App {
                                step: runner.stepLabel,
                                stepName: runner.isRunning ? "\(runner.stepIndex)" : nil)
         }
+        bike.releaseBridgeHeartRate = {
+            guard !FTMSPeripheralManager.noHeartRate, ftms.heartRateSubscribed else { return false }
+            ftms.dropHeartRate()
+            return true
+        }
         ftms.onResistanceLevelRequested = { level in
             // A training step with a set resistance owns it; MyWhoosh's grade changes would fight it.
             // A grade/level from MyWhoosh means it left ERG mode.

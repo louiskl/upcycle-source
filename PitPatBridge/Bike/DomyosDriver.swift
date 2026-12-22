@@ -27,7 +27,8 @@ final class DomyosDriver: SerialBikeDriver, BikeDriver {
     static func matches(name: String, advertisedServices: [CBUUID]) -> Bool {
         let n = name.uppercased()
         // With FTMS advertised it's the newer generation; DomyosBridge is Decathlon's own bridge.
-        return n.hasPrefix("DOMYOS-BIKE") && !advertisedServices.contains(FTMSDriver.service)
+        // "Domyos-Bik": the same bike when iOS only gets the shortened advertising name (Michael G, 21.12.).
+        return (n.hasPrefix("DOMYOS-BIKE") || n == "DOMYOS-BIK") && !advertisedServices.contains(FTMSDriver.service)
     }
 
     let capabilities = BikeCapabilities(measuresPower: false, canSetResistance: true, canSetTargetPower: false)

@@ -1,3 +1,9 @@
+# Update validation — 22 December 2026 (source for TestFlight build 39, 1.0.5)
+
+- `xcodebuild test` on an iOS Simulator in the development repository at this source state: **189 Swift Testing
+  tests passed**; Kotlin core `jvmTest` passed. This export was not rebuilt separately.
+- Changed files checked for credentials; none found. Not a full security audit.
+
 # Update validation — 20 December 2026 (source for TestFlight build 38, 1.0.5)
 
 - `xcodebuild test` on an iOS Simulator in the development repository at this source state: **185 Swift Testing

@@ -45,10 +45,27 @@ final class FTMSPeripheralManager: NSObject, ObservableObject {
     private static let rowerDataUUID = CBUUID(string: "2AD1")
     private static let inclinationRangeUUID = CBUUID(string: "2AD5")
 
-    private var expectedServiceCount: Int { Self.garminMode ? 1 : 4 }
+    private var expectedServiceCount: Int { Self.garminMode ? 1 : Self.noHeartRate ? 3 : 4 }
     /// Garmin watches pair "Upcycle Bike" as a heart rate sensor when it offers several services; in this mode the
     /// bridge offers only Cycling Power, like a plain power meter (Bodytone SMB1 + fenix, 13.12.2026). Off: unchanged.
     static var garminMode: Bool { UserDefaults.standard.bool(forKey: "bridgeGarminMode") }
+    /// iConsole+ consoles subscribe to the bridge's heart rate and then send no FTMS data on that connection; on every
+    /// connection without that subscription data came (Hero iConsole+0406 18.12. 19:03/19:14, Wilfried iConsole+0169
+    /// 15.12. 17:08). Set once such a console stayed silent (BikeManager): the bridge offers no heart rate from then on.
+    static let noHeartRateKey = "bridgeNoHeartRate"
+    static var noHeartRate: Bool { UserDefaults.standard.bool(forKey: noHeartRateKey) }
+    var heartRateSubscribed: Bool { subscribedChannels.contains("Puls") }
+    func dropHeartRate() {
+        UserDefaults.standard.set(true, forKey: Self.noHeartRateKey)
+        subscribedChannels.removeAll { $0 == "Puls" }
+        restart()
+    }
+    /// Services in the advertisement. Without the heart rate flag exactly as before.
+    static func advertisedServices(garmin: Bool, noHeartRate: Bool, treadmill: Bool) -> [CBUUID] {
+        if garmin { return [cyclingPowerServiceUUID] }
+        return [fitnessMachineServiceUUID, cyclingPowerServiceUUID] + (noHeartRate ? [] : [heartRateServiceUUID])
+            + (treadmill ? [runningServiceUUID] : [])
+    }
 
     /// Re-publishes the services, e.g. after the Garmin mode changed.
     func restart() {
@@ -401,18 +418,15 @@ final class FTMSPeripheralManager: NSObject, ObservableObject {
         log("adding FTMS + Cycling Power + Heart Rate + Running services")
         peripheralManager.add(ftmsService)
         peripheralManager.add(cpsService)
-        peripheralManager.add(hrService)
+        if Self.noHeartRate { heartRateMeasurementChar = nil } else { peripheralManager.add(hrService) }
         peripheralManager.add(rscService)
     }
 
     private func beginAdvertising() {
         log("startAdvertising…")
         peripheralManager.startAdvertising([
-            CBAdvertisementDataServiceUUIDsKey: Self.garminMode ? [Self.cyclingPowerServiceUUID] : [
-                Self.fitnessMachineServiceUUID,
-                Self.cyclingPowerServiceUUID,
-                Self.heartRateServiceUUID
-            ] + (treadmill ? [Self.runningServiceUUID] : []),
+            CBAdvertisementDataServiceUUIDsKey: Self.advertisedServices(garmin: Self.garminMode, noHeartRate: Self.noHeartRate,
+                                                                        treadmill: treadmill),
             // Kept deliberately short: a BLE advertisement is only 31 bytes, and with three
             // 16-bit service UUIDs in there a long name pushes data into the scan response
             // (or out entirely), which can stop a central from matching the heart rate
@@ -547,7 +561,7 @@ extension FTMSPeripheralManager: CBPeripheralManagerDelegate {
     }
 
     func peripheralManagerDidStartAdvertising(_ peripheral: CBPeripheralManager, error: Error?) {
-        if let error { note("Werben fehlgeschlagen: \(error.localizedDescription)") } else { note(Self.garminMode ? "sendet (Garmin-Modus)" : "sendet") }
+        if let error { note("Werben fehlgeschlagen: \(error.localizedDescription)") } else { note(Self.garminMode ? "sendet (Garmin-Modus)" : Self.noHeartRate ? "sendet (ohne Puls)" : "sendet") }
         DispatchQueue.main.async {
             self.isAdvertising = (error == nil)
         }

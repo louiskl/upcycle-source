@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Louis Manuel Klinke, Upcycle contributions. See NOTICE for upstream attribution.
 package com.louisklinke.upcycle.core
 
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
@@ -326,6 +327,68 @@ object FtmsParser {
     }
 }
 
+/**
+ * iConsole+ over FTMS (Hero iConsole+0406, Wilfried iConsole+0169, Build 38, 20.12.2026): data and the console's own level
+ * come through, but `04 <level>` changes nothing and the app snaps back to the reported level. The console states its range in
+ * the spec's 0.1 units (`0a 00 40 01 0a 00`), so it may want the spec's 0.1-unit command; another iConsole+ took the raw level
+ * (QZ #4820). So: raw first (unchanged). If the reported level hasn't reached a sent level 4.5 s later, try the next
+ * format: level × 10 in one byte, sint16 × 10, simulation grade. The first one the console follows stays for the connection;
+ * after the last one it goes back to raw and stops trying. Only for iConsole+ names: other bikes never change.
+ */
+class FtmsLevelProbe {
+    enum class Format { RAW, TIMES10, SINT16, SIMULATION }
+    enum class Outcome { NONE, FOLLOWED, SWITCHED }
+
+    var format = Format.RAW
+        private set
+    private var done = false
+    private var target: Double? = null
+    private var before = 0.0
+    private var since = 0.0
+
+    /** A sent level waits for the console (also across a format switch until the resend): its old level must not
+     *  count as "rider turned the knob", or the app snaps back to it. */
+    val waiting get() = target != null
+
+    /** A level command went out (device units); `reported` = what the console says now. */
+    fun sent(device: Double, reported: Double?, now: Double) {
+        if (done || reported == null) return
+        if (target == null) {
+            if (abs(reported - device) < 0.5) return
+            before = reported; since = now
+        }
+        // Rider went up and back before the console answered: nothing to judge.
+        target = if (abs(device - before) < 0.5) null else device
+    }
+
+    /** The console's reported level (device units). SWITCHED: send the level again in the new format. */
+    fun reported(device: Double, now: Double): Outcome {
+        val t = target ?: return Outcome.NONE
+        val moved = device - before
+        // Simulation: the console picks its own level, so any move the right way. Levels: it must land on the target
+        // (a partial move, e.g. raw 20 read as 2.0, or a × 10 read as level 50 slamming to max, is not "followed").
+        val followed = abs(moved) >= 0.5 && moved * (t - before) > 0 &&
+            (format == Format.SIMULATION || abs(device - t) <= 1)
+        if (followed) { target = null; done = true; return Outcome.FOLLOWED }
+        // 4.5 s: a slow console that takes raw still counts as raw (the old level is hidden meanwhile, so waiting is free).
+        if (now - since < 4.5) return Outcome.NONE
+        if (format == Format.SIMULATION) { format = Format.RAW; done = true; target = null }
+        else { format = Format.entries[format.ordinal + 1]; since = now }
+        return Outcome.SWITCHED
+    }
+
+    fun command(device: Double, gradePercent: Double): ByteArray = when (format) {
+        Format.RAW -> FtmsCommand.setResistance(device)
+        Format.TIMES10 -> FtmsCommand.setResistance(device * 10)
+        Format.SINT16 -> FtmsCommand.setResistance16(device)
+        Format.SIMULATION -> FtmsCommand.simulation(gradePercent)
+    }
+
+    companion object {
+        fun forName(name: String): FtmsLevelProbe? = if (name.uppercase().startsWith("ICONSOLE+")) FtmsLevelProbe() else null
+    }
+}
+
 object FtmsCommand {
     val requestControl = bytesOf(0x00)
     val startOrResume = bytesOf(0x07)
@@ -371,6 +434,8 @@ data class FtmsQuirks(
     val stopBeforeStart: Boolean = false,
     /** One-byte `04` with level × 10 (QZ: SL010, Merach S36C). */
     val sendLevelTimes10: Boolean = false,
+    /** The level field never follows the console (Schwinn IC3.5: always 100): don't adopt it. */
+    val ignoresReportedLevel: Boolean = false,
 ) {
     companion object {
         private val twoByteNames = listOf("JFBK5.0", "JFBK7.0", "DIRETO XR", "YPBM", "FIT_BK", "RAVE", "SPEEDRACEX", "MRK-S28", "USDC-D700", "FS-YK")
@@ -385,6 +450,8 @@ data class FtmsQuirks(
             LevelModel("SPEEDRACEX", true, 32.0, false), LevelModel("USDC-D700-", true, null, false), LevelModel("ICONSOLE+", true, 24.0, false),
             LevelModel("SUITO", false, 16.0, false), LevelModel("DU30-", false, 32.0, false),
             LevelModel("SCH_190U", false, 100.0, false), LevelModel("SCH_290R", false, 100.0, false), LevelModel("MOKFITNESS-", false, 32.0, false),
+            // Finnlo TC174 (Michael, 21.12.2026): states 1–16 in 0.1 units, raw `04 <level>` read as 0.1 steps. Not in QZ.
+            LevelModel("TC174", true, null, true),
         )
 
         fun forName(name: String): FtmsQuirks {
@@ -403,7 +470,8 @@ data class FtmsQuirks(
                     FtmsQuirks(readOnly = true)   // Schwinn IC4/IC8, Bowflex C6
                 else -> {
                     val base = FtmsQuirks(twoByteResistance = twoByteNames.any { n.startsWith(it) },
-                        stopBeforeStart = n.startsWith("D500V2") || n.startsWith("USDC-D700"))
+                        stopBeforeStart = n.startsWith("D500V2") || n.startsWith("USDC-D700"),
+                        ignoresReportedLevel = n.startsWith("IC3.5"))
                     val exactMax = if (n == "S18") 24.0 else if (n.length == 4 && n.startsWith("ICSE")) 32.0 else null
                     val m = levelModels.firstOrNull { n.startsWith(it.prefix) }
                     when {

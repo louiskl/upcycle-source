@@ -77,6 +77,24 @@
  {
   "fn": "drivers.match",
   "args": {
+   "name": "Domyos-Bik",
+   "services": []
+  },
+  "out": "DomyosDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
+   "name": "Domyos-Bik",
+   "services": [
+    "49530001-FE7D-4AE5-8FA9-9FAFD205E455"
+   ]
+  },
+  "out": "DomyosDriver"
+ },
+ {
+  "fn": "drivers.match",
+  "args": {
    "name": "DomyosBridge",
    "services": []
   },

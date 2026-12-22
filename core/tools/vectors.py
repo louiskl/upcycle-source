@@ -83,7 +83,7 @@ files["ftms"] = [
     *[c("ftms.cmd", op=o, value=0) for o in ("requestControl", "startOrResume", "stop")],
     *[c("ftms.quirks", name=n) for n in ("", "Domyos-Bike-1", "RQ123", "R-Q-12345", "RQ1234", "TF-123", "TF-T12", "IC Bike 1", "C7-1234",
                                           "C7-12345678901234", "C9 abc", "JFBK5.0-x", "SL010-1", "MRK-S36C-9", "Suito", "D500V2-x", "USDC-D700-3",
-                                          "S18", "ICSE", "YPBM123456", "YPBM12", "Magnus 1", "Echelon")],
+                                          "S18", "ICSE", "YPBM123456", "YPBM12", "Magnus 1", "Echelon", "IC3.5_21_B650")],
     c("cps.power", hex=hx(le16(0) + le16(200))),
     c("cps.power", hex=hx(le16(1 << 5) + le16(-5 & 0xFFFF) + le16(1234) + le16(4321))),
     c("cps.power", hex=hx(le16((1 << 4) | (1 << 5) | 1 | 4) + le16(300) + [50] + le16(99) + [1, 2, 3, 4] + le16(2048) + le16(7) + le16(1024))),
