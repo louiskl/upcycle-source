@@ -10,6 +10,7 @@ enum SettingsKey {
     static let gradeSlope = "gradeSlope"
     static let powerFactor = "powerFactor"
     static let minResistance = "minResistance"
+    static let wattCorrection = "wattCorrection"  // percent, for bikes that send their own watts
     static let ftp = "ftp"
     static let weightKg = "weightKg"            // body weight for treadmill watts
     static let ftpTestedAt = "ftpTestedAt"      // Date of the last power test
@@ -90,6 +91,12 @@ extension UserDefaults {
     var powerFactor: Double {
         let value = double(forKey: SettingsKey.powerFactor)
         return value == 0 ? SettingsDefault.powerFactor : value
+    }
+
+    /// Correction for the bike's own watts, as a factor (1 = leave them alone).
+    var wattCorrection: Double {
+        let value = integer(forKey: SettingsKey.wattCorrection)
+        return value == 0 ? 1 : Double(value) / 100
     }
 
     var minResistance: Int {

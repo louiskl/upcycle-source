@@ -20,6 +20,9 @@ struct SettingsView: View {
     @AppStorage(Strava.autoUploadKey) private var stravaAutoUpload = false
     @AppStorage(GhostRace.enabledKey) private var ghostRace = true
     @AppStorage(RideMilestones.enabledKey) private var rideBanners = true
+    @AppStorage(VoiceCoach.key) private var voiceCoach = false
+    @State private var coach = VoiceCoach()
+    @AppStorage(RideCloud.key) private var rideCloud = true
     @Environment(\.dismiss) private var dismiss
     @Environment(\.isPresented) private var isPresented
     @Environment(\.webAuthenticationSession) private var webAuth
@@ -33,7 +36,7 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Du") {
+                Section {
                     if store.isOnTrial {
                         Button { showPaywall = true } label: {
                             Label("Pro-Test: noch \(store.trialDaysLeft) Tage", systemImage: "hourglass")
@@ -89,6 +92,20 @@ struct SettingsView: View {
                         }
                     }
                     Toggle(isOn: $rideBanners) { Label("Meilensteine und Zwischenzeiten", systemImage: "flag.checkered") }
+                    Toggle(isOn: Binding(get: { store.isPro && voiceCoach }, set: { on in
+                        guard store.isPro else { showPaywall = true; return }
+                        voiceCoach = on
+                        if on { coach.say(String(localized: "Hallo! Ich begleite dich durch dein Training.")) } else { coach.stop() }
+                    })) {
+                        HStack {
+                            Label { Text("Sprach-Coach") } icon: { Image(systemName: "speaker.wave.2.fill").foregroundStyle(Theme.accent) }
+                            if !store.isPro { Text(verbatim: "PRO").font(.caption2.weight(.heavy)).foregroundStyle(UC.lime) }
+                        }
+                    }
+                } header: {
+                    Text("Du")
+                } footer: {
+                    Text("Der Sprach-Coach sagt Abschnitte, Halbzeit und Meilensteine an, auch bei gesperrtem iPhone. Deine Musik wird dabei kurz leiser.")
                 }
 
                 Section("Verbindungen") {
@@ -146,6 +163,17 @@ struct SettingsView: View {
                         if Strava.isConfigured {
                             Text("Powered by Strava").font(.caption).accessibilityLabel("Powered by Strava")
                         }
+                    }
+                }
+
+                Section {
+                    Toggle(isOn: $rideCloud) { Label("Trainings in iCloud sichern", systemImage: "icloud") }
+                        .onChange(of: rideCloud) { _, on in if on { RideCloud.shared.start() } else { RideCloud.shared.stop() } }
+                } footer: {
+                    if rideCloud, !RideCloud.isAvailable {
+                        Text("iCloud ist auf diesem Gerät aus. Einstellungen → dein Name → iCloud.")
+                    } else {
+                        Text("Neues iPhone oder Upcycle neu installiert? Verlauf und Medaillen kommen von selbst zurück. Der Puls bleibt auf diesem Gerät.")
                     }
                 }
 
@@ -240,13 +268,22 @@ struct BikeTuningView: View {
     @AppStorage(SettingsKey.gradeSlope) private var gradeSlope = SettingsDefault.gradeSlope
     @AppStorage(SettingsKey.powerFactor) private var powerFactor = SettingsDefault.powerFactor
     @AppStorage(SettingsKey.minResistance) private var minResistance = SettingsDefault.minResistance
+    @AppStorage(LevelScale.key) private var shownMax = LevelScale.internalMax
 
     var body: some View {
         Form {
             Section {
-                Stepper(value: $flatResistance, in: 4...24) {
-                    LabeledContent("Widerstand flach", value: "\(flatResistance) / 32")
+                Stepper(value: $shownMax, in: LevelScale.range) {
+                    LabeledContent("Höchste Stufe", value: "\(shownMax)")
                 }
+            } header: {
+                Text("Anzeige")
+            } footer: {
+                Text("So viele Stufen hat dein Bike. Hat es zum Beispiel 16, stell hier 16 ein, dann zeigt Upcycle dieselbe Stufe wie dein Bike.")
+            }
+
+            Section {
+                levelStepper("Widerstand flach", $flatResistance, 4...24)
             } header: {
                 Text("Fahrgefühl")
             } footer: {
@@ -255,7 +292,7 @@ struct BikeTuningView: View {
 
             Section {
                 VStack(alignment: .leading) {
-                    LabeledContent("Pro % Steigung", value: String(localized: "\(gradeSlope.formatted(.number.precision(.fractionLength(1)))) Stufen"))
+                    LabeledContent("Pro % Steigung", value: String(localized: "\(LevelScale.perGrade(gradeSlope).formatted(.number.precision(.fractionLength(1)))) Stufen"))
                     Slider(value: $gradeSlope, in: 0.5...4.0, step: 0.1)
                 }
             } footer: {
@@ -263,9 +300,7 @@ struct BikeTuningView: View {
             }
 
             Section {
-                Stepper(value: $minResistance, in: 1...10) {
-                    LabeledContent("Minimum bergab", value: "\(minResistance) / 32")
-                }
+                levelStepper("Minimum bergab", $minResistance, 1...10)
             } footer: {
                 Text("Verhindert, dass die Pedale bei steilen Abfahrten komplett ins Leere treten.")
             }
@@ -287,6 +322,7 @@ struct BikeTuningView: View {
                     gradeSlope = SettingsDefault.gradeSlope
                     powerFactor = SettingsDefault.powerFactor
                     minResistance = SettingsDefault.minResistance
+                    shownMax = LevelScale.internalMax
                 }
             }
         }
@@ -294,11 +330,19 @@ struct BikeTuningView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
+    private func levelStepper(_ title: LocalizedStringKey, _ level: Binding<Int>, _ range: ClosedRange<Int>) -> some View {
+        func step(_ delta: Int) {
+            level.wrappedValue = min(max(LevelScale.stepped(level.wrappedValue, by: delta), range.lowerBound), range.upperBound)
+        }
+        return Stepper { LabeledContent(title, value: "\(LevelScale.shown(level.wrappedValue)) / \(shownMax)") }
+            onIncrement: { step(1) } onDecrement: { step(-1) }
+    }
+
     /// Shows what the current curve actually does, so the numbers aren't abstract.
     private var gradePreview: String {
         func level(_ grade: Double) -> Int {
-            min(max(Int((Double(flatResistance) + grade * gradeSlope).rounded()), 1),
-                Int(BikeManager.maxResistance))
+            LevelScale.shown(min(max(Int((Double(flatResistance) + grade * gradeSlope).rounded()), 1),
+                                 Int(BikeManager.maxResistance)))
         }
         return String(localized: "Ergibt: −5 % Gefälle → Stufe \(level(-5)), flach → \(level(0)), +5 % → \(level(5)), +10 % → \(level(10)).")
     }
@@ -309,7 +353,7 @@ struct BikeTuningView: View {
         func watts(_ level: Int, _ cadence: Int) -> Int {
             Int((powerFactor * Double(level) * Double(cadence)).rounded())
         }
-        return String(localized: "Dein Bike misst keine Leistung – es meldet nur seine Geschwindigkeit. Die Watt werden deshalb aus Widerstand × Kadenz berechnet.\n\nAktuell: flach bei 85 rpm → \(watts(flatResistance, 85)) W, Anstieg (Stufe 22) bei 70 rpm → \(watts(22, 70)) W, Abfahrt (Stufe \(minResistance)) bei 100 rpm → \(watts(minResistance, 100)) W.\n\nZum Justieren: Fahr 20 Minuten so hart, wie du es eine Stunde durchhalten könntest. Der Schnitt sollte dann etwa deiner Schwellenleistung entsprechen – für trainierte Freizeitfahrer meist 2,5–3,5 W/kg.")
+        return String(localized: "Dein Bike misst keine Leistung – es meldet nur seine Geschwindigkeit. Die Watt werden deshalb aus Widerstand × Kadenz berechnet.\n\nAktuell: flach bei 85 rpm → \(watts(flatResistance, 85)) W, Anstieg (Stufe \(LevelScale.shown(22))) bei 70 rpm → \(watts(22, 70)) W, Abfahrt (Stufe \(LevelScale.shown(minResistance))) bei 100 rpm → \(watts(minResistance, 100)) W.\n\nZum Justieren: Fahr 20 Minuten so hart, wie du es eine Stunde durchhalten könntest. Der Schnitt sollte dann etwa deiner Schwellenleistung entsprechen – für trainierte Freizeitfahrer meist 2,5–3,5 W/kg.")
     }
 }
 

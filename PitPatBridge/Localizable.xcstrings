@@ -1315,6 +1315,46 @@
       "localizations" : {},
       "shouldTranslate" : false
     },
+    "%lld Watt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld watts"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld vatios"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld watts"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld watt"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld watt"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld watów"
+          }
+        }
+      }
+    },
     "%lld Watt, Widerstand %u" : {
       "localizations" : {
         "de" : {
@@ -4517,6 +4557,46 @@
         }
       }
     },
+    "Anzeige" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Display"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visualización"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affichage"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visualizzazione"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weergave"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyświetlanie"
+          }
+        }
+      }
+    },
     "App" : {
       "localizations" : {
         "en" : {
@@ -4899,6 +4979,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prześlij do Stravy"
+          }
+        }
+      }
+    },
+    "Auf deinem iPhone, als Kopie in deiner eigenen iCloud (abschaltbar in den Einstellungen) und, wenn du willst, in Apple Health. Nach Strava geht nur, was du selbst hochlädst. Kein Konto, kein Tracking." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On your iPhone, as a copy in your own iCloud (you can turn this off in Settings) and, if you like, in Apple Health. Only what you upload yourself goes to Strava. No account, no tracking."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En tu iPhone, como copia en tu propio iCloud (puedes desactivarlo en Ajustes) y, si quieres, en Apple Salud. A Strava solo va lo que subes tú. Sin cuenta, sin rastreo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur ton iPhone, en copie dans ton propre iCloud (désactivable dans les réglages) et, si tu veux, dans Apple Santé. Seul ce que tu envoies toi-même va sur Strava. Pas de compte, pas de pistage."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sul tuo iPhone, in copia nel tuo iCloud (disattivabile nelle impostazioni) e, se vuoi, in Apple Salute. Su Strava va solo ciò che carichi tu. Nessun account, nessun tracciamento."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Op je iPhone, als kopie in je eigen iCloud (uit te zetten in de instellingen) en, als je wilt, in Apple Gezondheid. Naar Strava gaat alleen wat je zelf uploadt. Geen account, geen tracking."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na twoim iPhonie, jako kopia w twoim własnym iCloud (można wyłączyć w ustawieniach) i, jeśli chcesz, w Apple Zdrowie. Do Stravy trafia tylko to, co sam prześlesz. Bez konta, bez śledzenia."
           }
         }
       }
@@ -6291,6 +6411,46 @@
       "localizations" : {},
       "shouldTranslate" : false
     },
+    "Bild teilen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share image"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartir imagen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partager l’image"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Condividi immagine"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afbeelding delen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Udostępnij obraz"
+          }
+        }
+      }
+    },
     "Bleib dran!" : {
       "localizations" : {
         "de" : {
@@ -7263,48 +7423,42 @@
         }
       }
     },
-    "Dein Bike misst keine Leistung – es meldet nur seine Geschwindigkeit. Die Watt werden deshalb aus Widerstand × Kadenz berechnet.\n\nAktuell: flach bei 85 rpm → %lld W, Anstieg (Stufe 22) bei 70 rpm → %lld W, Abfahrt (Stufe %lld) bei 100 rpm → %lld W.\n\nZum Justieren: Fahr 20 Minuten so hart, wie du es eine Stunde durchhalten könntest. Der Schnitt sollte dann etwa deiner Schwellenleistung entsprechen – für trainierte Freizeitfahrer meist 2,5–3,5 W/kg." : {
+    "Dein Bike misst keine Leistung – es meldet nur seine Geschwindigkeit. Die Watt werden deshalb aus Widerstand × Kadenz berechnet.\n\nAktuell: flach bei 85 rpm → %lld W, Anstieg (Stufe %lld) bei 70 rpm → %lld W, Abfahrt (Stufe %lld) bei 100 rpm → %lld W.\n\nZum Justieren: Fahr 20 Minuten so hart, wie du es eine Stunde durchhalten könntest. Der Schnitt sollte dann etwa deiner Schwellenleistung entsprechen – für trainierte Freizeitfahrer meist 2,5–3,5 W/kg." : {
       "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Bike misst keine Leistung – es meldet nur seine Geschwindigkeit. Die Watt werden deshalb aus Widerstand × Kadenz berechnet.\n\nAktuell: flach bei 85 rpm → %1$lld W, Anstieg (Stufe 22) bei 70 rpm → %2$lld W, Abfahrt (Stufe %3$lld) bei 100 rpm → %4$lld W.\n\nZum Justieren: Fahr 20 Minuten so hart, wie du es eine Stunde durchhalten könntest. Der Schnitt sollte dann etwa deiner Schwellenleistung entsprechen – für trainierte Freizeitfahrer meist 2,5–3,5 W/kg."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your bike doesn’t measure power – it only reports its speed. So watts are calculated from resistance × cadence.\n\nNow: flat at 85 rpm → %lld W, climb (level 22) at 70 rpm → %lld W, descent (level %lld) at 100 rpm → %lld W.\n\nTo tune it: ride 20 minutes as hard as you could hold for an hour. Your average should then be about your threshold power – for trained recreational riders usually 2.5–3.5 W/kg."
+            "value" : "Your bike doesn’t measure power – it only reports its speed. So watts are calculated from resistance × cadence.\n\nNow: flat at 85 rpm → %lld W, climb (level %lld) at 70 rpm → %lld W, descent (level %lld) at 100 rpm → %lld W.\n\nTo tune it: ride 20 minutes as hard as you could hold for an hour. Your average should then be about your threshold power – for trained recreational riders usually 2.5–3.5 W/kg."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu bici no mide la potencia: solo envía su velocidad. Por eso los vatios se calculan con resistencia × cadencia.\n\nAhora: llano a 85 rpm → %lld W, subida (nivel 22) a 70 rpm → %lld W, bajada (nivel %lld) a 100 rpm → %lld W.\n\nPara ajustarlo: pedalea 20 minutos tan fuerte como podrías aguantar una hora. Tu media debería rondar tu potencia umbral: para ciclistas aficionados entrenados, normalmente 2,5–3,5 W/kg."
+            "value" : "Tu bici no mide la potencia: solo envía su velocidad. Por eso los vatios se calculan con resistencia × cadencia.\n\nAhora: llano a 85 rpm → %lld W, subida (nivel %lld) a 70 rpm → %lld W, bajada (nivel %lld) a 100 rpm → %lld W.\n\nPara ajustarlo: pedalea 20 minutos tan fuerte como podrías aguantar una hora. Tu media debería rondar tu potencia umbral: para ciclistas aficionados entrenados, normalmente 2,5–3,5 W/kg."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ton vélo ne mesure pas la puissance – il ne transmet que sa vitesse. Les watts sont donc calculés à partir de résistance × cadence.\n\nActuellement : plat à 85 tr/min → %lld W, montée (niveau 22) à 70 tr/min → %lld W, descente (niveau %lld) à 100 tr/min → %lld W.\n\nPour ajuster : roule 20 minutes aussi fort que tu pourrais tenir une heure. Ta moyenne devrait alors correspondre à peu près à ta puissance au seuil – en général 2,5–3,5 W/kg pour un cycliste loisir entraîné."
+            "value" : "Ton vélo ne mesure pas la puissance – il ne transmet que sa vitesse. Les watts sont donc calculés à partir de résistance × cadence.\n\nActuellement : plat à 85 tr/min → %lld W, montée (niveau %lld) à 70 tr/min → %lld W, descente (niveau %lld) à 100 tr/min → %lld W.\n\nPour ajuster : roule 20 minutes aussi fort que tu pourrais tenir une heure. Ta moyenne devrait alors correspondre à peu près à ta puissance au seuil – en général 2,5–3,5 W/kg pour un cycliste loisir entraîné."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La tua bici non misura la potenza: invia solo la velocità. Per questo i watt vengono calcolati da resistenza × cadenza.\n\nOra: pianura a 85 rpm → %lld W, salita (livello 22) a 70 rpm → %lld W, discesa (livello %lld) a 100 rpm → %lld W.\n\nPer regolarlo: pedala 20 minuti forte quanto reggeresti per un’ora. La media dovrebbe essere circa la tua potenza di soglia: per amatori allenati di solito 2,5–3,5 W/kg."
+            "value" : "La tua bici non misura la potenza: invia solo la velocità. Per questo i watt vengono calcolati da resistenza × cadenza.\n\nOra: pianura a 85 rpm → %lld W, salita (livello %lld) a 70 rpm → %lld W, discesa (livello %lld) a 100 rpm → %lld W.\n\nPer regolarlo: pedala 20 minuti forte quanto reggeresti per un’ora. La media dovrebbe essere circa la tua potenza di soglia: per amatori allenati di solito 2,5–3,5 W/kg."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je fiets meet geen vermogen – hij geeft alleen zijn snelheid door. Daarom worden de watt berekend uit weerstand × cadans.\n\nNu: vlak bij 85 rpm → %lld W, klim (niveau 22) bij 70 rpm → %lld W, afdaling (niveau %lld) bij 100 rpm → %lld W.\n\nZo stel je het af: fiets 20 minuten zo hard als je een uur zou volhouden. Je gemiddelde zou dan ongeveer je drempelvermogen moeten zijn – voor getrainde recreanten meestal 2,5–3,5 W/kg."
+            "value" : "Je fiets meet geen vermogen – hij geeft alleen zijn snelheid door. Daarom worden de watt berekend uit weerstand × cadans.\n\nNu: vlak bij 85 rpm → %lld W, klim (niveau %lld) bij 70 rpm → %lld W, afdaling (niveau %lld) bij 100 rpm → %lld W.\n\nZo stel je het af: fiets 20 minuten zo hard als je een uur zou volhouden. Je gemiddelde zou dan ongeveer je drempelvermogen moeten zijn – voor getrainde recreanten meestal 2,5–3,5 W/kg."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twój rower nie mierzy mocy – podaje tylko prędkość. Dlatego waty liczymy z oporu × kadencji.\n\nTeraz: płasko przy 85 obr/min → %lld W, podjazd (poziom 22) przy 70 obr/min → %lld W, zjazd (poziom %lld) przy 100 obr/min → %lld W.\n\nJak to ustawić: jedź 20 minut tak mocno, jak dałbyś radę przez godzinę. Średnia powinna wtedy odpowiadać mniej więcej twojej mocy progowej – u wytrenowanych amatorów zwykle 2,5–3,5 W/kg."
+            "value" : "Twój rower nie mierzy mocy – podaje tylko prędkość. Dlatego waty liczymy z oporu × kadencji.\n\nTeraz: płasko przy 85 obr/min → %lld W, podjazd (poziom %lld) przy 70 obr/min → %lld W, zjazd (poziom %lld) przy 100 obr/min → %lld W.\n\nJak to ustawić: jedź 20 minut tak mocno, jak dałbyś radę przez godzinę. Średnia powinna wtedy odpowiadać mniej więcej twojej mocy progowej – u wytrenowanych amatorów zwykle 2,5–3,5 W/kg."
           }
         }
       }
@@ -7389,6 +7543,46 @@
         }
       }
     },
+    "Dein Gerät meldet" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your machine reports"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu máquina indica"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton appareil indique"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo attrezzo indica"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je apparaat meldt"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój sprzęt podaje"
+          }
+        }
+      }
+    },
     "Dein Gerät meldet sich als Crosstrainer. Ist es ein Fahrrad, schalte das ein – dann zählt das Training in Apple Health als Radfahren." : {
       "localizations" : {
         "en" : {
@@ -7465,6 +7659,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Twoje urządzenie samo mierzy moc."
+          }
+        }
+      }
+    },
+    "Dein Gerät misst die Leistung selbst. Wirken die Watt zu hoch oder zu niedrig, passe sie hier an. Bei 100 % bleibt alles, wie das Gerät es meldet." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your machine measures power itself. If the watts seem too high or too low, adjust them here. At 100 % everything stays as the machine reports it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu máquina mide la potencia. Si los vatios te parecen demasiado altos o bajos, ajústalos aquí. Al 100 % todo queda como lo indica la máquina."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton appareil mesure lui-même la puissance. Si les watts te semblent trop hauts ou trop bas, ajuste-les ici. À 100 %, tout reste tel que l’appareil l’indique."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo attrezzo misura da solo la potenza. Se i watt sembrano troppo alti o bassi, regolali qui. Al 100 % tutto resta come lo indica l’attrezzo."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je apparaat meet zelf het vermogen. Lijken de watt te hoog of te laag, pas ze dan hier aan. Bij 100 % blijft alles zoals het apparaat het meldt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój sprzęt sam mierzy moc. Jeśli waty wydają się za wysokie lub za niskie, dostosuj je tutaj. Przy 100 % wszystko zostaje tak, jak podaje sprzęt."
           }
         }
       }
@@ -7913,6 +8147,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Twój okres próbny minął.\nPro teraz za pół ceny."
+          }
+        }
+      }
+    },
+    "Dein Training als fertiges Bild, direkt aus der Zusammenfassung oder dem Verlauf." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A finished picture of your workout, right from the summary or your history."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una imagen lista para compartir, desde el resumen o el historial."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une image prête à partager, depuis le résumé ou l'historique."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un'immagine pronta da condividere, dal riepilogo o dalla cronologia."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een kant-en-klare afbeelding, direct vanuit het overzicht of je geschiedenis."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gotowy obraz treningu, prosto z podsumowania lub historii."
           }
         }
       }
@@ -8807,6 +9081,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nie udało się potwierdzić zakupu."
+          }
+        }
+      }
+    },
+    "Der Sprach-Coach sagt Abschnitte, Halbzeit und Meilensteine an, auch bei gesperrtem iPhone. Deine Musik wird dabei kurz leiser." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The voice coach announces intervals, halfway and milestones, even while your iPhone is locked. Your music gets quieter for a moment."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El entrenador por voz anuncia intervalos, la mitad y los hitos, incluso con el iPhone bloqueado. Tu música baja un momento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le coach vocal annonce les intervalles, la mi-parcours et les étapes, même quand l'iPhone est verrouillé. Ta musique baisse un instant."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il coach vocale annuncia intervalli, metà allenamento e traguardi, anche con l'iPhone bloccato. La musica si abbassa per un attimo."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De spraakcoach kondigt intervallen, halverwege en mijlpalen aan, ook als je iPhone vergrendeld is. Je muziek gaat dan even zachter."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trener głosowy zapowiada odcinki, półmetek i kamienie milowe, także przy zablokowanym iPhonie. Muzyka na chwilę cichnie."
           }
         }
       }
@@ -13209,6 +13523,46 @@
         }
       }
     },
+    "Geschafft! Starkes Training." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done! Great workout."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Conseguido! Gran entrenamiento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C'est fait ! Super entraînement."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fatto! Ottimo allenamento."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klaar! Sterke training."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zrobione! Świetny trening."
+          }
+        }
+      }
+    },
     "Geschätzt – mach den Leistungstest für deinen echten Wert" : {
       "localizations" : {
         "de" : {
@@ -13521,6 +13875,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Szczyt"
+          }
+        }
+      }
+    },
+    "Gleich hast du es geschafft" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You're almost done"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya casi lo tienes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu y es presque"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ci sei quasi"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je bent er bijna"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Już prawie koniec"
+          }
+        }
+      }
+    },
+    "Gleich: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coming up: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A continuación: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À suivre : %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tra poco: %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zo meteen: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Za chwilę: %@"
           }
         }
       }
@@ -14109,6 +14543,86 @@
         }
       }
     },
+    "Halbzeit! Noch %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halfway through your workout! %@ to go"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Mitad del entrenamiento! Quedan %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mi-parcours ! Encore %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metà allenamento! Ancora %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halverwege! Nog %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Półmetek! Zostało jeszcze: %@"
+          }
+        }
+      }
+    },
+    "Hallo! Ich begleite dich durch dein Training." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hi! I'll guide you through your workout."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Hola! Te acompaño en tu entrenamiento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salut ! Je t'accompagne pendant ton entraînement."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciao! Ti accompagno durante l'allenamento."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoi! Ik begeleid je tijdens je training."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cześć! Poprowadzę cię przez trening."
+          }
+        }
+      }
+    },
     "Hart" : {
       "localizations" : {
         "en" : {
@@ -14591,6 +15105,126 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Przeciągnij w górę lub +"
+          }
+        }
+      }
+    },
+    "Hälfte geschafft. Bleib dran!" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halfway there. Keep going!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya llevas la mitad. ¡Sigue así!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La moitié est faite. Continue !"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metà è fatta. Continua così!"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De helft zit erop. Hou vol!"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Połowa za tobą. Tak trzymaj!"
+          }
+        }
+      }
+    },
+    "Höchste Stufe" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Highest level"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nivel más alto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niveau maximal"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Livello massimo"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoogste niveau"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Najwyższy poziom"
+          }
+        }
+      }
+    },
+    "Höchste Stufe und Watt lassen sich an die Anzeige deines Geräts angleichen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set the highest level and the watts to match your machine's display."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajusta el nivel máximo y los vatios a la pantalla de tu máquina."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Règle le niveau maximal et les watts selon l'écran de ton appareil."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adatta livello massimo e watt al display del tuo attrezzo."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stem het hoogste niveau en de watts af op het display van je toestel."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopasuj najwyższy poziom i waty do wyświetlacza swojego sprzętu."
           }
         }
       }
@@ -16371,6 +17005,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kilometry · km/h"
+          }
+        }
+      }
+    },
+    "Korrektur" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correction"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corrección"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correction"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correzione"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correctie"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korekta"
           }
         }
       }
@@ -19691,6 +20365,86 @@
         }
       }
     },
+    "Neues iPhone oder Upcycle neu installiert? Verlauf und Medaillen kommen von selbst zurück. Der Puls bleibt auf diesem Gerät." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New iPhone or reinstalled Upcycle? Your history and medals come back on their own. Heart rate stays on this device."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿iPhone nuevo o Upcycle reinstalado? Tu historial y tus medallas vuelven solos. El pulso se queda en este dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouvel iPhone ou Upcycle réinstallé ? Ton historique et tes médailles reviennent tout seuls. La fréquence cardiaque reste sur cet appareil."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuovo iPhone o Upcycle reinstallata? Cronologia e medaglie tornano da sole. Il battito resta su questo dispositivo."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieuwe iPhone of Upcycle opnieuw geïnstalleerd? Je geschiedenis en medailles komen vanzelf terug. Je hartslag blijft op dit apparaat."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nowy iPhone albo Upcycle zainstalowany od nowa? Historia i medale wrócą same. Tętno zostaje na tym urządzeniu."
+          }
+        }
+      }
+    },
+    "Neues iPhone? Deine Trainings und Medaillen kommen von selbst zurück." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New iPhone? Your workouts and medals come back by themselves."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿iPhone nuevo? Tus entrenamientos y medallas vuelven solos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouvel iPhone ? Tes entraînements et médailles reviennent tout seuls."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuovo iPhone? Allenamenti e medaglie tornano da soli."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieuwe iPhone? Je trainingen en medailles komen vanzelf terug."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nowy iPhone? Treningi i medale wrócą same."
+          }
+        }
+      }
+    },
     "Nicht verbunden" : {
       "localizations" : {
         "en" : {
@@ -19773,6 +20527,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jeszcze %@ km do „%@”"
+          }
+        }
+      }
+    },
+    "Noch 30 Sekunden. Du schaffst das!" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 seconds left. You've got this!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quedan 30 segundos. ¡Tú puedes!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encore 30 secondes. Tu vas y arriver !"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ancora 30 secondi. Ce la fai!"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nog 30 seconden. Je kunt het!"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeszcze 30 sekund. Dasz radę!"
+          }
+        }
+      }
+    },
+    "Noch 30 Sekunden. Zieh durch!" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 seconds left. Push through!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quedan 30 segundos. ¡Dale fuerte!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encore 30 secondes. Ne lâche rien !"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ancora 30 secondi. Non mollare!"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nog 30 seconden. Zet door!"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeszcze 30 sekund. Dawaj!"
           }
         }
       }
@@ -20573,6 +21407,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tempo"
+          }
+        }
+      }
+    },
+    "Passt zu deinem Bike" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Matches your bike"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A la medida de tu bici"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adapté à ton vélo"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su misura per la tua bici"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Past bij je fiets"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopasowane do roweru"
           }
         }
       }
@@ -22785,6 +23659,86 @@
         }
       }
     },
+    "Sag „Starte mein Training mit Upcycle“ und steig auf." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Say “Start my workout with Upcycle” and hop on."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Di «Empieza mi entrenamiento con Upcycle» y súbete."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dis « Démarre mon entraînement avec Upcycle » et c'est parti."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Di' «Inizia il mio allenamento con Upcycle» e sali."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeg ‘Start mijn training met Upcycle’ en stap op."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Powiedz „Rozpocznij mój trening z Upcycle” i wsiadaj."
+          }
+        }
+      }
+    },
+    "Sagt dir Abschnitte, Halbzeit und Meilensteine an. Mit Pro in den Einstellungen einschalten." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Announces intervals, halfway and milestones. Turn it on in Settings with Pro."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anuncia intervalos, la mitad y los hitos. Actívalo en Ajustes con Pro."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annonce les intervalles, la mi-parcours et les étapes. À activer dans les réglages avec Pro."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuncia intervalli, metà allenamento e traguardi. Attivalo nelle impostazioni con Pro."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kondigt intervallen, halverwege en mijlpalen aan. Zet hem met Pro aan in de instellingen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapowiada odcinki, półmetek i kamienie milowe. Włącz go w ustawieniach z Pro."
+          }
+        }
+      }
+    },
     "Schlagzahl" : {
       "localizations" : {
         "en" : {
@@ -23163,6 +24117,46 @@
         }
       }
     },
+    "Sicherung in iCloud" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup in iCloud"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia en iCloud"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sauvegarde dans iCloud"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup su iCloud"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reservekopie in iCloud"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopia w iCloud"
+          }
+        }
+      }
+    },
     "Sichtbar als „Upcycle Bike“ oder unter dem Namen deines iPhones" : {
       "localizations" : {
         "en" : {
@@ -23443,6 +24437,46 @@
         }
       }
     },
+    "So viele Stufen hat dein Bike. Hat es zum Beispiel 16, stell hier 16 ein, dann zeigt Upcycle dieselbe Stufe wie dein Bike." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How many levels your bike has. If it has 16, for example, set 16 here and Upcycle shows the same level as your bike."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuántos niveles tiene tu bici. Si tiene 16, por ejemplo, pon 16 aquí y Upcycle mostrará el mismo nivel que tu bici."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le nombre de niveaux de ton vélo. S’il en a 16, par exemple, règle 16 ici et Upcycle affiche le même niveau que ton vélo."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quanti livelli ha la tua bici. Se ne ha 16, ad esempio, imposta 16 qui e Upcycle mostrerà lo stesso livello della tua bici."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoveel niveaus heeft je fiets. Heeft hij er bijvoorbeeld 16, stel dan hier 16 in en Upcycle toont hetzelfde niveau als je fiets."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tyle poziomów ma twój rower. Jeśli ma na przykład 16, ustaw tu 16, a Upcycle pokaże ten sam poziom co rower."
+          }
+        }
+      }
+    },
     "So viele Watt hältst du etwa eine Stunde lang (Profis sagen FTP). Trainings mit Watt-Zielen und Auto-Watt richten sich danach. Genau wird der Wert mit dem Programm „Leistungstest“ – am besten alle 6 Wochen." : {
       "localizations" : {
         "de" : {
@@ -23669,6 +24703,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wysportowany"
+          }
+        }
+      }
+    },
+    "Sprach-Coach" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voice coach"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrenador por voz"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coach vocal"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coach vocale"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spraakcoach"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trener głosowy"
           }
         }
       }
@@ -24207,6 +25281,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Start"
+          }
+        }
+      }
+    },
+    "Start mit Siri" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start with Siri"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empieza con Siri"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Démarrer avec Siri"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inizia con Siri"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start met Siri"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start z Siri"
           }
         }
       }
@@ -25957,6 +27071,46 @@
         }
       }
     },
+    "Training als Bild teilen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share your workout as a picture"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparte tu entrenamiento como imagen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partager ton entraînement en image"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Condividi l'allenamento come immagine"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deel je training als afbeelding"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Udostępnij trening jako obraz"
+          }
+        }
+      }
+    },
     "Training bearbeiten" : {
       "localizations" : {
         "en" : {
@@ -26033,6 +27187,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kontynuować trening?"
+          }
+        }
+      }
+    },
+    "Training starten" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start workout"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar entrenamiento"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Démarrer l'entraînement"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inizia allenamento"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Training starten"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozpocznij trening"
           }
         }
       }
@@ -26249,42 +27443,42 @@
         }
       }
     },
-    "Trainings bleiben auf deinem iPhone und, wenn du willst, in Apple Health. Nach Strava geht nur, was du selbst hochlädst. Kein Konto, kein Tracking." : {
+    "Trainings in iCloud sichern" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Workouts stay on your iPhone and, if you like, in Apple Health. Only what you upload yourself goes to Strava. No account, no tracking."
+            "value" : "Back up workouts to iCloud"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tus entrenamientos se quedan en tu iPhone y, si quieres, en Apple Salud. A Strava solo va lo que subes tú. Sin cuenta, sin rastreo."
+            "value" : "Guardar entrenamientos en iCloud"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tes entraînements restent sur ton iPhone et, si tu veux, dans Apple Santé. Seul ce que tu envoies toi-même va sur Strava. Pas de compte, pas de pistage."
+            "value" : "Sauvegarder les entraînements sur iCloud"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I tuoi allenamenti restano sul tuo iPhone e, se vuoi, in Apple Salute. Su Strava va solo ciò che carichi tu. Nessun account, nessun tracciamento."
+            "value" : "Salva gli allenamenti su iCloud"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trainingen blijven op je iPhone en, als je wilt, in Apple Gezondheid. Naar Strava gaat alleen wat je zelf uploadt. Geen account, geen tracking."
+            "value" : "Trainingen in iCloud bewaren"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Treningi zostają na twoim iPhonie i, jeśli chcesz, w Apple Zdrowie. Do Stravy trafia tylko to, co sam prześlesz. Bez konta, bez śledzenia."
+            "value" : "Zapisuj treningi w iCloud"
           }
         }
       }
@@ -27709,6 +28903,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Upcycle został zamknięty podczas treningu. Twój trening jest zapisany."
+          }
+        }
+      }
+    },
+    "Upcycle zeigt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle shows"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle muestra"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle affiche"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle mostra"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle toont"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcycle pokazuje"
           }
         }
       }
@@ -29245,6 +30479,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Utrzymuj waty.\nAutomatycznie."
+          }
+        }
+      }
+    },
+    "Watt korrigieren" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correct watts"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corregir vatios"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corriger les watts"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correggi i watt"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watt corrigeren"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skoryguj waty"
           }
         }
       }
@@ -31375,6 +32649,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "osiągalny"
+          }
+        }
+      }
+    },
+    "iCloud ist auf diesem Gerät aus. Einstellungen → dein Name → iCloud." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud is off on this device. Settings → your name → iCloud."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud está desactivado en este dispositivo. Ajustes → tu nombre → iCloud."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud est désactivé sur cet appareil. Réglages → ton nom → iCloud."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud è disattivato su questo dispositivo. Impostazioni → il tuo nome → iCloud."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud staat uit op dit apparaat. Instellingen → je naam → iCloud."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud jest wyłączony na tym urządzeniu. Ustawienia → twoje imię → iCloud."
           }
         }
       }
@@ -35021,6 +36335,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Otwórz aplikację Watch na iPhonie, stuknij „Zainstaluj” przy Upcycle, a potem raz otwórz Upcycle na zegarku."
+          }
+        }
+      }
+    },
+    "Öffnet Upcycle und startet dein Training, sobald dein Gerät verbunden ist." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens Upcycle and starts your workout once your machine is connected."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Upcycle y empieza tu entrenamiento cuando tu máquina esté conectada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre Upcycle et démarre ton entraînement dès que ton appareil est connecté."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apre Upcycle e avvia l'allenamento appena l'attrezzo è connesso."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opent Upcycle en start je training zodra je toestel verbonden is."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwiera Upcycle i rozpoczyna trening, gdy sprzęt się połączy."
           }
         }
       }

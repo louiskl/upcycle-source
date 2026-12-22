@@ -113,6 +113,7 @@ final class ToorxDriver: SerialBikeDriver, BikeDriver {
     }
     private let variant: Variant
     private var sentLevel: UInt8?
+    private var loggedSends = 0
 
     /// iConsole+ consoles whose FTMS stayed silent (BikeManager) get the official app's own-protocol flow
     /// (iC+Training): hello, wait for the console's answer, then setup one at a time. See `originalSetup`.
@@ -194,6 +195,11 @@ final class ToorxDriver: SerialBikeDriver, BikeDriver {
             return send(Self.originalLevelCommand(Int(level), ids: ids))
         }
         sentLevel = level
+        // Report shows what was sent (Albert, iConsole+0198: resistance goes up right after connecting).
+        if loggedSends < 6 {
+            loggedSends += 1
+            EventLog.add("\(variant.name) Widerstand senden: Stufe \(level)")
+        }
         send(Self.resistanceCommand(Int(level), variant: variant))
     }
 

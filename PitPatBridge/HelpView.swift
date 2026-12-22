@@ -31,7 +31,7 @@ struct HelpView: View {
         ("Trainings auf Strava & Co.",
          "Upcycle speichert jedes Training in Apple Health. Strava holt aus Health von selbst nur Trainings der Apple-Trainings-App – für Upcycle-Fahrten lädt eine App wie HealthFit sie automatisch hoch. Oder im Verlauf ein Training lange drücken → FIT oder TCX teilen und bei Strava, Garmin & Co. importieren."),
         ("Wo liegen meine Daten?",
-         "Trainings bleiben auf deinem iPhone und, wenn du willst, in Apple Health. Nach Strava geht nur, was du selbst hochlädst. Kein Konto, kein Tracking."),
+         "Auf deinem iPhone, als Kopie in deiner eigenen iCloud (abschaltbar in den Einstellungen) und, wenn du willst, in Apple Health. Nach Strava geht nur, was du selbst hochlädst. Kein Konto, kein Tracking."),
     ]
 
     var body: some View {

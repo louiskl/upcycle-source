@@ -27,8 +27,11 @@ struct ConnectView: View {
     @ObservedObject var store: ProStore
     @ObservedObject var custom: CustomWorkouts
     @Binding var program: TrainingProgram?
+    /// Nothing else on screen (summary, resume question, paywall): a start by Siri may go ahead.
+    var mayAutoStart = true
     let onStart: () -> Void
 
+    @ObservedObject private var siri = SiriStart.shared
     @State private var showPulse = UserDefaults.standard.string(forKey: "shot") == "pulse"
     @State private var showBridgeInfo = UserDefaults.standard.string(forKey: "shot") == "bridgeinfo"
     @State private var showDiagnostics = false
@@ -63,6 +66,12 @@ struct ConnectView: View {
     var body: some View {
         content
             .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { isWide = $0 }
+            .task(id: [siri.requestedAt != nil, bike.isConnected, mayAutoStart]) {
+                guard siri.requestedAt != nil, bike.isConnected, mayAutoStart, !showCountdown else { return }
+                try? await Task.sleep(for: .seconds(1))   // launch: "Training fortsetzen?" may still come up
+                guard !Task.isCancelled, siri.take() else { return }
+                startBySiri()
+            }
     }
 
     private var content: some View {
@@ -469,6 +478,12 @@ struct ConnectView: View {
     private func startPlanned(_ p: TrainingProgram) {
         mode = .presets
         program = p
+        startTapped()
+    }
+
+    private func startBySiri() {
+        if let p = SiriStart.planned(bike.equipment), !store.requiresPro(p) { return startPlanned(p) }
+        if store.requiresPro(program) { mode = .free; program = nil }
         startTapped()
     }
 

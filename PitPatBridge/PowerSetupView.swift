@@ -9,6 +9,7 @@ struct PowerSetupView: View {
 
     @AppStorage(SettingsKey.ftp) private var ftp = 150
     @AppStorage(SettingsKey.powerFactor) private var powerFactor = SettingsDefault.powerFactor
+    @AppStorage(SettingsKey.wattCorrection) private var wattCorrection = 100
     @State private var referenceWatts = ""
     @FocusState private var fieldFocused: Bool
     @Environment(\.dismiss) private var dismiss
@@ -27,7 +28,9 @@ struct PowerSetupView: View {
                     Text("So viele Watt hältst du etwa eine Stunde lang (Profis sagen FTP). Trainings mit Watt-Zielen und Auto-Watt richten sich danach. Genau wird der Wert mit dem Programm „Leistungstest“ – am besten alle 6 Wochen.")
                 }
 
-                if bike.capabilities.measuresPower {
+                if let own = bike.bikeWatts {
+                    correction(own)
+                } else if bike.capabilities.measuresPower {
                     Section("Kalibrierung") {
                         Label("Dein Gerät misst die Leistung selbst.", systemImage: "checkmark.seal.fill")
                             .foregroundStyle(Theme.accent)
@@ -54,9 +57,27 @@ struct PowerSetupView: View {
         return "Gemessen am \(testedAt.formatted(date: .abbreviated, time: .omitted))"
     }
 
+    /// The machine sends its own watts, but some are far off.
+    private func correction(_ own: Int) -> some View {
+        Section {
+            LabeledContent("Dein Gerät meldet", value: "\(own) W")
+            LabeledContent("Upcycle zeigt", value: "\(bike.watts) W")
+            VStack(alignment: .leading) {
+                LabeledContent("Korrektur", value: "\(wattCorrection) %")
+                Slider(value: Binding(get: { Double(wattCorrection) }, set: { wattCorrection = Int($0) }), in: 40...160, step: 1)
+                    .accessibilityLabel("Korrektur")
+            }
+            if wattCorrection != 100 { Button("Zurücksetzen") { wattCorrection = 100 } }
+        } header: {
+            Text("Watt korrigieren")
+        } footer: {
+            Text("Dein Gerät misst die Leistung selbst. Wirken die Watt zu hoch oder zu niedrig, passe sie hier an. Bei 100 % bleibt alles, wie das Gerät es meldet.")
+        }
+    }
+
     @ViewBuilder private var calibration: some View {
         Section {
-            LabeledContent("Jetzt", value: String(localized: "Stufe \(bike.resistance) · \(bike.cadence) rpm"))
+            LabeledContent("Jetzt", value: String(localized: "Stufe \(LevelScale.shown(Int(bike.resistance))) · \(bike.cadence) rpm"))
             LabeledContent("Upcycle schätzt", value: "\(bike.watts) W")
             TextField("Echte Watt (z. B. vom Leistungsmesser)", text: $referenceWatts)
                 .keyboardType(.numberPad)

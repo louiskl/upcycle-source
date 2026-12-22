@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.1-beta-source.40 — 2026-12-22
+
+Source for TestFlight build 40 (1.1).
+
+- Rides can be shared as a picture, are copied to the rider's own iCloud (without heart rate) and come back after a
+  reinstall. Spoken coach (Pro). Start a ride by Siri or a shortcut.
+- Level display on the bike's own scale (highest level can be set) and a correction for bikes that report wrong watts.
+- iConsole+ over FTMS: a console that only follows the simulation grade is steered step by step to the wanted level
+  while the rider pedals, instead of getting one fixed grade.
+- Schwinn IC3.5 (FTMS): op `04` is sent as a two-byte level in 0.1 units.
+- Merach S15 (FTMS): a level field that is always 0 is no longer taken as a level.
+- Cardiofit: when the speed field stays 0 while counters and watts go on, the ride continues with an estimated cadence.
+- None of the bike changes above has been confirmed on the physical bike yet.
+
 ## 1.0.5-beta-source.39 — 2026-12-22
 
 Source for TestFlight build 39 (1.0.5).

@@ -1,0 +1,80 @@
+{
+  "sourceLanguage": "de",
+  "strings": {
+    "Starte mein Training mit ${applicationName}": {
+      "localizations": {
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Starte mein Training mit ${applicationName}",
+              "Training starten mit ${applicationName}",
+              "Starte ${applicationName}"
+            ]
+          }
+        },
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Start my workout with ${applicationName}",
+              "Start a workout with ${applicationName}",
+              "Start ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Démarre mon entraînement avec ${applicationName}",
+              "Commence l'entraînement avec ${applicationName}",
+              "Démarre ${applicationName}"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Empieza mi entrenamiento con ${applicationName}",
+              "Iniciar entrenamiento con ${applicationName}",
+              "Inicia ${applicationName}"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Inizia il mio allenamento con ${applicationName}",
+              "Avvia l'allenamento con ${applicationName}",
+              "Avvia ${applicationName}"
+            ]
+          }
+        },
+        "nl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Start mijn training met ${applicationName}",
+              "Begin training met ${applicationName}",
+              "Start ${applicationName}"
+            ]
+          }
+        },
+        "pl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Rozpocznij mój trening z ${applicationName}",
+              "Zacznij trening z ${applicationName}",
+              "Uruchom ${applicationName}"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

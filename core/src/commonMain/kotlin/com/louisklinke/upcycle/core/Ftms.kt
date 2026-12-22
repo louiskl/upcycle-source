@@ -5,6 +5,7 @@ package com.louisklinke.upcycle.core
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.pow
 
 /** The app's resistance scale; drivers map it onto their bike's own range. */
 const val MAX_RESISTANCE = 32
@@ -334,24 +335,41 @@ object FtmsParser {
  * (QZ #4820). So: raw first (unchanged). If the reported level hasn't reached a sent level 4.5 s later, try the next
  * format: level × 10 in one byte, sint16 × 10, simulation grade. The first one the console follows stays for the connection;
  * after the last one it goes back to raw and stops trying. Only for iConsole+ names: other bikes never change.
+ *
+ * Simulation is steered, not sent once: Wilfried's console (Build 39, 22.12.2026) only moves on a grade, but by its own scale
+ * (−3.5 % → level 32, +10 % → level 1), and adopting those levels made it jump between the two. So: never a negative grade,
+ * start small, and change the grade step by step until the console reports the wanted level, then leave it alone.
  */
 class FtmsLevelProbe {
     enum class Format { RAW, TIMES10, SINT16, SIMULATION }
-    enum class Outcome { NONE, FOLLOWED, SWITCHED }
+    /** SWITCHED: send the level again in the new format. ADJUST: write `command` again now, the grade changed. */
+    enum class Outcome { NONE, FOLLOWED, SWITCHED, ADJUST }
 
     var format = Format.RAW
+        private set
+    /** Simulation: the grade in percent sent for the current level. */
+    var grade = 0.0
         private set
     private var done = false
     private var target: Double? = null
     private var before = 0.0
     private var since = 0.0
 
+    // Simulation only.
+    private var perLevel = START_PER_LEVEL
+    private var steering = false
+    private var landed = false
+    private var lastLevel = 0.0
+    private var lastUp: Boolean? = null
+    private var flips = 0
+
     /** A sent level waits for the console (also across a format switch until the resend): its old level must not
-     *  count as "rider turned the knob", or the app snaps back to it. */
+     *  count as "rider turned the knob", or the app snaps back to it. In simulation always: the level is the console's own. */
     val waiting get() = target != null
 
-    /** A level command went out (device units); `reported` = what the console says now. */
+    /** Call before `command`: this level (device units) goes out now; `reported` = what the console says now. */
     fun sent(device: Double, reported: Double?, now: Double) {
+        if (format == Format.SIMULATION) return aim(device, now)
         if (done || reported == null) return
         if (target == null) {
             if (abs(reported - device) < 0.5) return
@@ -361,30 +379,65 @@ class FtmsLevelProbe {
         target = if (abs(device - before) < 0.5) null else device
     }
 
-    /** The console's reported level (device units). SWITCHED: send the level again in the new format. */
-    fun reported(device: Double, now: Double): Outcome {
+    /** ERG by watts took over: no grades until the next level. */
+    fun pause() { steering = false }
+
+    /** The console's reported level (device units). */
+    fun reported(device: Double, pedalling: Boolean, now: Double): Outcome {
         val t = target ?: return Outcome.NONE
+        if (format == Format.SIMULATION) return steer(device, t, pedalling, now)
+        // It must land on the target (a partial move, e.g. raw 20 read as 2.0, or a × 10 read as level 50 slamming to max,
+        // is not "followed").
         val moved = device - before
-        // Simulation: the console picks its own level, so any move the right way. Levels: it must land on the target
-        // (a partial move, e.g. raw 20 read as 2.0, or a × 10 read as level 50 slamming to max, is not "followed").
-        val followed = abs(moved) >= 0.5 && moved * (t - before) > 0 &&
-            (format == Format.SIMULATION || abs(device - t) <= 1)
-        if (followed) { target = null; done = true; return Outcome.FOLLOWED }
+        if (abs(moved) >= 0.5 && moved * (t - before) > 0 && abs(device - t) <= 1) { target = null; done = true; return Outcome.FOLLOWED }
         // 4.5 s: a slow console that takes raw still counts as raw (the old level is hidden meanwhile, so waiting is free).
         if (now - since < 4.5) return Outcome.NONE
-        if (format == Format.SIMULATION) { format = Format.RAW; done = true; target = null }
-        else { format = Format.entries[format.ordinal + 1]; since = now }
+        format = Format.entries[format.ordinal + 1]; since = now
         return Outcome.SWITCHED
     }
 
-    fun command(device: Double, gradePercent: Double): ByteArray = when (format) {
+    private fun aim(device: Double, now: Double) {
+        val steps = max(device - 1, 0.0)
+        // What worked for the last level, but at most double the grade at once: the console's scale may not be linear.
+        grade = min(steps * perLevel, max(steps * START_PER_LEVEL, grade * 2)).coerceIn(0.0, MAX_GRADE)
+        target = device; since = now; steering = true; lastUp = null; flips = 0
+    }
+
+    private fun steer(level: Double, t: Double, pedalling: Boolean, now: Double): Outcome {
+        if (level != lastLevel) { lastLevel = level; since = now }   // the motor is still moving
+        if (!steering || !pedalling || now - since < 2) return Outcome.NONE
+        val steps = t - 1
+        val tooHeavy = level > t
+        // Close enough, or back and forth often enough: stay on the lighter side.
+        if (abs(level - t) <= 1 || (flips >= 6 && !tooHeavy)) {
+            steering = false; landed = true
+            return Outcome.FOLLOWED
+        }
+        if (steps <= 0) return Outcome.NONE                          // level 1 = flat, nothing below
+        if (lastUp == tooHeavy) flips++
+        lastUp = !tooHeavy
+        val next = min(grade * (t / max(level, 1.0)).coerceIn(1 / 1.5, 1.5).pow(1.0 / (1 + flips)), MAX_GRADE)
+        since = now
+        if (next == grade) {
+            if (landed || level >= t / 2) return Outcome.NONE
+            // Even the steepest grade does nothing: back to raw for good.
+            format = Format.RAW; done = true; target = null
+            return Outcome.SWITCHED
+        }
+        grade = next; perLevel = next / steps
+        return Outcome.ADJUST
+    }
+
+    fun command(device: Double): ByteArray = when (format) {
         Format.RAW -> FtmsCommand.setResistance(device)
         Format.TIMES10 -> FtmsCommand.setResistance(device * 10)
         Format.SINT16 -> FtmsCommand.setResistance16(device)
-        Format.SIMULATION -> FtmsCommand.simulation(gradePercent)
+        Format.SIMULATION -> FtmsCommand.simulation(grade)
     }
 
     companion object {
+        private const val START_PER_LEVEL = 0.5
+        private const val MAX_GRADE = 300.0   // sint16 in 0.01 % ends at 327
         fun forName(name: String): FtmsLevelProbe? = if (name.uppercase().startsWith("ICONSOLE+")) FtmsLevelProbe() else null
     }
 }
@@ -438,7 +491,8 @@ data class FtmsQuirks(
     val ignoresReportedLevel: Boolean = false,
 ) {
     companion object {
-        private val twoByteNames = listOf("JFBK5.0", "JFBK7.0", "DIRETO XR", "YPBM", "FIT_BK", "RAVE", "SPEEDRACEX", "MRK-S28", "USDC-D700", "FS-YK")
+        private val twoByteNames = listOf("JFBK5.0", "JFBK7.0", "DIRETO XR", "YPBM", "FIT_BK", "RAVE", "SPEEDRACEX", "MRK-S28", "USDC-D700", "FS-YK",
+            "IC3.5")   // states 0–100 in 0.1 units; one byte (26 as `04 1a`) sent it to its maximum (Dennis, 22.12.2026)
 
         private class LevelModel(val prefix: String, val level: Boolean, val max: Double?, val times10: Boolean)
         /** From QZ `ftmsbike.cpp`: these need the level command even when they announce simulation. */

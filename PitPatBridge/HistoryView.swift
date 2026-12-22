@@ -62,6 +62,7 @@ struct HistoryView: View {
             .navigationTitle("Verlauf")
             .navigationDestination(for: Ride.self) { RideDetailView(summary: $0, store: store) }
             .refreshable { rides = RideStore.all() }
+            .onReceive(NotificationCenter.default.publisher(for: RideCloud.changed)) { _ in rides = RideStore.all() }
         }
         .onAppear {
             rides = RideStore.all()
@@ -83,7 +84,8 @@ struct HistoryView: View {
 
     /// Long press on a ride: share, export or delete.
     @ViewBuilder private func rideMenu(_ ride: Ride) -> some View {
-        ShareLink(item: shareText(ride)) { Label("Teilen", systemImage: "square.and.arrow.up") }
+        ShareImageLink(ride: ride) { Label("Bild teilen", systemImage: "photo") }
+        ShareLink(item: shareText(ride)) { Label("Text", systemImage: "text.quote") }
         ShareLink(item: RideFile(ride: ride, format: .tcx), preview: SharePreview(ride.name)) { Label("TCX", systemImage: "doc") }
         ShareLink(item: RideFile(ride: ride, format: .fit), preview: SharePreview(ride.name)) { Label("FIT", systemImage: "doc") }
         if Strava.shared.isConnected && Strava.shared.activityURL(ride.id) == nil {
@@ -91,6 +93,7 @@ struct HistoryView: View {
         }
         Button("Löschen", systemImage: "trash", role: .destructive) {
             withAnimation { RideStore.delete(ride.id); rides = RideStore.all() }
+            RideCloud.shared.sync()
         }
     }
 }
@@ -102,7 +105,7 @@ private func shareText(_ ride: Ride) -> String {
     if ride.kind == .treadmill { text = text.replacingOccurrences(of: "🚴", with: "🏃") }
     if ride.kind == .rower { text = text.replacingOccurrences(of: "🚴", with: "🚣") }
     if ride.avgHeartRate > 0 { text += String(localized: ", Ø \(ride.avgHeartRate) bpm") }
-    return text + " – Upcycle"
+    return text + " – Upcycle https://getupcycle.de"
 }
 
 /// The one header: this week (ring against the weekly goal, ride time big, km and kcal small),
@@ -254,7 +257,7 @@ struct RideDetailView: View {
                 switch summary.kind {
                 case .treadmill: chip(LocalizedStringKey("Ø \(Units.paceUnit)"), Units.paceText(summary.avgSpeed))
                 case .rower: chip("Ø /500 m", MachineMath.splitText(speedKmh: summary.avgSpeed))
-                default: chip("Ø Stufe", summary.avgResistance.formatted(.number.precision(.fractionLength(1))))
+                default: chip("Ø Stufe", LevelScale.shown(summary.avgResistance).formatted(.number.precision(.fractionLength(1))))
                 }
             }
         }
@@ -305,7 +308,7 @@ private struct CurveCard: View {
             switch self { case .heart: UC.Metric.heart; case .watts: UC.lime; case .speed: UC.Metric.speed; case .cadence: UC.Metric.cadence; case .resistance: UC.Metric.resistance }
         }
         var key: KeyPath<Ride.Sample, Int> {
-            switch self { case .heart: \.heartRate; case .watts: \.watts; case .speed: \.speedInt; case .cadence: \.cadence; case .resistance: \.resistance }
+            switch self { case .heart: \.heartRate; case .watts: \.watts; case .speed: \.speedInt; case .cadence: \.cadence; case .resistance: \.shownResistance }
         }
     }
 
@@ -415,7 +418,7 @@ extension CurveCard {
                 case .heart: r.avgHeartRate > 0 ? Double(r.avgHeartRate) : nil
                 case .cadence: Double(r.avgCadence)
                 case .speed: Units.speed(r.avgSpeed)
-                case .resistance: r.avgResistance
+                case .resistance: LevelScale.shown(r.avgResistance)
                 }
             }
             return v.isEmpty ? nil : v.reduce(0, +) / Double(v.count)
@@ -523,12 +526,13 @@ private struct SplitBars: View {
 
 // MARK: - Export
 
-/// Share menu with the ride as text, TCX or FIT file.
+/// Share menu with the ride as picture, text, TCX or FIT file.
 struct ExportMenu: View {
     let ride: Ride
 
     var body: some View {
         Menu {
+            ShareImageLink(ride: ride) { Label("Bild teilen", systemImage: "photo") }
             ShareLink(item: shareText(ride)) { Label("Text", systemImage: "text.quote") }
             ShareLink(item: RideFile(ride: ride, format: .tcx), preview: SharePreview(ride.name)) {
                 Label("TCX", systemImage: "doc")

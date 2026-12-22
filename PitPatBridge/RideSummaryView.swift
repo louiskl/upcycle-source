@@ -96,6 +96,12 @@ struct RideSummaryView: View {
                         }
 
                         if !store.isPro, let nudge { proCard(nudge) }
+                        ShareImageLink(ride: ride) {
+                            Label("Bild teilen", systemImage: "square.and.arrow.up")
+                                .font(Theme.label(16)).foregroundStyle(UC.lime)
+                                .frame(maxWidth: .infinity).padding(.vertical, 16)
+                                .background(UC.limeSoft, in: Capsule())
+                        }
                         StravaButton(ride: ride)
                         NavigationLink {
                             RideDetailView(summary: ride, store: store)

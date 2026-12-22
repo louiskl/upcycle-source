@@ -119,6 +119,8 @@ final class BikeManager: NSObject, ObservableObject {
     /// False until the bike sends its own speed; until then speed comes from cadence.
     private var bikeHasSpeed = false
     private var lastReadingAt: Date?
+    /// What the bike itself sends as power, before the rider's correction; nil = it sends none.
+    private(set) var bikeWatts: Int?
 
     override init() {
         super.init()
@@ -152,12 +154,14 @@ final class BikeManager: NSObject, ObservableObject {
 
     /// Steps from the current TARGET, never from the bike's last report.
     func adjustResistance(by delta: Int) {
-        requestResistance(UInt8(min(max(Int(targetResistance) + delta, 1), Int(Self.maxResistance))))
+        requestResistance(UInt8(LevelScale.stepped(Int(targetResistance), by: delta)))
     }
 
     /// ERG on the bike itself, if it can. Returns false otherwise (the app then regulates).
     func setTargetPower(_ watts: Int) -> Bool {
-        driver?.setTargetPower(watts) ?? false
+        // The bike holds its own watts: undo the rider's correction, or it would hold the wrong power.
+        let factor = bikeWatts == nil ? 1 : UserDefaults.standard.wattCorrection
+        return driver?.setTargetPower(factor == 1 ? watts : Int((Double(watts) / factor).rounded())) ?? false
     }
 
     // MARK: - Treadmill
@@ -298,6 +302,11 @@ final class BikeManager: NSObject, ObservableObject {
     }
 
     private func handle(_ reading: BikeReading) {
+        var reading = reading
+        bikeWatts = reading.watts
+        // Some bikes measure far too high (Marco, Ivan): the rider's correction, only for the bike's own watts.
+        let factor = UserDefaults.standard.wattCorrection
+        if factor != 1, let w = reading.watts { reading.watts = Int((Double(w) * factor).rounded()) }
         // Cadence sensor / power meter the rider picked next to the bike (QZ-style); unchanged without one.
         var r = isDemo ? reading : ExtraSensors.shared.merged(reading)
         if r.equipment == .elliptical {
@@ -576,6 +585,7 @@ final class BikeManager: NSObject, ObservableObject {
         bikeHasOdometer = false
         bikeHasSpeed = false
         lastReadingAt = nil
+        bikeWatts = nil
         equipment = .home
         inclinePercent = nil
         strokes = nil

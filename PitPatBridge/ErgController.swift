@@ -63,7 +63,7 @@ final class ErgController: ObservableObject {
             let error = target - bike.watts
             guard abs(error) > max(10, target / 12) else { return }
             lastStep = Date()
-            bike.adjustResistance(by: error > 0 ? 1 : -1)
+            bike.requestResistance(UInt8(max(1, Int(bike.targetResistance) + (error > 0 ? 1 : -1))))
         } else {
             bike.requestResistance(Self.level(forWatts: target, cadence: cadence,
                                               factor: UserDefaults.standard.powerFactor,

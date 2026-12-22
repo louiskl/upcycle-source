@@ -21,6 +21,7 @@ struct PaywallView: View {
     private var allFeatures: [Feature] { [
         Feature(icon: "antenna.radiowaves.left.and.right", title: Equipment.home.bridgeTitle, free: "\(ProStore.FreeLimit.bridgeMinutes) min/Tag", pro: "Ohne Limit", reason: .bridge),
         Feature(icon: "list.bullet.rectangle.fill", title: "Programme", free: "\(ProStore.FreeLimit.presets)", pro: "Alle + Zufall", reason: .training),
+        Feature(icon: "speaker.wave.2.fill", title: "Sprach-Coach", free: nil, pro: nil, reason: .training),
         Feature(icon: "calendar", title: "Trainingspläne mit Erinnerung", free: nil, pro: nil, reason: .plan),
         Feature(icon: "square.and.pencil", title: "Eigene Trainings & .zwo", free: nil, pro: nil, reason: .training),
         Feature(icon: "scope", title: "Auto-Watt & Leistungstest", free: nil, pro: nil, reason: .erg),

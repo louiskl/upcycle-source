@@ -1973,6 +1973,331 @@
  {
   "fn": "sportsplus.run",
   "args": {
+   "variant": "cardiofit",
+   "steps": [
+    "203000760123003900000023",
+    "20200000012300390000009d",
+    "20300076012500400000002c",
+    "2020000001250040000000a6",
+    "202000000127004200000000",
+    "202000000127004200000000",
+    "202000000127004200000000",
+    "202000000127004200000000",
+    "202000000127004200000000",
+    "202000000127004200000000",
+    "202000000127004200000000",
+    "202000000127004200000000",
+    "202000000127004200000000",
+    "202000000127004200000000",
+    "202000000127004200000000",
+    "202000000127004200000000",
+    "202000000127004200000000",
+    "202000000127004200000000",
+    "202000000127004200000000",
+    "202000000127004200000000",
+    "202000000127004200000000",
+    "202000000127004200000000",
+    "202000000127004200000000",
+    "202000000127004200000000",
+    "202000000127004200000000",
+    "202000000127004200000000",
+    "202000000127004200000000",
+    "202000000127004200000000",
+    "202000000127004200000000",
+    "202000000127004200000000",
+    "202000000127004200000000",
+    "202000000127004200000000",
+    "202000000127004200000000",
+    "202000000127004200000000",
+    "202000000127004200000000",
+    "202000000127004200000000",
+    "202000000127004200000000",
+    "202000000127004200000000",
+    "202000000127004200000000",
+    "202000000127004200000000",
+    "202000000127004200000000",
+    "202000000127004200000000",
+    "202000000127004200000000",
+    "202000000127004200000000",
+    "202000000127004200000000"
+   ]
+  },
+  "out": [
+   {
+    "cadence": 0,
+    "changed": true,
+    "speedKmh": 0,
+    "watts": 118
+   },
+   {
+    "cadence": 0,
+    "changed": true,
+    "speedKmh": 0,
+    "watts": 118
+   },
+   {
+    "cadence": 0,
+    "changed": true,
+    "speedKmh": 0,
+    "watts": 118
+   },
+   {
+    "cadence": 0,
+    "changed": true,
+    "speedKmh": 0,
+    "watts": 118
+   },
+   {
+    "cadence": 60,
+    "changed": true,
+    "speedKmh": 22.498573200000003,
+    "watts": 118
+   },
+   {
+    "cadence": 60,
+    "changed": true,
+    "speedKmh": 22.498573200000003,
+    "watts": 118
+   },
+   {
+    "cadence": 60,
+    "changed": true,
+    "speedKmh": 22.498573200000003,
+    "watts": 118
+   },
+   {
+    "cadence": 60,
+    "changed": true,
+    "speedKmh": 22.498573200000003,
+    "watts": 118
+   },
+   {
+    "cadence": 60,
+    "changed": true,
+    "speedKmh": 22.498573200000003,
+    "watts": 118
+   },
+   {
+    "cadence": 60,
+    "changed": true,
+    "speedKmh": 22.498573200000003,
+    "watts": 118
+   },
+   {
+    "cadence": 60,
+    "changed": true,
+    "speedKmh": 22.498573200000003,
+    "watts": 118
+   },
+   {
+    "cadence": 60,
+    "changed": true,
+    "speedKmh": 22.498573200000003,
+    "watts": 118
+   },
+   {
+    "cadence": 60,
+    "changed": true,
+    "speedKmh": 22.498573200000003,
+    "watts": 118
+   },
+   {
+    "cadence": 60,
+    "changed": true,
+    "speedKmh": 22.498573200000003,
+    "watts": 118
+   },
+   {
+    "cadence": 60,
+    "changed": true,
+    "speedKmh": 22.498573200000003,
+    "watts": 118
+   },
+   {
+    "cadence": 60,
+    "changed": true,
+    "speedKmh": 22.498573200000003,
+    "watts": 118
+   },
+   {
+    "cadence": 60,
+    "changed": true,
+    "speedKmh": 22.498573200000003,
+    "watts": 118
+   },
+   {
+    "cadence": 60,
+    "changed": true,
+    "speedKmh": 22.498573200000003,
+    "watts": 118
+   },
+   {
+    "cadence": 60,
+    "changed": true,
+    "speedKmh": 22.498573200000003,
+    "watts": 118
+   },
+   {
+    "cadence": 60,
+    "changed": true,
+    "speedKmh": 22.498573200000003,
+    "watts": 118
+   },
+   {
+    "cadence": 60,
+    "changed": true,
+    "speedKmh": 22.498573200000003,
+    "watts": 118
+   },
+   {
+    "cadence": 60,
+    "changed": true,
+    "speedKmh": 22.498573200000003,
+    "watts": 118
+   },
+   {
+    "cadence": 60,
+    "changed": true,
+    "speedKmh": 22.498573200000003,
+    "watts": 118
+   },
+   {
+    "cadence": 60,
+    "changed": true,
+    "speedKmh": 22.498573200000003,
+    "watts": 118
+   },
+   {
+    "cadence": 60,
+    "changed": true,
+    "speedKmh": 22.498573200000003,
+    "watts": 118
+   },
+   {
+    "cadence": 60,
+    "changed": true,
+    "speedKmh": 22.498573200000003,
+    "watts": 118
+   },
+   {
+    "cadence": 60,
+    "changed": true,
+    "speedKmh": 22.498573200000003,
+    "watts": 118
+   },
+   {
+    "cadence": 60,
+    "changed": true,
+    "speedKmh": 22.498573200000003,
+    "watts": 118
+   },
+   {
+    "cadence": 60,
+    "changed": true,
+    "speedKmh": 22.498573200000003,
+    "watts": 118
+   },
+   {
+    "cadence": 60,
+    "changed": true,
+    "speedKmh": 22.498573200000003,
+    "watts": 118
+   },
+   {
+    "cadence": 60,
+    "changed": true,
+    "speedKmh": 22.498573200000003,
+    "watts": 118
+   },
+   {
+    "cadence": 60,
+    "changed": true,
+    "speedKmh": 22.498573200000003,
+    "watts": 118
+   },
+   {
+    "cadence": 60,
+    "changed": true,
+    "speedKmh": 22.498573200000003,
+    "watts": 118
+   },
+   {
+    "cadence": 60,
+    "changed": true,
+    "speedKmh": 22.498573200000003,
+    "watts": 118
+   },
+   {
+    "cadence": 60,
+    "changed": true,
+    "speedKmh": 22.498573200000003,
+    "watts": 118
+   },
+   {
+    "cadence": 60,
+    "changed": true,
+    "speedKmh": 22.498573200000003,
+    "watts": 118
+   },
+   {
+    "cadence": 60,
+    "changed": true,
+    "speedKmh": 22.498573200000003,
+    "watts": 118
+   },
+   {
+    "cadence": 60,
+    "changed": true,
+    "speedKmh": 22.498573200000003,
+    "watts": 118
+   },
+   {
+    "cadence": 60,
+    "changed": true,
+    "speedKmh": 22.498573200000003,
+    "watts": 118
+   },
+   {
+    "cadence": 60,
+    "changed": true,
+    "speedKmh": 22.498573200000003,
+    "watts": 118
+   },
+   {
+    "cadence": 60,
+    "changed": true,
+    "speedKmh": 22.498573200000003,
+    "watts": 118
+   },
+   {
+    "cadence": 60,
+    "changed": true,
+    "speedKmh": 22.498573200000003,
+    "watts": 118
+   },
+   {
+    "cadence": 60,
+    "changed": true,
+    "speedKmh": 22.498573200000003,
+    "watts": 118
+   },
+   {
+    "cadence": 60,
+    "changed": true,
+    "speedKmh": 22.498573200000003,
+    "watts": 118
+   },
+   {
+    "cadence": 0,
+    "changed": true,
+    "speedKmh": 0,
+    "watts": 118
+   }
+  ]
+ },
+ {
+  "fn": "sportsplus.run",
+  "args": {
    "variant": "ht",
    "steps": [
     "000002450000000000000000",

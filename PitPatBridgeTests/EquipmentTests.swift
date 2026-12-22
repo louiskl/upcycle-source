@@ -101,13 +101,13 @@ struct IConsoleLevelProbeTests {
         #expect(FTMSParser.indoorBikeData(packet)?.resistance == 1)
         #expect(FTMSParser.resistanceRange(Data([0x0a, 0x00, 0x40, 0x01, 0x0a, 0x00])) == FTMSResistanceRange(min: 1, max: 32, step: 1))
         let probe = FtmsLevelProbe.companion.forName(name: "iConsole+0406")!
-        #expect(probe.command(device: 24, gradePercent: 10).bytes == [0x04, 0x18])
+        #expect(probe.command(device: 24).bytes == [0x04, 0x18])
         probe.sent(device: 24, reported: KotlinDouble(value: 1), now: 0)
         #expect(probe.waiting)
-        #expect(probe.reported(device: 1, now: 4) != .switched)
-        #expect(probe.reported(device: 1, now: 4.6) == .switched)
+        #expect(probe.reported(device: 1, pedalling: true, now: 4) != .switched)
+        #expect(probe.reported(device: 1, pedalling: true, now: 4.6) == .switched)
         #expect(probe.waiting)
-        #expect(probe.command(device: 24, gradePercent: 10).bytes == [0x04, 0xf0])
+        #expect(probe.command(device: 24).bytes == [0x04, 0xf0])
         #expect(FtmsLevelProbe.companion.forName(name: "IC3.5_21_B650") == nil)
     }
 }

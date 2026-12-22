@@ -345,8 +345,8 @@ struct KeepTests {
 }
 
 struct FTMSQuirkTests {
-    /// Dennis, Schwinn IC3.5 (20.12.2026, Build 38): every packet says level 100 on a 0–100 range, whatever the
-    /// console shows. Adopting it as "rider turned the knob" sent `04 64` (max) 3 s after each change.
+    /// Dennis, Schwinn IC3.5 (20.12.2026, Build 38): every packet says level 100 on a 0–100 range. Adopting it as "rider turned the knob" sent `04 64` (max) 3 s after each change.
+    /// Build 39 (22.12.2026): `04 1a` still ended at 100. The range is in 0.1 units, so 26 goes out as sint16 260.
     @Test func schwinnIC35LevelFieldIsIgnored() {
         let packet = Data([0x74, 0x0b, 0x00, 0x00, 0x00, 0x00, 0xc2, 0x01, 0x00, 0x64, 0x00, 0x00, 0x00, 0x07, 0x00,
                            0xa5, 0x00, 0x00, 0x00, 0x4a, 0x00])
@@ -354,6 +354,9 @@ struct FTMSQuirkTests {
         let range = FTMSParser.resistanceRange(Data([0x00, 0x00, 0xe8, 0x03, 0x0a, 0x00]))
         #expect(range?.appLevel(forDeviceValue: 100, appMax: BikeManager.maxResistance) == 32)
         #expect(FTMSQuirks(name: "IC3.5_21_B650").ignoresReportedLevel)
+        #expect(FTMSQuirks(name: "IC3.5_21_B650").twoByteResistance)
+        #expect(!FTMSQuirks(name: "IC Bike").twoByteResistance)
+        #expect(FTMSCommand.setResistance16(26) == [0x04, 0x04, 0x01])
         #expect(!FTMSQuirks(name: "IC Bike").ignoresReportedLevel)
         #expect(!FTMSQuirks(name: "iConsole+0406").ignoresReportedLevel)
         #expect(!FTMSQuirks(name: "").ignoresReportedLevel)

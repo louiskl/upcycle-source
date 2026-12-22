@@ -40,6 +40,7 @@ final class FTMSDriver: NSObject, BikeDriver {
     private var featuresRead = false
     private var hasRangeChar = false
     private var loggedSends = 0
+    private var loggedGrades = 0
     private var loggedResponses = Set<String>()
     /// The bike's resistance range in its own units; default until 0x2AD6 is read.
     private var range: FTMSResistanceRange
@@ -48,6 +49,7 @@ final class FTMSDriver: NSObject, BikeDriver {
     /// iConsole+ only: tries the other `04` formats when the console doesn't follow (Hero, Wilfried; Kotlin core).
     private let levelProbe: FtmsLevelProbe?
     private var reportedDevice: Double?
+    private var sawLevel = false
     private var lastResistanceWrite = Date.distantPast
     private var controlBackoffUntil = Date.distantPast
     private var lastBikeData: FTMSIndoorBikeData?
@@ -140,17 +142,16 @@ final class FTMSDriver: NSObject, BikeDriver {
             _ = setIncline((Double(level) - Double(UserDefaults.standard.flatResistance)) / UserDefaults.standard.gradeSlope)
         } else if levelCommand {
             let device = range.deviceValue(forAppLevel: level, appMax: BikeManager.maxResistance)
+            levelProbe?.sent(device: device, reported: reportedDevice.map { KotlinDouble(value: $0) },
+                             now: Date().timeIntervalSince1970)
             let bytes = if let levelProbe {
-                levelProbe.command(device: device, gradePercent: (Double(level) - Double(UserDefaults.standard.flatResistance))
-                                   / UserDefaults.standard.gradeSlope).bytes
+                levelProbe.command(device: device).bytes
             } else if quirks.twoByteResistance {
                 FTMSCommand.setResistance16(device)
             } else {
                 FTMSCommand.setResistance(device * (quirks.sendLevelTimes10 ? 10 : quirks.levelScale))
             }
             write(bytes)
-            levelProbe?.sent(device: device, reported: reportedDevice.map { KotlinDouble(value: $0) },
-                             now: Date().timeIntervalSince1970)
             // Report shows what was sent (Dennis, Schwinn IC3.5: "locker" program went to the bike's maximum).
             if loggedSends < 6 {
                 loggedSends += 1
@@ -178,8 +179,15 @@ final class FTMSDriver: NSObject, BikeDriver {
         features.resistanceTarget || forced || (!featuresRead && hasRangeChar)
     }
 
+    /// MRK-S15 (Ivan, 22.12.2026): sends watts, but its resistance field is always 0, and every level the rider
+    /// set fell back to 1. A 0 below the bike's own minimum says nothing until the bike has sent a real level.
+    static func reportsNoLevel(_ d: FTMSIndoorBikeData, sawLevel: Bool, rangeMin: Double, sent: UInt8?) -> Bool {
+        d.resistance == 0 && !sawLevel && rangeMin > 0 && ((d.power ?? 0) > 0 || (sent ?? 1) > 1)
+    }
+
     func setTargetPower(_ watts: Int) -> Bool {
         guard hasControl, !quirks.readOnly, !riderReadOnly, features.powerTarget || quirks.forcePowerTarget else { return false }
+        levelProbe?.pause()
         write(FTMSCommand.setTargetPower(watts))
         return true
     }
@@ -268,20 +276,29 @@ final class FTMSDriver: NSObject, BikeDriver {
             if let levelProbe, let raw = d.resistance.map({ $0 / quirks.levelScale }) {
                 let device = raw > range.max * 1.5 ? raw / 10 : raw
                 reportedDevice = device
-                switch levelProbe.reported(device: device, now: Date().timeIntervalSince1970) {
+                switch levelProbe.reported(device: device, pedalling: (d.cadence ?? 0) > 0, now: Date().timeIntervalSince1970) {
                 case .switched:
                     EventLog.add("FTMS Widerstand: Rad folgt nicht, versuche \(levelProbe.format.name)")
                     lastSentLevel = nil
                 case .followed: EventLog.add("FTMS Widerstand: Rad folgt (\(levelProbe.format.name))")
+                case .adjust:
+                    guard hasControl, !riderReadOnly else { break }
+                    write(levelProbe.command(device: device).bytes)
+                    if loggedGrades < 30 {
+                        loggedGrades += 1
+                        EventLog.add("FTMS Widerstand: Konsole Stufe \(Int(device)), Steigung → \(String(format: "%.1f", levelProbe.grade)) %")
+                    }
                 default: break
                 }
             }
+            if (d.resistance ?? 0) != 0 { sawLevel = true }
+            let noLevel = Self.reportsNoLevel(d, sawLevel: sawLevel, rangeMin: range.min, sent: lastSentLevel)
             events.reading(BikeReading(
                 cadence: Int((d.cadence ?? 0).rounded()),
                 // Some budget bikes send the power field but always 0: estimate those instead.
                 watts: features.powerMeasurement || (d.power ?? 0) > 0 ? d.power : nil,
                 speedKmh: d.speedKmh,
-                level: quirks.ignoresReportedLevel || levelProbe?.waiting == true ? nil
+                level: noLevel || quirks.ignoresReportedLevel || levelProbe?.waiting == true ? nil
                     : d.resistance.map { range.appLevel(forDeviceValue: $0 / quirks.levelScale, appMax: BikeManager.maxResistance) },
                 distanceKm: d.distanceMeters.map { Double($0) / 1000 }))
         case Self.treadmillData:
@@ -469,13 +486,15 @@ struct FTMSQuirks: Equatable {
     /// 3G Cardio RB, but compares it after uppercasing against mixed case, so it never applies there.
     var sendLevelTimes10 = false
     /// The level field never follows the console (Schwinn IC3.5, Dennis 20.12.2026: always 100 = level 32). Taking it
-    /// as "rider turned the knob" sent the maximum 3 s after every change; drop the field, commands work.
+    /// as "rider turned the knob" sent the maximum 3 s after every change; drop the field.
     var ignoresReportedLevel = false
 
     init() {}
 
     private static let twoByteNames = ["JFBK5.0", "JFBK7.0", "DIRETO XR", "YPBM", "FIT_BK", "RAVE", "SPEEDRACEX",
-                                       "MRK-S28", "USDC-D700", "FS-YK"]
+                                       "MRK-S28", "USDC-D700", "FS-YK",
+                                       // States 0–100 in 0.1 units; one byte (26 as `04 1a`) sent it to its maximum (Dennis, 22.12.2026).
+                                       "IC3.5"]
 
     /// From QZ `ftmsbike.cpp` (resistance_lvl_mode / max_resistance): these bikes need the level
     /// command even when they announce simulation, which they don't follow (e.g. QZ #4196, Merach S28).

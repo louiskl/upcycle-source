@@ -163,7 +163,7 @@ final class RideSession: ObservableObject {
     private func state() -> RideActivityAttributes.ContentState {
         let s = snapshot()
         return .init(watts: s.watts, cadence: s.cadence, speedKmh: s.speedKmh, heartRate: s.heartRate,
-                     resistance: s.resistance, distanceKm: s.distanceKm,
+                     resistance: LevelScale.shown(s.resistance), distanceKm: s.distanceKm,
                      clockStart: Date().addingTimeInterval(-Double(elapsed)), isPaused: isPaused,
                      stepName: s.stepName,
                      stepEnds: s.stepName == nil ? nil : Date().addingTimeInterval(Double(s.stepRemaining)),

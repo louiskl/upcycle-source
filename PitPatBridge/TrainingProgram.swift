@@ -177,6 +177,8 @@ final class ProgramRunner: ObservableObject {
     /// Treadmill step: set this hill (%).
     var onIncline: ((Double) -> Void)?
     var onStepChange: (() -> Void)?
+    /// Every second of a step after its first.
+    var onTick: (() -> Void)?
     /// Current power, for the FTP test.
     var currentWatts: () -> Int = { 0 }
 
@@ -258,7 +260,7 @@ final class ProgramRunner: ObservableObject {
             ftpCount += 1
         }
         stepRemaining -= 1
-        if stepRemaining <= 0 { skipStep() }
+        if stepRemaining <= 0 { skipStep() } else { onTick?() }
     }
 
     private func enter(step index: Int) {

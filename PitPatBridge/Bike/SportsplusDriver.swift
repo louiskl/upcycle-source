@@ -65,6 +65,33 @@ final class SportsplusDriver: SerialBikeDriver, BikeDriver {
         var cadence = 0
         var speedKmh = 0.0
         var watts = 0
+        // For a console that says speed 0 while riding, see `stuckSpeed`.
+        var movingCadence = 60
+        var movingSpeed: Double?
+        var counters: Int?
+        var counted = 0
+        var quiet = 0
+    }
+
+    /// "Cardiofit" (Sascha, 22.12.2026): speed stays 0 while watts and the counters (bytes 4-7) go on, so the app showed
+    /// no ride. Two counter changes at speed 0 with watts = riding: last known cadence, else 60. 40 packets (~15 s)
+    /// without a change = stopped. A normal stop (speed 0, counters still) stays 0 at once.
+    private static func stuckSpeed(_ data: Data, _ s: inout State) {
+        let now = data.u16be(4) * 65536 + data.u16be(6)
+        if s.speedKmh > 0 {
+            s.movingCadence = s.cadence
+            s.movingSpeed = s.speedKmh
+            s.counted = 0
+            s.quiet = 0
+        } else {
+            if let before = s.counters, before != now { s.counted += 1; s.quiet = 0 } else { s.quiet += 1 }
+            if s.quiet >= 40 { s.counted = 0 }
+            if s.counted >= 2, s.watts > 0 {
+                s.cadence = s.movingCadence
+                s.speedKmh = s.movingSpeed ?? BikeLevels.speed(cadence: s.cadence)
+            }
+        }
+        s.counters = now
     }
 
     /// `20 01 <level> 00 <0x21 + level>`.
@@ -78,6 +105,7 @@ final class SportsplusDriver: SerialBikeDriver, BikeDriver {
             s.speedKmh = Double(data.u16be(2)) / 100
             // QZ derives cadence from speed on these consoles.
             s.cadence = s.speedKmh == 0 ? 0 : Int((s.speedKmh * 10 + 12).rounded())
+            stuckSpeed(data, &s)
         case (.cardiofit, 0x30):
             s.watts = data.u16be(2)
         // "Cardiofit BLE" sending the HT layout (00/10), not QZ's 20/30 (Stefan, 17.12.2026): read it as HT.

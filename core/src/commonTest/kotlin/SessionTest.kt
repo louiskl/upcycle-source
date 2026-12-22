@@ -95,17 +95,66 @@ class SessionTest {
         assertEquals(listOf("0418", "0401", "0418"), link.sent.takeLast(3))
     }
 
-    @Test fun iConsoleProbeGivesUpAfterTheLastFormat() {
-        val link = FakeLink()
-        val f = iConsole(link)
+    /** Runs until the probe reaches the simulation grade; returns the time. */
+    private fun toSimulation(link: FakeLink, f: DriverSession, level: Int): Double {
         var t = 10.0
-        val tried = mutableListOf<String>()
-        repeat(4) {
-            link.t = t; f.tick(32); tried += link.sent.last()
+        for (expected in listOf("0418", "04f0", "04f000")) {
+            link.t = t; f.tick(level); assertEquals(expected, link.sent.last())
             link.t = t + 5; f.received(heroLevel1.hexToBytes(), FtmsUuid.INDOOR_BIKE_DATA)
             t += 6
         }
-        assertEquals(listOf("0418", "04f0", "04f000", "1100" + "00e8032833"), tried)
+        link.t = t; f.tick(level)
+        return t
+    }
+    private fun grade(command: String): Double {
+        assertEquals("110000", command.substring(0, 6))
+        val b = command.hexToBytes()
+        return ((b[3].toInt() and 0xff) or (b[4].toInt() shl 8)) / 100.0
+    }
+
+    @Test fun iConsoleGradeIsSteeredToTheLevel() {
+        // Wilfried, iConsole+0169, Build 39: 10 % = level 1, a negative grade = level 32. Two made-up scales that fit.
+        for (perLevel in listOf(10.0, 0.4)) {
+            val link = FakeLink()
+            val f = iConsole(link)
+            var t = toSimulation(link, f, 32)
+            fun console() = grade(link.sent.last()).let { if (it < 0) 32 else (it / perLevel).toInt().coerceIn(1, 32) }
+            fun ride(seconds: Int) = repeat(seconds) {
+                t += 1; link.t = t
+                f.received(heroAt(console()).hexToBytes(), FtmsUuid.INDOOR_BIKE_DATA)
+                assertNull(link.readings.last().level)       // never taken as "rider turned the knob"
+            }
+            ride(60)
+            assertTrue(console() in 23..25, "level ${console()} at scale $perLevel")
+            val writes = link.sent.size
+            ride(60)
+            assertEquals(writes, link.sent.size)             // landed: left alone
+            f.tick(12); ride(60)
+            assertTrue(console() in 8..10, "level ${console()} at scale $perLevel")   // app 12 = 9 of 24
+            f.tick(1)
+            assertEquals(0.0, grade(link.sent.last()))
+            assertTrue(link.sent.filter { it.startsWith("11") }.all { grade(it) >= 0 })
+        }
+    }
+
+    @Test fun iConsoleGradeWaitsForPedallingAndErg() {
+        val link = FakeLink()
+        val f = iConsole(link)
+        val t = toSimulation(link, f, 32)
+        val writes = link.sent.size
+        val still = (heroLevel1.substring(0, 8) + "0000" + heroLevel1.substring(12)).hexToBytes()   // 0 rpm
+        repeat(30) { link.t = t + it; f.received(still, FtmsUuid.INDOOR_BIKE_DATA) }
+        assertEquals(writes, link.sent.size)                 // not pedalling
+        assertTrue(f.setTargetPower(150))
+        repeat(30) { link.t = t + 30 + it; f.received(heroLevel1.hexToBytes(), FtmsUuid.INDOOR_BIKE_DATA) }
+        assertEquals(writes + 1, link.sent.size)             // the console holds the watts itself
+    }
+
+    @Test fun iConsoleProbeGivesUpAfterTheLastFormat() {
+        val link = FakeLink()
+        val f = iConsole(link)
+        var t = toSimulation(link, f, 32)
+        repeat(60) { t += 1; link.t = t; f.received(heroLevel1.hexToBytes(), FtmsUuid.INDOOR_BIKE_DATA) }
         link.t = t; f.tick(32)
         assertEquals("0418", link.sent.last())              // back to raw, no more probing
         f.received(heroLevel1.hexToBytes(), FtmsUuid.INDOOR_BIKE_DATA)
@@ -113,13 +162,22 @@ class SessionTest {
         assertNull(FtmsLevelProbe.forName("IC3.5_21_B650"))
         // Spec console reading raw 20 as 2.0 moved only part of the way: not "followed".
         val partial = FtmsLevelProbe().also { it.sent(20.0, 1.0, 0.0) }
-        assertEquals(FtmsLevelProbe.Outcome.NONE, partial.reported(2.0, 1.0))
-        assertEquals(FtmsLevelProbe.Outcome.SWITCHED, partial.reported(2.0, 4.6))
+        assertEquals(FtmsLevelProbe.Outcome.NONE, partial.reported(2.0, true, 1.0))
+        assertEquals(FtmsLevelProbe.Outcome.SWITCHED, partial.reported(2.0, true, 4.6))
         // Up and back before the console answered: nothing to judge, no switch.
         val back = FtmsLevelProbe().also { it.sent(5.0, 1.0, 0.0); it.sent(1.0, 1.0, 0.5) }
         assertEquals(false, back.waiting)
-        assertEquals(FtmsLevelProbe.Outcome.NONE, back.reported(1.0, 9.0))
+        assertEquals(FtmsLevelProbe.Outcome.NONE, back.reported(1.0, true, 9.0))
         assertNull(FtmsLevelProbe.forName("Generic"))
+    }
+
+    /** Ivan's MRK-S15-D066 (22.12.2026): level field always 0 while riding. */
+    @Test fun ftmsZeroLevelIsNoLevel() {
+        val link = FakeLink()
+        val f = DriverSession.create("FTMSDriver", "MRK-S15-D066", link)
+        f.received("75006a00a401000000d400".hexToBytes(), FtmsUuid.INDOOR_BIKE_DATA)
+        assertEquals(212, link.readings.last().watts)
+        assertNull(link.readings.last().level)
     }
 
     @Test fun ftmsWritesAfterTwoUnansweredControlRequests() {

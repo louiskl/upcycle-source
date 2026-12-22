@@ -116,11 +116,30 @@ enum RideStore {
     }
 
     static func save(_ ride: Ride) {
-        try? JSONEncoder().encode(ride).write(to: folder.appendingPathComponent("\(ride.id).json"), options: .atomic)
+        writeFile(ride)
         writeIndex([ride.summary] + all().filter { $0.id != ride.id })
     }
 
+    /// Only the ride's own file, not the index (safe off the main thread).
+    static func writeFile(_ ride: Ride) {
+        try? JSONEncoder().encode(ride).write(to: folder.appendingPathComponent("\(ride.id).json"), options: .atomic)
+    }
+
+    /// Rides back from iCloud, sorted in by date; rides already here stay as they are.
+    static func addToIndex(_ rides: [Ride]) {
+        let index = all(), known = Set(index.map(\.id))
+        let new = rides.filter { !known.contains($0.id) }.map(\.summary)
+        if !new.isEmpty { writeIndex((index + new).sorted { $0.date > $1.date }) }
+    }
+
+    /// Ids of deleted rides, so the copy in iCloud doesn't bring them back.
+    private(set) static var deleted: Set<UUID> {
+        get { Set((UserDefaults.standard.stringArray(forKey: "deletedRides") ?? []).compactMap(UUID.init)) }
+        set { UserDefaults.standard.set(newValue.map(\.uuidString), forKey: "deletedRides") }
+    }
+
     static func delete(_ id: UUID) {
+        deleted.insert(id)
         try? FileManager.default.removeItem(at: folder.appendingPathComponent("\(id).json"))
         writeIndex(all().filter { $0.id != id })
     }

@@ -278,8 +278,8 @@ struct ContentView: View {
         let incline = bike.inclinePercent ?? bike.targetIncline
         switch bike.equipment {
         case .treadmill: return (min(max(Int(incline.rounded()), 0), 15), 16)
-        case .rower where !bike.capabilities.canSetResistance: return (0, Int(BikeManager.maxResistance))
-        default: return (Int(bike.targetResistance), Int(BikeManager.maxResistance))
+        case .rower where !bike.capabilities.canSetResistance: return (0, LevelScale.shownMax)
+        default: return (LevelScale.shown(Int(bike.targetResistance)), LevelScale.shownMax)
         }
     }
 
@@ -384,7 +384,7 @@ struct ContentView: View {
                     .onEnded { _ in dragSteps = 0; ringTurn = nil; isDragging = false })
             .onTapGesture(count: 2, perform: togglePause)
             .accessibilityElement(children: .combine)
-            .accessibilityLabel("\(bike.watts) Watt, Widerstand \(bike.targetResistance)")
+            .accessibilityLabel("\(bike.watts) Watt, Widerstand \(LevelScale.shown(Int(bike.targetResistance)))")
             .accessibilityAdjustableAction { direction in
                 nudge(direction == .increment ? 1 : -1)
             }
@@ -482,7 +482,7 @@ struct ContentView: View {
         case .speed: return Units.speedText(bike.speedKmh)
         case .distance: return Units.distanceText(bike.distanceKm)
         case .kcal: return "\(Int(session.kcal))"
-        case .resistance: return "\(bike.resistance)"
+        case .resistance: return "\(LevelScale.shown(Int(bike.resistance)))"
         case .avgWatts: return s.isEmpty ? "0" : "\(s.map(\.watts).reduce(0, +) / s.count)"
         case .maxWatts: return "\(s.map(\.watts).max() ?? 0)"
         case .avgSpeed: return Units.speedText(session.elapsed > 0 ? bike.distanceKm / (Double(session.elapsed) / 3600) : 0)

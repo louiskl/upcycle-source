@@ -1,3 +1,10 @@
+# Update validation — 22 December 2026 (source for TestFlight build 40, 1.1)
+
+- `xcodebuild test` on an iOS Simulator in the development repository at this source state: **200 Swift Testing
+  tests passed**; Kotlin core `jvmTest` passed; watch target built for the watchOS Simulator (arm64).
+  This export was not rebuilt separately. The bike changes were not tested on physical bikes.
+- Changed files checked for credentials; none found. Not a full security audit.
+
 # Update validation — 22 December 2026 (source for TestFlight build 39, 1.0.5)
 
 - `xcodebuild test` on an iOS Simulator in the development repository at this source state: **189 Swift Testing

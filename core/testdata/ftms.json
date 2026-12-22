@@ -1581,7 +1581,7 @@
    "resendEveryTick": false,
    "sendLevelTimes10": false,
    "stopBeforeStart": false,
-   "twoByteResistance": false,
+   "twoByteResistance": true,
    "wakeWithSimulation": false
   }
  },

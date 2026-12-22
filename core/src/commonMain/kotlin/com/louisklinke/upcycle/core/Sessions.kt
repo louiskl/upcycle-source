@@ -698,6 +698,7 @@ private class FtmsSession(name: String, link: SessionLink) : DriverSession(name,
     private var lastSentLevel: Int? = null
     private val levelProbe = FtmsLevelProbe.forName(name)
     private var reportedDevice: Double? = null
+    private var sawLevel = false
     private var lastResistanceWrite = Double.NEGATIVE_INFINITY
     private var controlBackoffUntil = Double.NEGATIVE_INFINITY
     // Some consoles never answer "request control" but take commands (iOS FTMSDriver, Michael TC174, 17.12.2026).
@@ -752,8 +753,8 @@ private class FtmsSession(name: String, link: SessionLink) : DriverSession(name,
         } else if (features.resistanceTarget || quirks.forceResistanceLevel) {
             val device = range.deviceValue(level, MAX_RESISTANCE)
             if (levelProbe != null) {
-                write(levelProbe.command(device, (level - settings.flatResistance) / settings.gradeSlope))
                 levelProbe.sent(device, reportedDevice, link.now())
+                write(levelProbe.command(device))
             } else write(if (quirks.twoByteResistance) FtmsCommand.setResistance16(device)
                 else FtmsCommand.setResistance(device * (if (quirks.sendLevelTimes10) 10.0 else quirks.levelScale)))
             lastResistanceWrite = link.now()
@@ -767,6 +768,7 @@ private class FtmsSession(name: String, link: SessionLink) : DriverSession(name,
 
     override fun setTargetPower(watts: Int): Boolean {
         if (!hasControl || readOnly || !(features.powerTarget || quirks.forcePowerTarget)) return false
+        levelProbe?.pause()
         write(FtmsCommand.setTargetPower(watts))
         return true
     }
@@ -797,21 +799,25 @@ private class FtmsSession(name: String, link: SessionLink) : DriverSession(name,
                 val device = d.resistance?.let { it / quirks.levelScale }?.let { if (it > range.max * 1.5) it / 10 else it }
                 if (levelProbe != null && device != null) {
                     reportedDevice = device
-                    when (levelProbe.reported(device, link.now())) {
+                    when (levelProbe.reported(device, (d.cadence ?: 0.0) > 0, link.now())) {
                         FtmsLevelProbe.Outcome.SWITCHED -> {
                             link.log("FTMS Widerstand: Rad folgt nicht, versuche ${levelProbe.format}")
                             lastSentLevel = null
                         }
                         FtmsLevelProbe.Outcome.FOLLOWED -> link.log("FTMS Widerstand: Rad folgt (${levelProbe.format})")
+                        FtmsLevelProbe.Outcome.ADJUST -> if (hasControl && !readOnly) write(levelProbe.command(device))
                         FtmsLevelProbe.Outcome.NONE -> {}
                     }
                 }
+                // MRK-S15 (Ivan, 22.12.2026): level field always 0. Below the bike's own minimum that says nothing (iOS reportsNoLevel).
+                if ((d.resistance ?: 0.0) != 0.0) sawLevel = true
+                val noLevel = d.resistance == 0.0 && !sawLevel && range.min > 0 && ((d.power ?: 0) > 0 || (lastSentLevel ?: 1) > 1)
                 link.reading(BikeReading(
                     (d.cadence ?: 0.0).roundedInt(),
                     // Some budget bikes send the power field but always 0: estimate those instead.
                     if (features.powerMeasurement || (d.power ?: 0) > 0) d.power else null,
                     d.speedKmh,
-                    d.resistance?.takeUnless { quirks.ignoresReportedLevel || levelProbe?.waiting == true }?.let { range.appLevel(it / quirks.levelScale, MAX_RESISTANCE) },
+                    d.resistance?.takeUnless { noLevel || quirks.ignoresReportedLevel || levelProbe?.waiting == true }?.let { range.appLevel(it / quirks.levelScale, MAX_RESISTANCE) },
                     d.distanceMeters?.let { it / 1000.0 }))
             }
             FtmsUuid.TREADMILL_DATA -> {

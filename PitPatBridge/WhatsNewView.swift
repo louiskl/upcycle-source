@@ -6,7 +6,7 @@ import SwiftUI
 /// Shown once after an update that brings news. Bump `version` and `items` per release with news;
 /// new users never see it (onboarding marks it seen).
 struct WhatsNewView: View {
-    static let version = "1.0.1"
+    static let version = "1.1"
     static let key = "whatsNewSeen"
 
     /// Already onboarded, hasn't seen this version's news, no screenshot/preview run (`-shot whatsnew` forces it).
@@ -24,14 +24,13 @@ struct WhatsNewView: View {
     }
 
     private let items: [Item] = [
-        .init(icon: "time", title: "Winter-Challenge",
-              text: "20 Trainings vom 14. Dezember bis 6. Januar – mit eigener Medaille. Dein Stand steht auf dem Start-Tab."),
-        .init(icon: "trophy", title: "Medaillen", text: "29 Medaillen für Trainings, Kilometer, Serien und mehr – auch für deine bisherigen Trainings."),
-        .init(icon: "calendar", title: "Wochenziel und Serie", text: "Leg fest, wie oft du pro Woche trainieren willst, und halte deine Serie."),
-        .init(icon: "distance", title: "Meilensteine und Zwischenzeiten",
-              text: "Nach jedem Kilometer deine Zwischenzeit, dazu kurze Meldungen alle 10 Minuten – auch auf der Apple Watch."),
-        .init(icon: "watch", title: "Einstellungen auf der Apple Watch",
-              text: "Vibrationen, Krone und Startseite einstellen – direkt auf der Uhr oder am iPhone."),
+        .init(icon: "sparkle", title: "Sprach-Coach",
+              text: "Sagt dir Abschnitte, Halbzeit und Meilensteine an. Mit Pro in den Einstellungen einschalten."),
+        .init(icon: "share", title: "Training als Bild teilen", text: "Dein Training als fertiges Bild, direkt aus der Zusammenfassung oder dem Verlauf."),
+        .init(icon: "history", title: "Sicherung in iCloud", text: "Neues iPhone? Deine Trainings und Medaillen kommen von selbst zurück."),
+        .init(icon: "target", title: "Start mit Siri", text: "Sag „Starte mein Training mit Upcycle“ und steig auf."),
+        .init(icon: "resistance", title: "Passt zu deinem Bike",
+              text: "Höchste Stufe und Watt lassen sich an die Anzeige deines Geräts angleichen."),
     ]
 
     @Environment(\.dismiss) private var dismiss

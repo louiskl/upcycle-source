@@ -15,6 +15,8 @@ struct PitPatBridgeApp: App {
     @StateObject private var watch = WatchLink()
     @StateObject private var runner = ProgramRunner()
     @StateObject private var session = RideSession()
+    @State private var coach = VoiceCoach()
+    @ObservedObject private var siri = SiriStart.shared
     @Environment(\.scenePhase) private var scenePhase
 
     /// Everything connects right away, but the ride (recording, watch workout, program) only
@@ -58,7 +60,9 @@ struct PitPatBridgeApp: App {
                 } else {
                     TabView(selection: $tab) {
                         ConnectView(bike: bike, ftms: ftms, heart: heart, watch: watch, store: store, custom: custom,
-                                    program: $program, onStart: startTraining)
+                                    program: $program,
+                                    mayAutoStart: lastRide == nil && unfinished == nil && appPaywall == nil && !showWhatsNew && !showChallenge,
+                                    onStart: startTraining)
                             .tabItem { Label { Text(tabKind == .bike ? "Fahren" : "Training") } icon: { Image("Tabs/\(tabKind.icon)") } }
                             .tag(0)
                         HistoryView(store: store)
@@ -93,9 +97,12 @@ struct PitPatBridgeApp: App {
             }
             .preferredColorScheme(.dark)
             .animation(.snappy, value: session.isActive)
-            // App Store event "Winter-Challenge" opens upcycle://challenge → the start tab with its card.
+            // App Store events: "Winter-Challenge" opens upcycle://challenge → the start tab with its card,
+            // "4 Wochen dranbleiben" (Jan 2027) opens upcycle://medals → the medals tab.
             .onOpenURL { url in
-                guard url.host == "challenge", !session.isActive, didOnboard else { return }
+                guard !session.isActive, didOnboard else { return }
+                if url.host == "medals" { tab = 3 }
+                guard url.host == "challenge" else { return }
                 tab = 0
                 showChallenge = true
             }
@@ -130,7 +137,7 @@ struct PitPatBridgeApp: App {
                     watch.wantsWarmup = false
                 default: break
                 }
-                if phase == .active { bike.idle(false) }
+                if phase == .active { bike.idle(false); if session.elapsed == 0 { RideCloud.shared.start() } }
             }
             // No ride and no ride app for 3 min in the background: free the bike, let the iPhone sleep.
             .task(id: scenePhase) {
@@ -139,11 +146,19 @@ struct PitPatBridgeApp: App {
                 guard !Task.isCancelled, !session.isActive, ftms.subscriberCount == 0 else { return }
                 bike.idle(true)
             }
+            // Siri: to the start tab, ConnectView starts once the machine is there. Mid-ride there's nothing to start.
+            .onChange(of: siri.requestedAt, initial: true) { _, at in
+                guard at != nil else { return }
+                if session.isActive || !didOnboard { siri.requestedAt = nil } else { tab = 0 }
+            }
+            .onChange(of: session.isActive) { siri.requestedAt = nil }
             .onChange(of: ftms.subscriberCount) { _, n in if n > 0 { bike.idle(false) } }
             // Store screenshots: no half-finished number transitions in the shot.
             .transaction { if CommandLine.arguments.contains("-storeShots") { $0.disablesAnimations = true } }
         }
     }
+
+    private var coachOn: Bool { store.isPro && VoiceCoach.enabled }
 
     private func startTraining() {
         guard !session.isActive else { return }
@@ -189,10 +204,12 @@ struct PitPatBridgeApp: App {
         let finished = runner.isFinished
         bike.stopBelt()
         runner.stop()
+        coach.stop()
         watch.endWorkout()
         watch.wantsWarmup = false
         lastRide = session.end(save: !bike.isDemo && !discard, completedProgram: finished)
         EventLog.add(discard ? "Fahrt verworfen" : "Fahrt beendet")
+        RideCloud.shared.sync()
         if discard { lastRide = nil }
         if !bike.isDemo || Self.demoToHealth, let lastRide { watch.saveToHealth(lastRide) }
         WidgetCenter.shared.reloadAllTimelines()
@@ -211,12 +228,13 @@ struct PitPatBridgeApp: App {
         UIApplication.shared.isIdleTimerDisabled = true
         RideSession.endStaleActivities()
         // Rides from 1.0 lack the non-stop time that medals need: fill it in once, off the main thread.
-        Task.detached(priority: .utility) { RideStore.backfillDerivedFields() }
+        // iCloud after it: both write the index.
+        Task.detached(priority: .utility) { RideStore.backfillDerivedFields(); await RideCloud.shared.start() }
         session.bridgeActive = { ftms.subscriberCount > 0 }
         session.heartFromWatch = { !heart.isConnected && watch.bpm > 0 }
         session.equipment = { bike.equipment }
         watch.equipment = { bike.equipment }
-        session.onBanner = { watch.sendBanner($0) }
+        session.onBanner = { watch.sendBanner($0); if coachOn { coach.say($0) } }
         EventLog.add("App gestartet \(AppLinks.version)")
         ExitReasons.shared.start()
         // iOS closed the app mid-ride: continue if it was just now,
@@ -244,7 +262,7 @@ struct PitPatBridgeApp: App {
                 ftms.updateIndoorBikeData(cadence: cadence, watts: watts, speedKmh: speedKmh, distanceKm: distanceKm)
             }
             watch.sendBikeData(cadence: cadence, watts: watts, speedKmh: speedKmh, distanceKm: distanceKm,
-                               resistance: Int(bike.targetResistance), incline: bike.inclinePercent ?? bike.targetIncline,
+                               resistance: LevelScale.shown(Int(bike.targetResistance)), incline: bike.inclinePercent ?? bike.targetIncline,
                                step: runner.stepLabel,
                                stepName: runner.isRunning ? "\(runner.stepIndex)" : nil)
         }
@@ -300,7 +318,8 @@ struct PitPatBridgeApp: App {
             if !runner.controlsResistance { bike.setIncline(percent) }
         }
         runner.isPedaling = { bike.cadence > 0 }
-        runner.onStepChange = { session.updateActivity() }
+        runner.onStepChange = { session.updateActivity(); if coachOn { coach.tick(runner, entered: true) } }
+        runner.onTick = { if coachOn { coach.tick(runner, entered: false) } }
 
         #if DEBUG
         // Simulator check of the UI without a bike: `-demo` fakes telemetry, `-demoRide`
@@ -356,6 +375,8 @@ struct PitPatBridgeApp: App {
             bike.unknownFitnessDevices = ["NAUTILUS B618 [FFF0]", "Spin Bike X3 [1826, 180A]"]
             // `-demoKind treadmill|rower`: try another machine.
             bike.startDemo(Equipment(rawValue: UserDefaults.standard.string(forKey: "demoKind") ?? "") ?? .bike)
+            // `-siriStart`: as if Siri had been asked before the bike was there.
+            if args.contains("-siriStart") { siri.requestedAt = .now }
             if args.contains("-demoRide") {
                 program = bike.equipment == .treadmill ? TrainingProgram.treadmillPresets[1] : TrainingProgram.presets.first { $0.id == "pyramid" }!
                 startTraining()

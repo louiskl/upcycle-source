@@ -689,6 +689,33 @@ object Sportsplus {
         var cadence = 0
         var speedKmh = 0.0
         var watts = 0
+        // For a console that says speed 0 while riding, see `stuckSpeed`.
+        internal var movingCadence = 60
+        internal var movingSpeed: Double? = null
+        internal var counters: Int? = null
+        internal var counted = 0
+        internal var quiet = 0
+    }
+
+    /**
+     * "Cardiofit" (Sascha, 22.12.2026): speed stays 0 while watts and the counters (bytes 4-7) go on, so the app showed no
+     * ride. Two counter changes at speed 0 with watts = riding: last known cadence, else 60. 40 packets (~15 s) without
+     * a change = stopped. A normal stop (speed 0, counters still) stays 0 at once.
+     */
+    private fun stuckSpeed(d: ByteArray, s: State) {
+        val now = d.u16be(4) * 65536 + d.u16be(6)
+        if (s.speedKmh > 0) {
+            s.movingCadence = s.cadence; s.movingSpeed = s.speedKmh
+            s.counted = 0; s.quiet = 0
+        } else {
+            if (s.counters != null && s.counters != now) { s.counted++; s.quiet = 0 } else s.quiet++
+            if (s.quiet >= 40) s.counted = 0
+            if (s.counted >= 2 && s.watts > 0) {
+                s.cadence = s.movingCadence
+                s.speedKmh = s.movingSpeed ?: BikeLevels.speed(s.cadence)
+            }
+        }
+        s.counters = now
     }
 
     /** 12-byte packets, byte 1 = type. Returns whether anything changed. */
@@ -699,6 +726,7 @@ object Sportsplus {
                 s.speedKmh = d.u16be(2) / 100.0
                 // QZ derives cadence from speed on these consoles.
                 s.cadence = if (s.speedKmh == 0.0) 0 else (s.speedKmh * 10 + 12).roundedInt()
+                stuckSpeed(d, s)
             }
             v == Variant.cardiofit && d.u(1) == 0x30 -> s.watts = d.u16be(2)
             // "Cardiofit BLE" sending the HT layout (00/10), not QZ's 20/30 (17.12.2026): read it as HT.
